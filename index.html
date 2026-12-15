@@ -2248,6 +2248,7 @@ function openSettings(){
     ${state.settings.members.length<6?`<button type="button" class="ghost-btn" id="addMemberBtn">＋ 新增成員</button>`:""}
     <label>AI 金鑰（選填，Google Gemini 免費）</label>
     <input name="geminiKey" type="password" autocomplete="off" placeholder="貼上 Gemini API Key，AI 就穩定了" value="${esc(lsGet("fukuoka-gemini-key")||"")}">
+    ${lsGet("fukuoka-gemini-key") ? `<p class="muted">✓ 這支手機已儲存金鑰</p>` : ""}
     <p class="muted">免費申請：到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>（ai.google.dev）用 Google 帳號建立金鑰，複製貼上即可。金鑰只存在你這支手機，不會同步給朋友；每個人貼自己的。</p>
     <p class="muted">天數會依開始／結束日期自動產生（1–14 天）。</p>
     ${modalActions()}</form>`);
@@ -2302,7 +2303,7 @@ function openSettings(){
     if(mine){ myName = mine.name; lsSet("fukuoka-myName", myName); }
     if(currentDay > numDays()) currentDay = numDays();
     if(!rateIsLive) exchangeRate = state.settings.manualRate;
-    const gk = String(form.get("geminiKey") || "").trim();
+    const gk = String(form.get("geminiKey") || "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
     if(gk) lsSet("fukuoka-gemini-key", gk); else lsDel("fukuoka-gemini-key");
     logActivity("更新了旅程設定");
     saveState(); renderAll(); closeModal(); toast("設定已儲存");
@@ -2748,27 +2749,29 @@ async function aiAsk(messages, timeoutMs){
     const sys = clean.filter(m=>m.role==="system").map(m=>m.content).join("\n");
     const contents = clean.filter(m=>m.role!=="system").map(m=>({
       role: m.role==="assistant" ? "model" : "user", parts:[{text:m.content}]}));
-    for(const model of ["gemini-2.5-flash","gemini-2.0-flash"]){
-      const res = await fetchTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-        method:"POST", headers:{"Content-Type":"application/json"},
+    let lastErr = "gemini-model-not-found";
+    for(const model of ["gemini-3.5-flash-lite","gemini-3.8-flash"]){
+      const res = await fetchTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method:"POST", headers:{"Content-Type":"application/json", "x-goog-api-key":geminiKey},
         body: JSON.stringify({systemInstruction:{parts:[{text:sys}]}, contents,
-          generationConfig:{temperature:0.7, maxOutputTokens:1200}})
+          generationConfig:{maxOutputTokens:2048}})
       }, ms);
       const text = await res.text();
-      if(res.status===404) continue;
+      if(res.status===404 || res.status===429){ lastErr = "gemini-"+res.status; continue; }
       if(!res.ok) throw new Error("gemini-"+res.status);
-      const j = JSON.parse(text);
-      const c = (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+      let j; try{ j = JSON.parse(text); }catch(e){ throw new Error("gemini-bad-json"); }
+      const c = (j.candidates?.[0]?.content?.parts||[])
+        .filter(p => !p.thought).map(p=>p.text||"").join("").trim();
       if(c) return c;
-      throw new Error("gemini-empty");
+      lastErr = "gemini-empty";
     }
-    throw new Error("gemini-model-not-found");
+    throw new Error(lastErr);
   });
   providers.push(async () => {
     const res = await fetchTimeout("https://text.pollinations.ai/", {
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({model:"openai-fast", messages: clean})
-    }, ms);
+    }, Math.min(ms, 9000));
     const text = await res.text();
     if(res.status===429){ await new Promise(r=>setTimeout(r,2500)); throw new Error("pollinations-429"); }
     if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"(error|success)"/.test(text.trim())) throw new Error("pollinations-post-"+res.status);
@@ -2778,7 +2781,7 @@ async function aiAsk(messages, timeoutMs){
     const last = [...clean].reverse().find(m => m.role === "user");
     const sys = clean.find(m=>m.role==="system")?.content || "";
     const raw = (sys.slice(0,400)+"\n"+String(last?.content || "")).slice(0,1500);
-    const res = await fetchTimeout("https://text.pollinations.ai/" + encodeURIComponent(raw) + "?model=openai-fast", {}, ms);
+    const res = await fetchTimeout("https://text.pollinations.ai/" + encodeURIComponent(raw) + "?model=openai-fast", {}, Math.min(ms, 9000));
     const text = await res.text();
     if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"(error|success)"/.test(text.trim())) throw new Error("pollinations-get-"+res.status);
     return text.trim();
@@ -2787,7 +2790,7 @@ async function aiAsk(messages, timeoutMs){
     const res = await fetchTimeout("https://api.llm7.io/v1/chat/completions", {
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({model:"default", messages: clean})
-    }, ms);
+    }, Math.min(ms, 9000));
     const text = await res.text();
     if(!res.ok) throw new Error("llm7-"+res.status);
     const c = JSON.parse(text).choices?.[0]?.message?.content;
@@ -2799,7 +2802,7 @@ async function aiAsk(messages, timeoutMs){
     catch(e){ errors.push(e.message); }
   }
   await new Promise(r => setTimeout(r, 2000));
-  try{ return await providers[geminiKey?1:0](); }catch(e){ errors.push(e.message); }
+  try{ return await providers[0](); }catch(e){ errors.push(e.message); }
   const err = new Error("ai-unavailable"); err.detail = errors.join(" / "); throw err;
 }
 function aiContextShort(){
@@ -2854,8 +2857,11 @@ async function sendAi(fullText, displayText, isRetry){
     const reply = await aiAsk(messages, 16000);
     aiHistory.push({role:"assistant", content: reply});
   }catch(e){
+    const hasKey = !!(lsGet(GEMINI_KEY_LS) || "").trim();
     aiHistory.push({role:"assistant", error:true,
-      content:"AI 現在忙線（免費匿名服務常被限流）😅\n最穩的方法：在設定貼上你自己的免費 Gemini 金鑰，之後 AI 就穩定了。或等 30 秒再試、複製提問貼給 ChatGPT。"});
+      content: hasKey
+        ? `AI 沒接通 😅\n錯誤代碼：${e.detail || e.message || "unknown"}\n截圖這段給我，我直接幫你看是哪裡卡住（截圖裡不會有你的金鑰）。`
+        : "AI 現在忙線（免費匿名服務常被限流）😅\n最穩的方法：在設定貼上你自己的免費 Gemini 金鑰，之後 AI 就穩定了。或等 30 秒再試、複製提問貼給 ChatGPT。"});
   }
   aiBusy = false; $("#aiSendBtn").disabled = false;
   renderAiMessages(false);
@@ -3109,6 +3115,7 @@ function openAiPlanner(){
     }catch(e){
       if(gen !== planGen || !preview.isConnected) return;
       preview.innerHTML = `<div class="spot-loading" style="margin-top:16px">AI 忙線，排不出來 😅
+        <div class="muted" style="margin-top:8px">錯誤代碼：${esc(e.detail || e.message || "unknown")}</div>
         <div style="margin-top:10px"><button type="button" class="ghost-btn" id="planCopyBtn">📋 複製提問改貼 ChatGPT</button></div></div>`;
       const cb = $("#planCopyBtn");
       if(cb) cb.addEventListener("click", () => copyText(prompt, "提問已複製"));
