@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FUKUOKA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23111827'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23c9a45c' font-family='Arial' font-weight='700'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23111827'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23c9a45c' font-family='Arial' font-weight='700'%3EF%3C/text%3E%3C/svg%3E">
+<title>FUKUOKA TRIP</title>
+<style>
+:root{--bg:#f5f3ef;--card:#fff;--ink:#171717;--muted:#8a857d;--gold:#b98a3e;--line:#ece7de;--dark:#111827;--red:#d9534f;--blue:#2563eb;--shadow:0 10px 30px rgba(31,25,15,.08);--radius:24px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at top,#fff8ea 0,#f5f3ef 38%,#eeeae2 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:760px;margin:0 auto;padding:22px 16px 112px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.sync{font-size:12px;color:var(--muted);background:rgba(255,255,255,.72);border:1px solid var(--line);padding:7px 10px;border-radius:999px}
+.icon-btn{width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:50%;box-shadow:var(--shadow);font-size:19px}
+.hero{text-align:center;padding:12px 0 18px}
+.hero h1{margin:0;font-size:34px;letter-spacing:.18em;font-weight:800}
+.hero p{margin:7px 0 0;color:var(--muted);letter-spacing:.16em;font-size:13px}
+.card{background:rgba(255,255,255,.94);border:1px solid rgba(236,231,222,.9);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:14px 0}
+.weather-main{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.eyebrow{font-size:12px;letter-spacing:.16em;color:var(--muted);font-weight:700}
+.temp{font-size:54px;line-height:1;font-weight:800;margin-top:8px}
+.weather-desc{color:var(--muted);margin-top:6px}
+.weather-side{text-align:right;color:#555;line-height:1.65;font-size:14px}
+.rain{color:var(--blue);font-weight:700}
+.hourly{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
+.hourly small{display:block;color:var(--muted);margin-bottom:4px}
+.days{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{min-width:66px;height:82px;border:1px solid var(--line);background:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(31,25,15,.06);color:var(--ink)}
+.day small{display:block;letter-spacing:.14em;font-size:11px;color:var(--muted);margin-bottom:3px}
+.day strong{font-size:25px}
+.day span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.day.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+.day.active small,.day.active span{color:#d6d3cd}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:22px 2px 10px}
+.section-head h2{margin:0;font-size:21px}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.small-btn{border:0;background:var(--dark);color:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px}
+.ghost-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px}
+.item{display:flex;gap:14px;align-items:flex-start}
+.time{color:var(--gold);font-weight:800;min-width:52px;padding-top:2px}
+.item-main{flex:1;min-width:0}
+.item-title{font-size:18px;font-weight:800;line-height:1.35;word-break:break-word}
+.note{color:#777169;line-height:1.55;margin-top:5px;white-space:pre-wrap;word-break:break-word}
+.actions{display:flex;gap:4px}
+.mini{border:0;background:transparent;color:#aaa;font-size:17px;padding:4px}
+.mini.delete{color:#e08a86}
+.empty{text-align:center;color:var(--muted);padding:28px 16px;line-height:1.7}
+.voter-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-weight:700}
+.chip.active{background:var(--gold);border-color:var(--gold);color:#fff}
+.vote-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.vote-count{color:var(--muted);font-size:13px;margin-top:5px}
+.vote-btn{border:0;border-radius:999px;padding:9px 13px;background:#f3ead9;color:#7c5a1e;font-weight:800;white-space:nowrap}
+.vote-btn.voted{background:var(--gold);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.link-card{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.link-card strong{display:block;margin-bottom:5px}
+.link-card span{color:var(--muted);font-size:13px;line-height:1.5}
+.phrase{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.phrase:last-child{border-bottom:0}
+.phrase b{display:block;font-size:17px;margin-bottom:3px}
+.phrase span{color:var(--muted);font-size:13px}
+.total{font-size:34px;font-weight:850;margin:6px 0}
+.muted{color:var(--muted);line-height:1.6}
+.balance-row,.expense-row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.balance-row:last-child,.expense-row:last-child{border-bottom:0}
+.positive{color:#16803c;font-weight:800}.negative{color:var(--red);font-weight:800}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(720px,calc(100% - 24px));background:rgba(255,255,255,.92);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;box-shadow:0 18px 45px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(4,1fr);padding:8px;z-index:20}
+.nav-btn{border:0;background:transparent;border-radius:20px;padding:9px 4px;color:#8a857d;font-size:12px;font-weight:750}
+.nav-btn span{display:block;font-size:21px;margin-bottom:2px}
+.nav-btn.active{background:var(--dark);color:#fff}
+.fab{position:fixed;right:max(18px,calc(50% - 362px));bottom:calc(104px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(145deg,#17b6e8,#087ee8);color:#fff;font-size:30px;box-shadow:0 14px 30px rgba(8,126,232,.35);z-index:21}
+.modal-wrap{position:fixed;inset:0;background:rgba(20,18,15,.45);backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal-wrap.open{display:flex}
+.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:30px 30px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+.modal h2{margin:0 0 16px}
+label{display:block;font-size:13px;font-weight:750;color:#666;margin:14px 0 7px}
+input,select,textarea{width:100%;border:1px solid #ddd6ca;background:#fbfaf7;border-radius:15px;padding:13px 14px;outline:none;color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.check{display:flex;align-items:center;gap:8px;background:#fbfaf7;border:1px solid #ddd6ca;border-radius:14px;padding:11px}
+.check input{width:auto}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions button{flex:1;border-radius:16px;padding:14px;border:0;font-weight:850}
+.cancel{background:#eee9df}.save{background:var(--dark);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(178px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#171717;color:#fff;padding:11px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:0 12px 30px rgba(0,0,0,.2);font-size:14px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+@media(max-width:520px){.hero h1{font-size:28px}.grid{grid-template-columns:1fr}.temp{font-size:46px}.form-row{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="topbar">
+    <div class="sync" id="syncStatus">本機模式</div>
+    <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙️</button>
+  </div>
+  <header class="hero">
+    <h1 id="tripTitle">FUKUOKA TRIP</h1>
+    <p id="tripDates">2027.05</p>
+  </header>
+
+  <section class="card" aria-label="福岡天氣">
+    <div class="weather-main">
+      <div>
+        <div class="eyebrow">FUKUOKA · LIVE</div>
+        <div class="temp" id="weatherTemp">--°</div>
+        <div class="weather-desc" id="weatherDesc">正在讀取福岡天氣…</div>
+      </div>
+      <div class="weather-side">
+        <div>H: <b id="weatherHigh">--°</b></div>
+        <div>L: <b id="weatherLow">--°</b></div>
+        <div class="rain">💧 <span id="weatherRain">--%</span></div>
+      </div>
+    </div>
+    <div class="hourly" id="hourly"></div>
+  </section>
+
+  <section id="tab-itinerary">
+    <nav class="days" id="dayPills" aria-label="選擇天數"></nav>
+    <div class="section-head">
+      <div><h2 id="dayTitle">DAY 1</h2><p>範例行程都可以編輯或刪除</p></div>
+      <button class="small-btn" data-add="item">＋ 新增</button>
+    </div>
+    <div id="itineraryList"></div>
+
+    <div class="section-head">
+      <div><h2>想去清單・投票</h2><p>先選你是誰，再幫想去的地方投票</p></div>
+      <button class="small-btn" data-add="wish">＋ 地點</button>
+    </div>
+    <div class="voter-row" id="voterRow"></div>
+    <div id="wishList"></div>
+  </section>
+
+  <section id="tab-tickets" class="hidden">
+    <div class="section-head"><div><h2>憑證與預訂</h2><p>機票、住宿、票券與訂位資訊</p></div><button class="small-btn" data-add="ticket">＋ 新增</button></div>
+    <div id="ticketList"></div>
+  </section>
+
+  <section id="tab-info" class="hidden">
+    <div class="section-head"><div><h2>實用資訊</h2><p>入境、緊急聯絡與常用工具</p></div></div>
+    <div class="grid">
+      <a class="link-card" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener"><strong>Visit Japan Web</strong><span>入境審查與海關申報 QR Code</span></a>
+      <a class="link-card" href="https://www.google.com/maps/search/?api=1&query=Fukuoka" target="_blank" rel="noopener"><strong>Google Maps</strong><span>搜尋福岡地點與導航</span></a>
+      <a class="link-card" href="https://translate.google.com/?sl=zh-TW&tl=ja&op=translate" target="_blank" rel="noopener"><strong>Google 翻譯</strong><span>中文翻譯成日文</span></a>
+      <a class="link-card" href="tel:110"><strong>警察 110</strong><span>日本緊急報案電話</span></a>
+      <a class="link-card" href="tel:119"><strong>救護／火警 119</strong><span>日本緊急救護與消防</span></a>
+      <a class="link-card" href="tel:05038162787"><strong>訪日外國人醫療熱線</strong><span>050-3816-2787，24 小時對應</span></a>
+    </div>
+
+    <div class="section-head"><div><h2>日文常用句</h2><p>點複製後可貼給店員看</p></div></div>
+    <div class="card" id="phraseList"></div>
+
+    <div class="section-head"><div><h2>AI 智能助手</h2><p>複製今日行程，再貼給 AI 詢問建議</p></div></div>
+    <div class="card">
+      <button class="small-btn" id="copyAiBtn">複製今日行程（給 AI 用）</button>
+      <div class="grid" style="margin-top:14px">
+        <a class="link-card" href="https://chatgpt.com/" target="_blank" rel="noopener"><strong>開啟 ChatGPT</strong><span>貼上行程，請 AI 幫忙優化</span></a>
+        <a class="link-card" href="https://www.perplexity.ai/" target="_blank" rel="noopener"><strong>開啟 Perplexity</strong><span>查詢即時資訊與店家評價</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-expenses" class="hidden">
+    <div class="section-head"><div><h2>記帳與分帳</h2><p id="rateText">正在讀取日圓匯率…</p></div><button class="small-btn" data-add="expense">＋ 記帳</button></div>
+    <div class="card">
+      <div class="eyebrow">總支出</div>
+      <div class="total" id="expenseTotal">¥0</div>
+      <div class="muted" id="expenseTotalTwd">約 NT$0</div>
+    </div>
+    <div class="section-head"><div><h2>結算</h2><p>正數代表應收回，負數代表應付出</p></div></div>
+    <div class="card" id="balanceList"></div>
+    <div class="section-head"><div><h2>支出明細</h2></div></div>
+    <div id="expenseList"></div>
+  </section>
+</main>
+
+<button class="fab" id="fab" aria-label="新增">＋</button>
+<nav class="bottom-nav" aria-label="主要功能">
+  <button class="nav-btn active" data-tab="itinerary"><span>🗺️</span>行程</button>
+  <button class="nav-btn" data-tab="tickets"><span>🎫</span>憑證</button>
+  <button class="nav-btn" data-tab="info"><span>ℹ️</span>資訊</button>
+  <button class="nav-btn" data-tab="expenses"><span>👛</span>記帳</button>
+</nav>
+
+<div class="modal-wrap" id="modalWrap" role="dialog" aria-modal="true">
+  <div class="modal" id="modalContent"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*
+  Firebase 多人同步設定（選用）
+  1. 到 Firebase Console 建立專案與 Firestore Database。
+  2. 建立 Web App，將 firebaseConfig 貼到下方 FIREBASE_CONFIG。
+  3. Firestore 規則需允許你的旅伴讀寫 trips/fukuoka 文件；公開連結請勿放敏感資料。
+  4. 留空時完全使用 localStorage 本機模式，不會載入 Firebase。
+*/
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+const STORAGE_KEY = "fukuoka-trip-v1";
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const defaultState = {
+  settings: {
+    title: "FUKUOKA TRIP",
+    startDate: "2027-05-15",
+    endDate: "2027-05-21",
+    manualRate: 0.21,
+    members: [
+      {id:"m1", name:"我"},
+      {id:"m2", name:"女友"},
+      {id:"m3", name:"朋友"}
+    ]
+  },
+  items: [
+    {id:uid(), day:1, time:"10:00", category:"transport", title:"抵達福岡機場 → 博多駅", note:"搭地鐵空港線約 5 分鐘到博多，先寄放行李。"},
+    {id:uid(), day:1, time:"12:30", category:"food", title:"博多拉麵午餐", note:"範例：可改成想吃的店，記得避開用餐尖峰。"},
+    {id:uid(), day:1, time:"15:00", category:"shopping", title:"天神逛街", note:"地下街、PARCO、岩田屋一帶慢慢逛。"},
+    {id:uid(), day:1, time:"19:30", category:"food", title:"中洲屋台晚餐", note:"範例：屋台多收現金，先確認營業與排隊狀況。"},
+    {id:uid(), day:2, time:"09:30", category:"spot", title:"太宰府天滿宮", note:"從天神搭西鐵前往，順路吃梅枝餅。"},
+    {id:uid(), day:3, time:"10:00", category:"spot", title:"糸島一日遊", note:"範例：櫻井二見浦、芥屋海水浴場，依天氣調整。"}
+  ],
+  tickets: [
+    {id:uid(), title:"Visit Japan Web", note:"出發前完成入境審查與海關申報，保存 QR Code 截圖。", link:"https://www.vjw.digital.go.jp/"},
+    {id:uid(), title:"機票／住宿", note:"範例：把航班、飯店名稱、訂位代號貼在這裡。", link:""}
+  ],
+  expenses: [],
+  wishlist: [
+    {id:uid(), title:"太宰府天滿宮", note:"福岡經典景點", votes:[]},
+    {id:uid(), title:"糸島", note:"看海、咖啡店與夕陽", votes:[]},
+    {id:uid(), title:"中洲屋台", note:"晚上吃拉麵與串燒", votes:[]}
+  ]
+};
+
+let state = loadState();
+let currentDay = 1;
+let currentTab = "itinerary";
+let currentVoter = state.settings.members[0]?.id || "m1";
+let exchangeRate = Number(state.settings.manualRate) || 0.21;
+let rateIsLive = false;
+let firebaseDoc = null;
+let firebaseReady = false;
+let applyingRemote = false;
+let saveTimer = null;
+
+const $ = selector => document.querySelector(selector);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+const moneyJPY = value => "¥" + Math.round(Number(value) || 0).toLocaleString("ja-JP");
+const moneyTWD = value => "NT$" + Math.round(Number(value) || 0).toLocaleString("zh-TW");
+const categoryIcons = {spot:"📍", food:"🍜", transport:"🚇", shopping:"🛍️", hotel:"🏨", ticket:"🎫", other:"✨"};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return structuredClone(defaultState);
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(defaultState),
+      ...parsed,
+      settings:{...structuredClone(defaultState.settings), ...(parsed.settings || {})}
+    };
+  }catch(error){
+    return structuredClone(defaultState);
+  }
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if(firebaseReady && firebaseDoc && !applyingRemote){
+    clearTimeout(saveTimer);
+    $("#syncStatus").textContent = "同步中…";
+    saveTimer = setTimeout(async () => {
+      try{
+        await firebaseDoc.set({state, updatedAt:new Date().toISOString()}, {merge:true});
+        $("#syncStatus").textContent = "多人同步已開啟";
+      }catch(error){
+        $("#syncStatus").textContent = "同步失敗，已存本機";
+      }
+    }, 450);
+  }
+}
+function toast(message){
+  const el = $("#toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 1800);
+}
+function memberName(id){
+  return state.settings.members.find(member => member.id === id)?.name || "已刪除成員";
+}
+function formatDateRange(){
+  const start = state.settings.startDate;
+  const end = state.settings.endDate;
+  if(!start && !end) return "2027.05";
+  const fmt = value => value ? value.replaceAll("-", ".") : "";
+  return [fmt(start), fmt(end)].filter(Boolean).join(" - ");
+}
+function dayDateLabel(day){
+  if(!state.settings.startDate) return "";
+  const date = new Date(state.settings.startDate + "T00:00:00");
+  if(Number.isNaN(date.getTime())) return "";
+  date.setDate(date.getDate() + day - 1);
+  return `${date.getMonth() + 1}/${date.getDate()}`;
+}
+function renderHeader(){
+  $("#tripTitle").textContent = state.settings.title || "FUKUOKA TRIP";
+  $("#tripDates").textContent = formatDateRange();
+}
+function renderDays(){
+  $("#dayPills").innerHTML = Array.from({length:7}, (_, index) => {
+    const day = index + 1;
+    return `<button class="day ${day === currentDay ? "active" : ""}" data-day="${day}"><small>DAY</small><strong>${day}</strong><span>${esc(dayDateLabel(day))}</span></button>`;
+  }).join("");
+  $("#dayTitle").textContent = `DAY ${currentDay}${dayDateLabel(currentDay) ? " · " + dayDateLabel(currentDay) : ""}`;
+}
+function renderItinerary(){
+  const items = state.items.filter(item => item.day === currentDay).sort((a,b) => String(a.time).localeCompare(String(b.time)));
+  $("#itineraryList").innerHTML = items.length ? items.map(item => `
+    <article class="card item">
+      <div class="time">${esc(item.time || "--:--")}</div>
+      <div class="item-main">
+        <div class="item-title">${categoryIcons[item.category] || "✨"} ${esc(item.title)}</div>
+        ${item.note ? `<div class="note">${esc(item.note)}</div>` : ""}
+      </div>
+      <div class="actions">
+        <button class="mini" data-edit-item="${item.id}" aria-label="編輯">✎</button>
+        <button class="mini delete" data-delete-item="${item.id}" aria-label="刪除">×</button>
+      </div>
+    </article>`).join("") : `<div class="card empty">這一天還沒有行程。<br>點右下角 ＋ 新增第一站。</div>`;
+}
+function renderWishlist(){
+  if(!state.settings.members.some(member => member.id === currentVoter)){
+    currentVoter = state.settings.members[0]?.id || "";
+  }
+  $("#voterRow").innerHTML = state.settings.members.map(member =>
+    `<button class="chip ${member.id === currentVoter ? "active" : ""}" data-voter="${member.id}">${esc(member.name)}</button>`
+  ).join("");
+  const sorted = [...state.wishlist].sort((a,b) => (b.votes?.length || 0) - (a.votes?.length || 0));
+  $("#wishList").innerHTML = sorted.length ? sorted.map(place => {
+    const votes = place.votes || [];
+    const voted = votes.includes(currentVoter);
+    const names = votes.map(memberName).join("、");
+    return `<article class="card">
+      <div class="vote-line">
+        <div class="item-main">
+          <div class="item-title">📍 ${esc(place.title)}</div>
+          ${place.note ? `<div class="note">${esc(place.note)}</div>` : ""}
+          <div class="vote-count">${votes.length} 票${names ? " · " + esc(names) : ""}</div>
+        </div>
+        <button class="vote-btn ${voted ? "voted" : ""}" data-vote="${place.id}">${voted ? "已投票" : "投票"}</button>
+        <div class="actions">
+          <button class="mini" data-edit-wish="${place.id}" aria-label="編輯">✎</button>
+          <button class="mini delete" data-delete-wish="${place.id}" aria-label="刪除">×</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("") : `<div class="card empty">還沒有想去的地點，先新增一個吧。</div>`;
+}
+function renderTickets(){
+  $("#ticketList").innerHTML = state.tickets.length ? state.tickets.map(ticket => `
+    <article class="card item">
+      <div class="time">🎫</div>
+      <div class="item-main">
+        <div class="item-title">${esc(ticket.title)}</div>
+        ${ticket.note ? `<div class="note">${esc(ticket.note)}</div>` : ""}
+        ${ticket.link ? `<div class="note"><a href="${esc(ticket.link)}" target="_blank" rel="noopener">開啟連結</a></div>` : ""}
+      </div>
+      <div class="actions">
+        <button class="mini" data-edit-ticket="${ticket.id}" aria-label="編輯">✎</button>
+        <button class="mini delete" data-delete-ticket="${ticket.id}" aria-label="刪除">×</button>
+      </div>
+    </article>`).join("") : `<div class="card empty">還沒有憑證或預訂資訊。</div>`;
+}
+function calculateBalances(){
+  const balances = Object.fromEntries(state.settings.members.map(member => [member.id, 0]));
+  state.expenses.forEach(expense => {
+    const amount = Number(expense.amount) || 0;
+    const split = (expense.splitAmong || []).filter(id => id in balances);
+    if(!split.length) return;
+    if(expense.payerId in balances) balances[expense.payerId] += amount;
+    const share = amount / split.length;
+    split.forEach(id => balances[id] -= share);
+  });
+  return balances;
+}
+function settlementLines(balances){
+  const debtors = Object.entries(balances).filter(([,v]) => v < -0.5).map(([id,v]) => ({id, amount:-v}));
+  const creditors = Object.entries(balances).filter(([,v]) => v > 0.5).map(([id,v]) => ({id, amount:v}));
+  const lines = [];
+  let i = 0, j = 0;
+  while(i < debtors.length && j < creditors.length){
+    const pay = Math.min(debtors[i].amount, creditors[j].amount);
+    if(pay > 0.5) lines.push(`${memberName(debtors[i].id)} → ${memberName(creditors[j].id)}：${moneyJPY(pay)}（約 ${moneyTWD(pay * exchangeRate)}）`);
+    debtors[i].amount -= pay;
+    creditors[j].amount -= pay;
+    if(debtors[i].amount <= 0.5) i++;
+    if(creditors[j].amount <= 0.5) j++;
+  }
+  return lines;
+}
+function renderExpenses(){
+  const total = state.expenses.reduce((sum, expense) => sum + (Number(expense.amount) || 0), 0);
+  $("#expenseTotal").textContent = moneyJPY(total);
+  $("#expenseTotalTwd").textContent = `約 ${moneyTWD(total * exchangeRate)}`;
+  $("#rateText").textContent = rateIsLive
+    ? `即時匯率：¥1 ≈ NT$${exchangeRate.toFixed(4)}`
+    : `手動匯率：¥1 ≈ NT$${exchangeRate.toFixed(4)}（可在設定修改）`;
+  const balances = calculateBalances();
+  const lines = settlementLines(balances);
+  $("#balanceList").innerHTML = `
+    ${state.settings.members.map(member => {
+      const value = balances[member.id] || 0;
+      const cls = value > 0.5 ? "positive" : value < -0.5 ? "negative" : "";
+      const sign = value > 0 ? "+" : "";
+      return `<div class="balance-row"><span>${esc(member.name)}</span><span class="${cls}">${sign}${moneyJPY(value)}<br><small>${sign}${moneyTWD(value * exchangeRate)}</small></span></div>`;
+    }).join("")}
+    ${lines.length ? `<div class="note" style="margin-top:14px"><b>建議結算</b><br>${lines.map(esc).join("<br>")}</div>` : `<div class="note" style="margin-top:14px">目前沒有需要結算的金額。</div>`}`;
+  $("#expenseList").innerHTML = state.expenses.length ? [...state.expenses].reverse().map(expense => `
+    <article class="card">
+      <div class="expense-row" style="border:0;padding:0">
+        <div>
+          <div class="item-title">${esc(expense.title)}</div>
+          <div class="note">${esc(memberName(expense.payerId))} 先付 · 分給 ${(expense.splitAmong || []).map(id => esc(memberName(id))).join("、")}</div>
+          ${expense.note ? `<div class="note">${esc(expense.note)}</div>` : ""}
+        </div>
+        <div style="text-align:right">
+          <b>${moneyJPY(expense.amount)}</b>
+          <div class="note">約 ${moneyTWD((Number(expense.amount) || 0) * exchangeRate)}</div>
+          <div class="actions" style="justify-content:flex-end">
+            <button class="mini" data-edit-expense="${expense.id}" aria-label="編輯">✎</button>
+            <button class="mini delete" data-delete-expense="${expense.id}" aria-label="刪除">×</button>
+          </div>
+        </div>
+      </div>
+    </article>`).join("") : `<div class="card empty">還沒有支出。吃完第一餐就可以開始記帳。</div>`;
+}
+const phrases = [
+  ["すみません。", "不好意思／請問一下"],
+  ["ここへ行ってください。", "請載我到這裡"],
+  ["おすすめは何ですか？", "有什麼推薦的嗎？"],
+  ["辛くしないでください。", "請不要做辣"],
+  ["お会計をお願いします。", "麻煩結帳"],
+  ["クレジットカードは使えますか？", "可以刷信用卡嗎？"],
+  ["ありがとうございます。", "謝謝您"]
+];
+function renderPhrases(){
+  $("#phraseList").innerHTML = phrases.map(([jp, zh]) => `
+    <div class="phrase"><div><b>${esc(jp)}</b><span>${esc(zh)}</span></div>
+    <button class="ghost-btn" data-copy="${esc(jp)}">複製</button></div>`).join("");
+}
+function renderAll(){
+  renderHeader();
+  renderDays();
+  renderItinerary();
+  renderWishlist();
+  renderTickets();
+  renderExpenses();
+  renderPhrases();
+}
+function openModal(html){
+  $("#modalContent").innerHTML = html;
+  $("#modalWrap").classList.add("open");
+}
+function closeModal(){
+  $("#modalWrap").classList.remove("open");
+  $("#modalContent").innerHTML = "";
+}
+function modalActions(){
+  return `<div class="modal-actions"><button type="button" class="cancel" data-close>取消</button><button type="submit" class="save">儲存</button></div>`;
+}
+function openItemForm(id){
+  const item = state.items.find(entry => entry.id === id) || {day:currentDay,time:"10:00",category:"spot",title:"",note:""};
+  openModal(`<form id="itemForm"><h2>${id ? "編輯行程" : "新增行程"}</h2>
+    <div class="form-row">
+      <div><label>天數</label><select name="day">${Array.from({length:7},(_,i)=>`<option value="${i+1}" ${item.day===i+1?"selected":""}>DAY ${i+1}</option>`).join("")}</select></div>
+      <div><label>時間</label><input name="time" type="time" value="${esc(item.time || "10:00")}"></div>
+    </div>
+    <label>分類</label><select name="category">
+      ${Object.entries({spot:"景點",food:"美食",transport:"交通",shopping:"購物",hotel:"住宿",ticket:"票券",other:"其他"}).map(([value,label])=>`<option value="${value}" ${item.category===value?"selected":""}>${categoryIcons[value]} ${label}</option>`).join("")}
+    </select>
+    <label>標題</label><input name="title" required value="${esc(item.title)}" placeholder="例如：太宰府天滿宮">
+    <label>備註</label><textarea name="note" placeholder="交通、訂位、想吃的東西…">${esc(item.note || "")}</textarea>
+    ${modalActions()}</form>`);
+  $("#itemForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.target));
+    const payload = {id:id || uid(), day:Number(data.day), time:data.time, category:data.category, title:data.title.trim(), note:data.note.trim()};
+    if(id) state.items = state.items.map(entry => entry.id === id ? payload : entry);
+    else state.items.push(payload);
+    currentDay = payload.day;
+    saveState(); renderAll(); closeModal(); toast("行程已儲存");
+  });
+}
+function openWishForm(id){
+  const place = state.wishlist.find(entry => entry.id === id) || {title:"",note:"",votes:[]};
+  openModal(`<form id="wishForm"><h2>${id ? "編輯想去地點" : "新增想去地點"}</h2>
+    <label>地點／店名</label><input name="title" required value="${esc(place.title)}" placeholder="例如：糸島">
+    <label>備註</label><textarea name="note" placeholder="為什麼想去、營業時間…">${esc(place.note || "")}</textarea>
+    ${modalActions()}</form>`);
+  $("#wishForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.target));
+    const payload = {...place, id:id || uid(), title:data.title.trim(), note:data.note.trim(), votes:place.votes || []};
+    if(id) state.wishlist = state.wishlist.map(entry => entry.id === id ? payload : entry);
+    else state.wishlist.push(payload);
+    saveState(); renderAll(); closeModal(); toast("想去清單已儲存");
+  });
+}
+function openTicketForm(id){
+  const ticket = state.tickets.find(entry => entry.id === id) || {title:"",note:"",link:""};
+  openModal(`<form id="ticketForm"><h2>${id ? "編輯憑證" : "新增憑證"}</h2>
+    <label>標題</label><input name="title" required value="${esc(ticket.title)}" placeholder="例如：飯店訂房">
+    <label>內容</label><textarea name="note" placeholder="訂位代號、時間、地址…">${esc(ticket.note || "")}</textarea>
+    <label>連結（選填）</label><input name="link" type="url" value="${esc(ticket.link || "")}" placeholder="https://">
+    ${modalActions()}</form>`);
+  $("#ticketForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.target));
+    const payload = {id:id || uid(), title:data.title.trim(), note:data.note.trim(), link:data.link.trim()};
+    if(id) state.tickets = state.tickets.map(entry => entry.id === id ? payload : entry);
+    else state.tickets.push(payload);
+    saveState(); renderAll(); closeModal(); toast("憑證已儲存");
+  });
+}
+function openExpenseForm(id){
+  const expense = state.expenses.find(entry => entry.id === id) || {
+    title:"", amount:"", payerId:state.settings.members[0]?.id,
+    splitAmong:state.settings.members.map(member => member.id), note:""
+  };
+  openModal(`<form id="expenseForm"><h2>${id ? "編輯支出" : "新增支出"}</h2>
+    <label>項目</label><input name="title" required value="${esc(expense.title)}" placeholder="例如：中洲屋台晚餐">
+    <div class="form-row">
+      <div><label>金額（日圓 ¥）</label><input name="amount" type="number" min="0" step="1" required value="${esc(expense.amount)}" placeholder="5000"></div>
+      <div><label>誰先付</label><select name="payerId">${state.settings.members.map(member=>`<option value="${member.id}" ${expense.payerId===member.id?"selected":""}>${esc(member.name)}</option>`).join("")}</select></div>
+    </div>
+    <label>分給誰</label><div class="checks">
+      ${state.settings.members.map(member=>`<label class="check"><input type="checkbox" name="splitAmong" value="${member.id}" ${(expense.splitAmong || []).includes(member.id)?"checked":""}>${esc(member.name)}</label>`).join("")}
+    </div>
+    <label>備註</label><textarea name="note" placeholder="選填">${esc(expense.note || "")}</textarea>
+    ${modalActions()}</form>`);
+  $("#expenseForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const splitAmong = form.getAll("splitAmong");
+    if(!splitAmong.length){ toast("至少選一位分帳成員"); return; }
+    const payload = {
+      id:id || uid(),
+      title:String(form.get("title")).trim(),
+      amount:Number(form.get("amount")) || 0,
+      payerId:String(form.get("payerId")),
+      splitAmong,
+      note:String(form.get("note") || "").trim()
+    };
+    if(id) state.expenses = state.expenses.map(entry => entry.id === id ? payload : entry);
+    else state.expenses.push(payload);
+    saveState(); renderAll(); closeModal(); toast("支出已儲存");
+  });
+}
+function openSettings(){
+  openModal(`<form id="settingsForm"><h2>旅程設定</h2>
+    <label>標題</label><input name="title" value="${esc(state.settings.title)}">
+    <div class="form-row">
+      <div><label>開始日期</label><input name="startDate" type="date" value="${esc(state.settings.startDate || "")}"></div>
+      <div><label>結束日期</label><input name="endDate" type="date" value="${esc(state.settings.endDate || "")}"></div>
+    </div>
+    <label>手動匯率（¥1 = NT$）</label><input name="manualRate" type="number" min="0.01" step="0.0001" value="${esc(state.settings.manualRate)}">
+    <label>成員名稱</label>
+    ${state.settings.members.map((member,index)=>`<input name="member_${index}" value="${esc(member.name)}" style="margin-bottom:8px" aria-label="成員 ${index+1}">`).join("")}
+    <p class="muted">目前固定 3 位成員；改名後，舊記帳與投票會自動跟著新名字顯示。</p>
+    ${modalActions()}</form>`);
+  $("#settingsForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    state.settings.title = String(form.get("title") || "FUKUOKA TRIP").trim();
+    state.settings.startDate = String(form.get("startDate") || "");
+    state.settings.endDate = String(form.get("endDate") || "");
+    state.settings.manualRate = Number(form.get("manualRate")) || 0.21;
+    state.settings.members = state.settings.members.map((member,index) => ({
+      ...member,
+      name:String(form.get(`member_${index}`) || member.name).trim() || member.name
+    }));
+    if(!rateIsLive) exchangeRate = state.settings.manualRate;
+    saveState(); renderAll(); closeModal(); toast("設定已儲存");
+  });
+}
+async function copyText(text, message){
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(error){
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    textarea.remove();
+  }
+  toast(message || "已複製");
+}
+function weatherInfo(code){
+  const map = {
+    0:["☀️","晴天"],1:["🌤️","大致晴朗"],2:["⛅","多雲"],3:["☁️","陰天"],
+    45:["🌫️","有霧"],48:["🌫️","霧淞"],51:["🌦️","毛毛雨"],53:["🌦️","毛毛雨"],55:["🌧️","毛毛雨"],
+    61:["🌧️","小雨"],63:["🌧️","下雨"],65:["🌧️","大雨"],71:["🌨️","小雪"],73:["🌨️","下雪"],75:["❄️","大雪"],
+    80:["🌦️","陣雨"],81:["🌧️","陣雨"],82:["⛈️","強陣雨"],95:["⛈️","雷雨"],96:["⛈️","雷雨"],99:["⛈️","雷雨"]
+  };
+  return map[code] || ["🌤️","天氣"];
+}
+async function loadWeather(){
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=33.5902&longitude=130.4017&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=2";
+  try{
+    const response = await fetch(url);
+    if(!response.ok) throw new Error("weather failed");
+    const data = await response.json();
+    const [icon, desc] = weatherInfo(data.current.weather_code);
+    $("#weatherTemp").textContent = `${icon} ${Math.round(data.current.temperature_2m)}°`;
+    $("#weatherDesc").textContent = `福岡目前${desc}`;
+    $("#weatherHigh").textContent = `${Math.round(data.daily.temperature_2m_max[0])}°`;
+    $("#weatherLow").textContent = `${Math.round(data.daily.temperature_2m_min[0])}°`;
+    $("#weatherRain").textContent = `${data.daily.precipitation_probability_max[0] ?? "--"}%`;
+    const currentTime = data.current.time;
+    let start = data.hourly.time.findIndex(time => time >= currentTime);
+    if(start < 0) start = 0;
+    const picks = [0,3,6,9,12].map(offset => start + offset).filter(index => index < data.hourly.time.length);
+    $("#hourly").innerHTML = picks.map(index => {
+      const hour = data.hourly.time[index].slice(11,16);
+      return `<div><small>${hour}</small><b>${Math.round(data.hourly.temperature_2m[index])}°</b><small>💧${data.hourly.precipitation_probability[index] ?? "--"}%</small></div>`;
+    }).join("");
+  }catch(error){
+    $("#weatherTemp").textContent = "--°";
+    $("#weatherDesc").textContent = "天氣暫時讀不到，請確認網路後重新整理";
+    $("#hourly").innerHTML = "";
+  }
+}
+async function loadExchangeRate(){
+  try{
+    const response = await fetch("https://api.frankfurter.app/latest?from=JPY&to=TWD");
+    if(!response.ok) throw new Error("rate failed");
+    const data = await response.json();
+    if(data.rates && data.rates.TWD){
+      exchangeRate = Number(data.rates.TWD);
+      rateIsLive = true;
+    }
+  }catch(error){
+    exchangeRate = Number(state.settings.manualRate) || 0.21;
+    rateIsLive = false;
+  }
+  renderExpenses();
+}
+function loadScript(src){
+  return new Promise((resolve,reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+async function initFirebase(){
+  if(!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId){
+    $("#syncStatus").textContent = "本機模式";
+    return;
+  }
+  try{
+    $("#syncStatus").textContent = "連接同步中…";
+    await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
+    await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js");
+    firebase.initializeApp(FIREBASE_CONFIG);
+    firebaseDoc = firebase.firestore().collection("trips").doc("fukuoka");
+    firebaseReady = true;
+    firebaseDoc.onSnapshot(snapshot => {
+      if(snapshot.exists && snapshot.data().state){
+        const remote = snapshot.data().state;
+        if(JSON.stringify(remote) !== JSON.stringify(state)){
+          applyingRemote = true;
+          state = remote;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          applyingRemote = false;
+        }
+      }else{
+        saveState();
+      }
+      $("#syncStatus").textContent = "多人同步已開啟";
+    }, () => {
+      $("#syncStatus").textContent = "同步失敗，已存本機";
+    });
+  }catch(error){
+    firebaseReady = false;
+    $("#syncStatus").textContent = "同步失敗，已存本機";
+  }
+}
+function switchTab(tab){
+  currentTab = tab;
+  ["itinerary","tickets","info","expenses"].forEach(name => {
+    $("#tab-" + name).classList.toggle("hidden", name !== tab);
+  });
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.tab === tab);
+  });
+  $("#fab").classList.toggle("hidden", tab === "info");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function confirmDelete(message, action){
+  if(confirm(message)){
+    action();
+    saveState();
+    renderAll();
+    toast("已刪除");
+  }
+}
+
+document.addEventListener("click", event => {
+  const target = event.target.closest("button");
+  if(!target) return;
+  if(target.dataset.tab) switchTab(target.dataset.tab);
+  if(target.dataset.day){ currentDay = Number(target.dataset.day); renderDays(); renderItinerary(); }
+  if(target.dataset.voter){ currentVoter = target.dataset.voter; renderWishlist(); }
+  if(target.dataset.add === "item") openItemForm();
+  if(target.dataset.add === "wish") openWishForm();
+  if(target.dataset.add === "ticket") openTicketForm();
+  if(target.dataset.add === "expense") openExpenseForm();
+  if(target.dataset.editItem) openItemForm(target.dataset.editItem);
+  if(target.dataset.editWish) openWishForm(target.dataset.editWish);
+  if(target.dataset.editTicket) openTicketForm(target.dataset.editTicket);
+  if(target.dataset.editExpense) openExpenseForm(target.dataset.editExpense);
+  if(target.dataset.deleteItem) confirmDelete("確定刪除這個行程嗎？", () => state.items = state.items.filter(item => item.id !== target.dataset.deleteItem));
+  if(target.dataset.deleteWish) confirmDelete("確定刪除這個想去地點嗎？", () => state.wishlist = state.wishlist.filter(place => place.id !== target.dataset.deleteWish));
+  if(target.dataset.deleteTicket) confirmDelete("確定刪除這個憑證嗎？", () => state.tickets = state.tickets.filter(ticket => ticket.id !== target.dataset.deleteTicket));
+  if(target.dataset.deleteExpense) confirmDelete("確定刪除這筆支出嗎？", () => state.expenses = state.expenses.filter(expense => expense.id !== target.dataset.deleteExpense));
+  if(target.dataset.vote){
+    const place = state.wishlist.find(entry => entry.id === target.dataset.vote);
+    if(place){
+      place.votes = place.votes || [];
+      place.votes = place.votes.includes(currentVoter)
+        ? place.votes.filter(id => id !== currentVoter)
+        : [...place.votes, currentVoter];
+      saveState(); renderWishlist();
+    }
+  }
+  if(target.dataset.copy) copyText(target.dataset.copy, "日文已複製");
+  if(target.hasAttribute("data-close")) closeModal();
+});
+$("#settingsBtn").addEventListener("click", openSettings);
+$("#fab").addEventListener("click", () => {
+  if(currentTab === "tickets") openTicketForm();
+  else if(currentTab === "expenses") openExpenseForm();
+  else openItemForm();
+});
+$("#modalWrap").addEventListener("click", event => {
+  if(event.target === $("#modalWrap")) closeModal();
+});
+$("#copyAiBtn").addEventListener("click", () => {
+  const items = state.items.filter(item => item.day === currentDay).sort((a,b) => String(a.time).localeCompare(String(b.time)));
+  const text = `我正在規劃福岡旅行，請幫我檢查並優化以下 DAY ${currentDay} 行程。請考慮交通時間、營業時間、排隊、體力與雨天備案，並用繁體中文回答。\n\n` +
+    (items.length ? items.map(item => `${item.time} ${item.title}${item.note ? "（" + item.note + "）" : ""}`).join("\n") : "這一天還沒有行程，請推薦適合福岡自由行的安排。");
+  copyText(text, "今日行程已複製");
+});
+
+renderAll();
+loadWeather();
+loadExchangeRate();
+initFirebase();
+</script>
+</body>
+</html>
