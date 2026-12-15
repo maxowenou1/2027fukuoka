@@ -3,136 +3,315 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#141210">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FUKUOKA">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23111827'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23c9a45c' font-family='Arial' font-weight='700'%3EF%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23111827'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23c9a45c' font-family='Arial' font-weight='700'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/manifest+json,{"name":"FUKUOKA TRIP","short_name":"FUKUOKA","display":"standalone","background_color":"%23f6f1e7","theme_color":"%23141210","start_url":".","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2724%27 fill=%27%23141210%27/%3E%3Ctext x=%2750%27 y=%2766%27 font-size=%2752%27 text-anchor=%27middle%27 fill=%27%23c9a45c%27 font-family=%27Arial%27 font-weight=%27700%27%3EF%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23141210'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23c9a45c' font-family='Arial' font-weight='700'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23141210'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23c9a45c' font-family='Arial' font-weight='700'%3EF%3C/text%3E%3C/svg%3E">
 <title>FUKUOKA TRIP</title>
 <style>
-:root{--bg:#f5f3ef;--card:#fff;--ink:#171717;--muted:#8a857d;--gold:#b98a3e;--line:#ece7de;--dark:#111827;--red:#d9534f;--blue:#2563eb;--shadow:0 10px 30px rgba(31,25,15,.08);--radius:24px}
+:root{
+  --bg:#f6f1e7;--bg2:#efe6d8;--card:rgba(255,253,248,.92);--card-solid:#fffdf8;
+  --ink:#1c1915;--muted:#8d8474;--gold:#b98a3e;--gold2:#d9b878;--line:#e9e0cf;
+  --dark:#171410;--red:#c8503f;--blue:#2f6fb2;--green:#2e7d4f;
+  --shadow:0 18px 44px rgba(62,48,24,.10),0 2px 8px rgba(62,48,24,.05);
+  --radius:28px;
+}
+html[data-theme="dark"]{
+  --bg:#121110;--bg2:#1a1815;--card:rgba(30,28,25,.92);--card-solid:#201e1a;
+  --ink:#f2ead9;--muted:#a79c88;--gold:#d9b878;--gold2:#b98a3e;--line:#35312a;
+  --dark:#f2ead9;--shadow:0 18px 44px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(circle at top,#fff8ea 0,#f5f3ef 38%,#eeeae2 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Microsoft JhengHei",sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Microsoft JhengHei",sans-serif;
+  background:
+    radial-gradient(1100px 520px at 85% -120px,rgba(217,184,120,.35),transparent 60%),
+    radial-gradient(800px 460px at -10% 12%,rgba(185,138,62,.14),transparent 55%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100vh;transition:background .4s,color .4s}
 button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.app{max-width:760px;margin:0 auto;padding:22px 16px 112px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.sync{font-size:12px;color:var(--muted);background:rgba(255,255,255,.72);border:1px solid var(--line);padding:7px 10px;border-radius:999px}
-.icon-btn{width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:50%;box-shadow:var(--shadow);font-size:19px}
-.hero{text-align:center;padding:12px 0 18px}
-.hero h1{margin:0;font-size:34px;letter-spacing:.18em;font-weight:800}
-.hero p{margin:7px 0 0;color:var(--muted);letter-spacing:.16em;font-size:13px}
-.card{background:rgba(255,255,255,.94);border:1px solid rgba(236,231,222,.9);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:14px 0}
+button{cursor:pointer;transition:transform .15s ease,opacity .15s ease}
+button:active{transform:scale(.96)}
+a{color:var(--gold)}
+.app{max-width:760px;margin:0 auto;padding:20px 16px 124px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes shimmer{from{background-position:-400px 0}to{background-position:400px 0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.card{animation:rise .5s ease both}
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-radius:34px;color:#f7efdd;
+  background:linear-gradient(155deg,#241c12 0%,#171410 46%,#2b2113 78%,#3d2c15 100%);
+  box-shadow:0 30px 70px rgba(30,22,10,.35);padding:26px 24px 0;margin-bottom:16px}
+.hero::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(520px 260px at 88% -40px,rgba(217,184,120,.45),transparent 62%),
+             radial-gradient(360px 220px at 0% 110%,rgba(185,138,62,.25),transparent 60%)}
+.hero-inner{position:relative;z-index:2}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sync{font-size:12px;font-weight:700;letter-spacing:.04em;color:#e8dcc0;background:rgba(255,255,255,.10);
+  border:1px solid rgba(232,220,192,.28);padding:7px 12px;border-radius:999px;backdrop-filter:blur(8px)}
+.sync::before{content:"● ";color:#7fd79a;font-size:9px;vertical-align:2px}
+.hero-btns{display:flex;gap:8px}
+.icon-btn{width:42px;height:42px;border:1px solid rgba(232,220,192,.28);background:rgba(255,255,255,.10);
+  color:#f7efdd;border-radius:50%;font-size:18px;backdrop-filter:blur(8px)}
+.hero h1{margin:26px 0 0;font-size:clamp(32px,9vw,46px);letter-spacing:.14em;font-weight:850;line-height:1.08}
+.hero h1 .thin{display:block;font-weight:300;letter-spacing:.34em;font-size:.42em;color:var(--gold2);margin-bottom:10px}
+.hero-dates{margin:12px 0 0;color:#cfc2a4;letter-spacing:.22em;font-size:13px;font-weight:600}
+.countdown{display:flex;gap:10px;margin:22px 0 6px}
+.cd-box{flex:1;text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(232,220,192,.20);
+  border-radius:20px;padding:12px 4px 10px;backdrop-filter:blur(8px)}
+.cd-box b{display:block;font-size:28px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums}
+.cd-box span{display:block;margin-top:6px;font-size:11px;letter-spacing:.18em;color:#cfc2a4}
+.cd-label{margin:14px 0 0;font-size:13px;color:#e8dcc0;letter-spacing:.06em}
+.skyline{display:block;width:calc(100% + 48px);margin:14px -24px 0;position:relative;z-index:1}
+/* ---------- cards & sections ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px;margin:14px 0;backdrop-filter:blur(10px)}
+.eyebrow{font-size:11px;letter-spacing:.24em;color:var(--muted);font-weight:800}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:30px 4px 6px}
+.section-head h2{margin:0;font-size:23px;font-weight:850;letter-spacing:.02em}
+.section-head h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(145deg,var(--gold2),var(--gold));margin-right:10px;vertical-align:3px}
+.section-head p{margin:5px 0 0 18px;color:var(--muted);font-size:13px;line-height:1.5}
+.small-btn{border:0;background:var(--dark);color:var(--bg);border-radius:999px;padding:10px 15px;font-weight:800;font-size:13px;white-space:nowrap}
+html[data-theme="dark"] .small-btn{color:#171410}
+.ghost-btn{border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:750;font-size:13px}
+.gold-btn{border:0;background:linear-gradient(145deg,var(--gold2),var(--gold));color:#fff;border-radius:999px;padding:10px 16px;font-weight:850;font-size:13px;box-shadow:0 10px 24px rgba(185,138,62,.35)}
+/* ---------- weather ---------- */
 .weather-main{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.eyebrow{font-size:12px;letter-spacing:.16em;color:var(--muted);font-weight:700}
-.temp{font-size:54px;line-height:1;font-weight:800;margin-top:8px}
-.weather-desc{color:var(--muted);margin-top:6px}
-.weather-side{text-align:right;color:#555;line-height:1.65;font-size:14px}
-.rain{color:var(--blue);font-weight:700}
+.temp{font-size:58px;line-height:1;font-weight:850;margin-top:10px;letter-spacing:-.02em}
+.weather-desc{color:var(--muted);margin-top:8px;font-size:14px}
+.weather-side{text-align:right;color:var(--muted);line-height:1.8;font-size:14px}
+.weather-side b{color:var(--ink)}
+.rain{color:var(--blue);font-weight:800}
+.outfit{margin-top:16px;background:linear-gradient(120deg,rgba(217,184,120,.18),rgba(217,184,120,.05));
+  border:1px solid var(--line);border-radius:18px;padding:13px 15px;font-size:14px;line-height:1.65}
 .hourly{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
-.hourly small{display:block;color:var(--muted);margin-bottom:4px}
-.days{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}
+.hourly small{display:block;color:var(--muted);margin-bottom:4px;font-size:11px}
+.forecast{display:flex;gap:10px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
+.forecast::-webkit-scrollbar{display:none}
+.fc-day{min-width:76px;text-align:center;border:1px solid var(--line);background:var(--card-solid);
+  border-radius:20px;padding:13px 6px}
+.fc-day.today{border-color:var(--gold);background:linear-gradient(160deg,rgba(217,184,120,.22),rgba(217,184,120,.04))}
+.fc-day small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em}
+.fc-day .fc-icon{font-size:24px;margin:8px 0 4px}
+.fc-day b{font-size:15px}
+.fc-day .fc-lo{color:var(--muted);font-size:13px}
+.fc-day .fc-rain{display:block;margin-top:5px;color:var(--blue);font-size:11px;font-weight:750}
+.skel{border-radius:12px;color:transparent!important;
+  background:linear-gradient(90deg,var(--line) 25%,var(--bg) 50%,var(--line) 75%);
+  background-size:800px 100%;animation:shimmer 1.4s infinite linear}
+/* ---------- days & timeline ---------- */
+.days{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 16px;scrollbar-width:none;scroll-snap-type:x proximity}
 .days::-webkit-scrollbar{display:none}
-.day{min-width:66px;height:82px;border:1px solid var(--line);background:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(31,25,15,.06);color:var(--ink)}
-.day small{display:block;letter-spacing:.14em;font-size:11px;color:var(--muted);margin-bottom:3px}
-.day strong{font-size:25px}
-.day span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
-.day.active{background:var(--dark);color:#fff;border-color:var(--dark)}
-.day.active small,.day.active span{color:#d6d3cd}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:22px 2px 10px}
-.section-head h2{margin:0;font-size:21px}
-.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.small-btn{border:0;background:var(--dark);color:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px}
-.ghost-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px}
-.item{display:flex;gap:14px;align-items:flex-start}
-.time{color:var(--gold);font-weight:800;min-width:52px;padding-top:2px}
+.day{min-width:72px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card-solid);
+  border-radius:24px;padding:12px 6px 11px;color:var(--ink);box-shadow:0 8px 20px rgba(62,48,24,.06)}
+.day small{display:block;letter-spacing:.18em;font-size:10px;color:var(--muted);font-weight:800}
+.day strong{display:block;font-size:26px;font-weight:850;line-height:1.15}
+.day span{display:block;font-size:11px;color:var(--muted)}
+.day.active{background:linear-gradient(160deg,#2b2113,#171410);color:#f7efdd;border-color:#2b2113;
+  box-shadow:0 16px 34px rgba(30,22,10,.35)}
+html[data-theme="dark"] .day.active{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#171410;border-color:var(--gold)}
+.day.active small,.day.active span{color:var(--gold2)}
+html[data-theme="dark"] .day.active small,html[data-theme="dark"] .day.active span{color:#5c451c}
+.searchbar{position:relative;margin:2px 0 6px}
+.searchbar input{width:100%;border:1px solid var(--line);background:var(--card-solid);border-radius:999px;
+  padding:13px 18px 13px 44px;outline:none;color:var(--ink);box-shadow:0 8px 20px rgba(62,48,24,.05)}
+.searchbar::before{content:"🔍";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.55}
+.timeline{position:relative;margin-top:8px}
+.timeline::before{content:"";position:absolute;left:71px;top:26px;bottom:26px;width:2px;
+  background:linear-gradient(180deg,transparent,var(--gold2) 8%,var(--gold2) 92%,transparent);opacity:.55}
+.tl-item{display:flex;gap:0;align-items:flex-start;position:relative}
+.tl-time{width:56px;flex:none;text-align:right;padding-top:22px;color:var(--gold);font-weight:850;
+  font-size:14px;font-variant-numeric:tabular-nums}
+.tl-dot{flex:none;width:32px;display:flex;justify-content:center;padding-top:24px;position:relative;z-index:1}
+.tl-dot i{width:13px;height:13px;border-radius:50%;border:3px solid var(--card-solid);display:block;
+  box-shadow:0 0 0 2px var(--line),0 4px 10px rgba(0,0,0,.15)}
+.tl-card{flex:1;min-width:0;margin:7px 0}
 .item-main{flex:1;min-width:0}
-.item-title{font-size:18px;font-weight:800;line-height:1.35;word-break:break-word}
-.note{color:#777169;line-height:1.55;margin-top:5px;white-space:pre-wrap;word-break:break-word}
-.actions{display:flex;gap:4px}
-.mini{border:0;background:transparent;color:#aaa;font-size:17px;padding:4px}
-.mini.delete{color:#e08a86}
-.empty{text-align:center;color:var(--muted);padding:28px 16px;line-height:1.7}
-.voter-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-weight:700}
-.chip.active{background:var(--gold);border-color:var(--gold);color:#fff}
-.vote-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.vote-count{color:var(--muted);font-size:13px;margin-top:5px}
-.vote-btn{border:0;border-radius:999px;padding:9px 13px;background:#f3ead9;color:#7c5a1e;font-weight:800;white-space:nowrap}
-.vote-btn.voted{background:var(--gold);color:#fff}
+.item-title{font-size:18px;font-weight:850;line-height:1.4;word-break:break-word}
+.note{color:var(--muted);line-height:1.6;margin-top:5px;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.item-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill-link{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12.5px;font-weight:800;
+  border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:999px;padding:7px 12px}
+.pill-link.route{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#fff;border:0}
+.actions{display:flex;gap:2px;flex:none}
+.mini{border:0;background:transparent;color:var(--muted);font-size:17px;padding:4px 5px}
+.mini.delete{color:var(--red);opacity:.75}
+.empty{text-align:center;color:var(--muted);padding:34px 18px;line-height:1.8}
+.empty .big{font-size:38px;display:block;margin-bottom:8px;animation:floaty 3s ease-in-out infinite}
+/* ---------- wishlist / votes ---------- */
+.voter-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.chip{border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:800}
+.chip.active{background:linear-gradient(145deg,var(--gold2),var(--gold));border-color:transparent;color:#fff;
+  box-shadow:0 10px 22px rgba(185,138,62,.35)}
+.vote-line{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.vote-count{color:var(--muted);font-size:13px;margin-top:6px}
+.vote-btn{border:0;border-radius:999px;padding:10px 15px;background:rgba(217,184,120,.22);color:var(--gold);font-weight:850;white-space:nowrap}
+.vote-btn.voted{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#fff}
+/* ---------- info / phrases / ai ---------- */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.link-card{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
-.link-card strong{display:block;margin-bottom:5px}
-.link-card span{color:var(--muted);font-size:13px;line-height:1.5}
-.phrase{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.link-card{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.link-card .lc-icon{font-size:26px;display:block;margin-bottom:10px}
+.link-card strong{display:block;margin-bottom:5px;font-size:16px}
+.link-card span{color:var(--muted);font-size:13px;line-height:1.55}
+.phrase{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .phrase:last-child{border-bottom:0}
 .phrase b{display:block;font-size:17px;margin-bottom:3px}
 .phrase span{color:var(--muted);font-size:13px}
-.total{font-size:34px;font-weight:850;margin:6px 0}
-.muted{color:var(--muted);line-height:1.6}
-.balance-row,.expense-row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.phrase-btns{display:flex;gap:7px;flex:none}
+.speak-btn{width:42px;height:42px;border-radius:50%;border:0;color:#fff;font-size:17px;
+  background:linear-gradient(145deg,var(--gold2),var(--gold));box-shadow:0 8px 18px rgba(185,138,62,.35)}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.ai-btn{text-align:left;border:1px solid var(--line);background:var(--card-solid);color:var(--ink);
+  border-radius:22px;padding:16px;box-shadow:0 8px 20px rgba(62,48,24,.05)}
+.ai-btn .ai-icon{font-size:24px;display:block;margin-bottom:8px}
+.ai-btn b{display:block;font-size:15px;margin-bottom:4px}
+.ai-btn span{color:var(--muted);font-size:12.5px;line-height:1.5}
+/* ---------- expenses / budget / converter ---------- */
+.total{font-size:40px;font-weight:850;margin:8px 0 2px;letter-spacing:-.02em}
+.muted{color:var(--muted);line-height:1.65}
+.balance-row,.expense-row{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .balance-row:last-child,.expense-row:last-child{border-bottom:0}
-.positive{color:#16803c;font-weight:800}.negative{color:var(--red);font-weight:800}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(720px,calc(100% - 24px));background:rgba(255,255,255,.92);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;box-shadow:0 18px 45px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(4,1fr);padding:8px;z-index:20}
-.nav-btn{border:0;background:transparent;border-radius:20px;padding:9px 4px;color:#8a857d;font-size:12px;font-weight:750}
-.nav-btn span{display:block;font-size:21px;margin-bottom:2px}
-.nav-btn.active{background:var(--dark);color:#fff}
-.fab{position:fixed;right:max(18px,calc(50% - 362px));bottom:calc(104px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(145deg,#17b6e8,#087ee8);color:#fff;font-size:30px;box-shadow:0 14px 30px rgba(8,126,232,.35);z-index:21}
-.modal-wrap{position:fixed;inset:0;background:rgba(20,18,15,.45);backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.positive{color:var(--green);font-weight:850}.negative{color:var(--red);font-weight:850}
+.bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold2),var(--gold));
+  transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar.over i{background:linear-gradient(90deg,#e08a6b,var(--red))}
+.cat-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.cat-row:last-child{border-bottom:0}
+.cat-head{display:flex;justify-content:space-between;font-size:14px;font-weight:750}
+.cat-head span{color:var(--muted);font-weight:600}
+.cat-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
+.cat-bar i{display:block;height:100%;border-radius:999px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.conv{display:flex;align-items:center;gap:10px}
+.conv .conv-box{flex:1}
+.conv label{margin-top:0}
+.conv-swap{flex:none;width:46px;height:46px;border-radius:50%;border:0;color:#fff;font-size:19px;margin-top:22px;
+  background:linear-gradient(145deg,var(--gold2),var(--gold));box-shadow:0 10px 22px rgba(185,138,62,.35)}
+/* ---------- packing ---------- */
+.pack-progress{display:flex;align-items:center;gap:14px}
+.pack-ring{--p:0;flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0)}
+.pack-ring i{width:56px;height:56px;border-radius:50%;background:var(--card-solid);display:grid;place-items:center;
+  font-style:normal;font-weight:850;font-size:15px}
+.pack-item{display:flex;align-items:center;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.pack-item:last-child{border-bottom:0}
+.pack-check{flex:none;width:27px;height:27px;border-radius:9px;border:2px solid var(--gold2);background:transparent;
+  color:#fff;font-size:15px;font-weight:900;line-height:1;display:grid;place-items:center;padding:0}
+.pack-item.done .pack-check{background:linear-gradient(145deg,var(--gold2),var(--gold));border-color:transparent}
+.pack-item.done .pack-name{color:var(--muted);text-decoration:line-through}
+.pack-name{flex:1;font-weight:700;font-size:15.5px}
+.pack-cat{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--gold);
+  background:rgba(217,184,120,.18);border-radius:999px;padding:4px 9px;flex:none}
+/* ---------- nav / fab / modal ---------- */
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
+  width:min(720px,calc(100% - 24px));background:var(--card);backdrop-filter:blur(20px);
+  border:1px solid var(--line);border-radius:30px;box-shadow:0 22px 50px rgba(0,0,0,.18);
+  display:grid;grid-template-columns:repeat(5,1fr);padding:8px;z-index:20}
+.nav-btn{border:0;background:transparent;border-radius:22px;padding:9px 2px;color:var(--muted);font-size:12px;font-weight:800;position:relative}
+.nav-btn span{display:block;font-size:21px;margin-bottom:2px;transition:transform .2s}
+.nav-btn.active{background:linear-gradient(160deg,#2b2113,#171410);color:#f7efdd;box-shadow:0 12px 26px rgba(30,22,10,.3)}
+html[data-theme="dark"] .nav-btn.active{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#171410}
+.nav-btn.active span{transform:translateY(-2px) scale(1.12)}
+.fab{position:fixed;right:max(18px,calc(50% - 362px));bottom:calc(106px + env(safe-area-inset-bottom));
+  width:60px;height:60px;border-radius:50%;border:0;color:#fff;font-size:30px;z-index:21;
+  background:linear-gradient(145deg,var(--gold2),var(--gold));box-shadow:0 16px 34px rgba(185,138,62,.45)}
+.modal-wrap{position:fixed;inset:0;background:rgba(20,17,12,.5);backdrop-filter:blur(6px);display:none;
+  align-items:flex-end;justify-content:center;z-index:50}
 .modal-wrap.open{display:flex}
-.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:30px 30px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
-.modal h2{margin:0 0 16px}
-label{display:block;font-size:13px;font-weight:750;color:#666;margin:14px 0 7px}
-input,select,textarea{width:100%;border:1px solid #ddd6ca;background:#fbfaf7;border-radius:15px;padding:13px 14px;outline:none;color:var(--ink)}
+.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--card-solid);color:var(--ink);
+  border-radius:32px 32px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom));animation:rise .35s ease both}
+.modal h2{margin:0 0 6px;font-size:23px;font-weight:850}
+label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:16px 0 7px;letter-spacing:.03em}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:16px;
+  padding:13px 15px;outline:none;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(217,184,120,.25)}
 textarea{min-height:92px;resize:vertical}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
-.check{display:flex;align-items:center;gap:8px;background:#fbfaf7;border:1px solid #ddd6ca;border-radius:14px;padding:11px}
+.check{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px;margin:0;color:var(--ink)}
 .check input{width:auto}
-.modal-actions{display:flex;gap:10px;margin-top:20px}
-.modal-actions button{flex:1;border-radius:16px;padding:14px;border:0;font-weight:850}
-.cancel{background:#eee9df}.save{background:var(--dark);color:#fff}
-.toast{position:fixed;left:50%;bottom:calc(178px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#171717;color:#fff;padding:11px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:0 12px 30px rgba(0,0,0,.2);font-size:14px}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.modal-actions button{flex:1;border-radius:17px;padding:15px;border:0;font-weight:850}
+.cancel{background:var(--line);color:var(--ink)}
+.save{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#fff;box-shadow:0 12px 26px rgba(185,138,62,.35)}
+.toast{position:fixed;left:50%;bottom:calc(182px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:#171410;color:#f7efdd;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:80;box-shadow:0 14px 34px rgba(0,0,0,.25);font-size:14px;font-weight:700;max-width:calc(100% - 40px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .hidden{display:none!important}
-@media(max-width:520px){.hero h1{font-size:28px}.grid{grid-template-columns:1fr}.temp{font-size:46px}.form-row{grid-template-columns:1fr}.card{padding:16px}}
+.share-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:520px){
+  .grid{grid-template-columns:1fr 1fr}
+  .temp{font-size:48px}
+  .form-row{grid-template-columns:1fr 1fr}
+  .card{padding:17px}
+  .timeline::before{left:65px}
+  .tl-time{width:50px;font-size:13px}
+}
 </style>
 </head>
 <body>
 <main class="app">
-  <div class="topbar">
-    <div class="sync" id="syncStatus">本機模式</div>
-    <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙️</button>
-  </div>
   <header class="hero">
-    <h1 id="tripTitle">FUKUOKA TRIP</h1>
-    <p id="tripDates">2027.05</p>
+    <div class="hero-inner">
+      <div class="topbar">
+        <div class="sync" id="syncStatus">本機模式</div>
+        <div class="hero-btns">
+          <button class="icon-btn" id="themeBtn" aria-label="深色模式">🌙</button>
+          <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙️</button>
+        </div>
+      </div>
+      <h1><span class="thin">JAPAN · KYUSHU</span><span id="tripTitle">FUKUOKA TRIP</span></h1>
+      <p class="hero-dates" id="tripDates">2027.05</p>
+      <div class="countdown" id="countdown"></div>
+      <p class="cd-label" id="countdownLabel"></p>
+    </div>
+    <svg class="skyline" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d9b878" stop-opacity=".55"/><stop offset="1" stop-color="#d9b878" stop-opacity=".08"/>
+      </linearGradient></defs>
+      <circle cx="688" cy="30" r="17" fill="#e9cf9a" opacity=".9"/>
+      <path fill="url(#skyFade)" d="M0,120 L0,86 L46,86 L46,64 L84,64 L84,92 L128,92 L128,52 L150,52 L150,40 L162,40 L162,52 L186,52 L186,96 L238,96 L238,70 L286,70 L286,88 L330,88 L330,58 L372,58 L372,94 L420,94 L420,74 L470,74 L470,90 L512,90 L512,62 L556,62 L556,98 L604,98 L604,78 L648,78 L648,92 L700,92 L700,66 L744,66 L744,88 L800,88 L800,120 Z"/>
+      <path fill="#0f0d0a" opacity=".55" d="M596,120 L606,34 L610,14 L614,34 L624,120 L616,120 L610,52 L604,120 Z"/>
+      <rect x="607" y="8" width="6" height="8" rx="2" fill="#e9cf9a"/>
+      <path fill="#0f0d0a" opacity=".35" d="M0,120 L0,104 L90,104 L90,92 L180,92 L180,108 L300,108 L300,96 L430,96 L430,110 L560,110 L560,98 L690,98 L690,108 L800,108 L800,120 Z"/>
+    </svg>
   </header>
 
   <section class="card" aria-label="福岡天氣">
     <div class="weather-main">
       <div>
-        <div class="eyebrow">FUKUOKA · LIVE</div>
-        <div class="temp" id="weatherTemp">--°</div>
+        <div class="eyebrow">FUKUOKA · LIVE WEATHER</div>
+        <div class="temp skel" id="weatherTemp">--°</div>
         <div class="weather-desc" id="weatherDesc">正在讀取福岡天氣…</div>
       </div>
       <div class="weather-side">
-        <div>H: <b id="weatherHigh">--°</b></div>
-        <div>L: <b id="weatherLow">--°</b></div>
-        <div class="rain">💧 <span id="weatherRain">--%</span></div>
+        <div>最高 <b id="weatherHigh">--°</b></div>
+        <div>最低 <b id="weatherLow">--°</b></div>
+        <div class="rain">💧 降雨 <span id="weatherRain">--%</span></div>
       </div>
     </div>
+    <div class="outfit hidden" id="outfitTip"></div>
     <div class="hourly" id="hourly"></div>
+    <div class="forecast" id="forecast"></div>
   </section>
 
   <section id="tab-itinerary">
     <nav class="days" id="dayPills" aria-label="選擇天數"></nav>
+    <div class="searchbar"><input id="searchInput" type="search" placeholder="搜尋行程、地點、備註…"></div>
     <div class="section-head">
-      <div><h2 id="dayTitle">DAY 1</h2><p>範例行程都可以編輯或刪除</p></div>
-      <button class="small-btn" data-add="item">＋ 新增</button>
+      <div><h2 id="dayTitle">DAY 1</h2><p>點「導航」從上一站出發；最佳順序會依距離自動排</p></div>
+      <div style="display:flex;gap:8px;flex:none">
+        <button class="ghost-btn" id="optimizeBtn">✨ 最佳順序</button>
+        <button class="small-btn" data-add="item">＋ 新增</button>
+      </div>
     </div>
-    <div id="itineraryList"></div>
+    <div class="timeline" id="itineraryList"></div>
 
     <div class="section-head">
       <div><h2>想去清單・投票</h2><p>先選你是誰，再幫想去的地方投票</p></div>
@@ -147,26 +326,49 @@ textarea{min-height:92px;resize:vertical}
     <div id="ticketList"></div>
   </section>
 
+  <section id="tab-packing" class="hidden">
+    <div class="section-head"><div><h2>行李清單</h2><p>大家一起勾，出發前不漏東西</p></div><button class="small-btn" data-add="pack">＋ 新增</button></div>
+    <div class="card">
+      <div class="pack-progress">
+        <div class="pack-ring" id="packRing"><i id="packPct">0%</i></div>
+        <div>
+          <div class="item-title" id="packSummary">還沒開始打包</div>
+          <div class="note" id="packHint">護照、錢、手機先確認，其他慢慢來。</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="packList"></div>
+  </section>
+
   <section id="tab-info" class="hidden">
     <div class="section-head"><div><h2>實用資訊</h2><p>入境、緊急聯絡與常用工具</p></div></div>
     <div class="grid">
-      <a class="link-card" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener"><strong>Visit Japan Web</strong><span>入境審查與海關申報 QR Code</span></a>
-      <a class="link-card" href="https://www.google.com/maps/search/?api=1&query=Fukuoka" target="_blank" rel="noopener"><strong>Google Maps</strong><span>搜尋福岡地點與導航</span></a>
-      <a class="link-card" href="https://translate.google.com/?sl=zh-TW&tl=ja&op=translate" target="_blank" rel="noopener"><strong>Google 翻譯</strong><span>中文翻譯成日文</span></a>
-      <a class="link-card" href="tel:110"><strong>警察 110</strong><span>日本緊急報案電話</span></a>
-      <a class="link-card" href="tel:119"><strong>救護／火警 119</strong><span>日本緊急救護與消防</span></a>
-      <a class="link-card" href="tel:05038162787"><strong>訪日外國人醫療熱線</strong><span>050-3816-2787，24 小時對應</span></a>
+      <a class="link-card" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener"><span class="lc-icon">🛂</span><strong>Visit Japan Web</strong><span>入境審查與海關申報 QR Code</span></a>
+      <a class="link-card" href="https://www.google.com/maps/search/?api=1&query=Fukuoka" target="_blank" rel="noopener"><span class="lc-icon">🗺️</span><strong>Google Maps</strong><span>搜尋福岡地點與導航</span></a>
+      <a class="link-card" href="https://translate.google.com/?sl=zh-TW&tl=ja&op=translate" target="_blank" rel="noopener"><span class="lc-icon">🌐</span><strong>Google 翻譯</strong><span>中文翻譯成日文</span></a>
+      <a class="link-card" href="tel:110"><span class="lc-icon">🚓</span><strong>警察 110</strong><span>日本緊急報案電話</span></a>
+      <a class="link-card" href="tel:119"><span class="lc-icon">🚑</span><strong>救護／火警 119</strong><span>日本緊急救護與消防</span></a>
+      <a class="link-card" href="tel:05038162787"><span class="lc-icon">🏥</span><strong>訪日外國人醫療熱線</strong><span>050-3816-2787，24 小時對應</span></a>
     </div>
 
-    <div class="section-head"><div><h2>日文常用句</h2><p>點複製後可貼給店員看</p></div></div>
+    <div class="section-head"><div><h2>日文常用句</h2><p>點 🔊 直接唸給店員聽，或複製貼上</p></div></div>
     <div class="card" id="phraseList"></div>
 
-    <div class="section-head"><div><h2>AI 智能助手</h2><p>複製今日行程，再貼給 AI 詢問建議</p></div></div>
+    <div class="section-head"><div><h2>AI 智能助手</h2><p>一鍵複製完整提問，貼給 AI 就能用</p></div></div>
+    <div class="ai-grid">
+      <button class="ai-btn" data-ai="route"><span class="ai-icon">🧭</span><b>優化今日路線</b><span>依交通與體力重排順序</span></button>
+      <button class="ai-btn" data-ai="food"><span class="ai-icon">🍜</span><b>推薦附近美食</b><span>依今天行程找順路餐廳</span></button>
+      <button class="ai-btn" data-ai="rain"><span class="ai-icon">☔</span><b>雨天備案</b><span>下雨也能玩的室內行程</span></button>
+      <button class="ai-btn" data-ai="shop"><span class="ai-icon">🛍️</span><b>購物清單</b><span>必買伴手禮與藥妝整理</span></button>
+    </div>
     <div class="card">
-      <button class="small-btn" id="copyAiBtn">複製今日行程（給 AI 用）</button>
-      <div class="grid" style="margin-top:14px">
-        <a class="link-card" href="https://chatgpt.com/" target="_blank" rel="noopener"><strong>開啟 ChatGPT</strong><span>貼上行程，請 AI 幫忙優化</span></a>
+      <div class="grid">
+        <a class="link-card" href="https://chatgpt.com/" target="_blank" rel="noopener"><strong>開啟 ChatGPT</strong><span>貼上提問，請 AI 幫忙規劃</span></a>
         <a class="link-card" href="https://www.perplexity.ai/" target="_blank" rel="noopener"><strong>開啟 Perplexity</strong><span>查詢即時資訊與店家評價</span></a>
+      </div>
+      <div class="share-row">
+        <button class="gold-btn" id="shareBtn">📤 分享行程摘要</button>
+        <button class="ghost-btn" id="copySummaryBtn">複製摘要文字</button>
       </div>
     </div>
   </section>
@@ -174,10 +376,22 @@ textarea{min-height:92px;resize:vertical}
   <section id="tab-expenses" class="hidden">
     <div class="section-head"><div><h2>記帳與分帳</h2><p id="rateText">正在讀取日圓匯率…</p></div><button class="small-btn" data-add="expense">＋ 記帳</button></div>
     <div class="card">
-      <div class="eyebrow">總支出</div>
+      <div class="eyebrow">總支出 TOTAL</div>
       <div class="total" id="expenseTotal">¥0</div>
       <div class="muted" id="expenseTotalTwd">約 NT$0</div>
+      <div id="budgetBox"></div>
     </div>
+    <div class="card">
+      <div class="eyebrow">匯率換算 CONVERTER</div>
+      <div class="conv">
+        <div class="conv-box"><label>日圓 ¥</label><input id="convJpy" type="number" inputmode="decimal" placeholder="10000"></div>
+        <button class="conv-swap" id="convSwap" aria-label="交換">⇄</button>
+        <div class="conv-box"><label>台幣 NT$</label><input id="convTwd" type="number" inputmode="decimal" placeholder="2100"></div>
+      </div>
+      <div class="note" id="convNote"></div>
+    </div>
+    <div class="section-head"><div><h2>分類花費</h2><p>錢都花去哪裡，一眼看懂</p></div></div>
+    <div class="card" id="categoryList"></div>
     <div class="section-head"><div><h2>結算</h2><p>正數代表應收回，負數代表應付出</p></div></div>
     <div class="card" id="balanceList"></div>
     <div class="section-head"><div><h2>支出明細</h2></div></div>
@@ -189,6 +403,7 @@ textarea{min-height:92px;resize:vertical}
 <nav class="bottom-nav" aria-label="主要功能">
   <button class="nav-btn active" data-tab="itinerary"><span>🗺️</span>行程</button>
   <button class="nav-btn" data-tab="tickets"><span>🎫</span>憑證</button>
+  <button class="nav-btn" data-tab="packing"><span>🧳</span>行李</button>
   <button class="nav-btn" data-tab="info"><span>ℹ️</span>資訊</button>
   <button class="nav-btn" data-tab="expenses"><span>👛</span>記帳</button>
 </nav>
@@ -217,69 +432,80 @@ const FIREBASE_CONFIG = {
 
 const STORAGE_KEY = "fukuoka-trip-v1";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const SPOT_COORDS = [
+  [/福岡機場|空港/, 33.5859, 130.4507], [/博多/, 33.5897, 130.4207],
+  [/天神/, 33.5913, 130.3986], [/中洲/, 33.5936, 130.4089],
+  [/太宰府/, 33.5214, 130.5349], [/糸島|櫻井二見浦/, 33.6419, 130.1947],
+  [/福岡塔|福岡タワー/, 33.5933, 130.3515], [/大濠公園/, 33.5864, 130.3794],
+  [/櫛田神社/, 33.5929, 130.4103], [/柳川/, 33.1638, 130.4059],
+  [/門司港/, 33.9447, 130.9625], [/海之中道/, 33.6636, 130.3620],
+  [/lalaport|ららぽーと/i, 33.5686, 130.4388], [/運河城|キャナル/, 33.5897, 130.4113]
+];
 const defaultState = {
   settings: {
-    title: "FUKUOKA TRIP",
-    startDate: "2027-05-15",
-    endDate: "2027-05-21",
-    manualRate: 0.21,
-    members: [
-      {id:"m1", name:"我"},
-      {id:"m2", name:"女友"},
-      {id:"m3", name:"朋友"}
-    ]
+    title: "FUKUOKA TRIP", startDate: "2027-05-15", endDate: "2027-05-21",
+    manualRate: 0.21, budgetJPY: 150000,
+    members: [{id:"m1",name:"我"},{id:"m2",name:"女友"},{id:"m3",name:"朋友"}]
   },
   items: [
-    {id:uid(), day:1, time:"10:00", category:"transport", title:"抵達福岡機場 → 博多駅", note:"搭地鐵空港線約 5 分鐘到博多，先寄放行李。"},
-    {id:uid(), day:1, time:"12:30", category:"food", title:"博多拉麵午餐", note:"範例：可改成想吃的店，記得避開用餐尖峰。"},
-    {id:uid(), day:1, time:"15:00", category:"shopping", title:"天神逛街", note:"地下街、PARCO、岩田屋一帶慢慢逛。"},
-    {id:uid(), day:1, time:"19:30", category:"food", title:"中洲屋台晚餐", note:"範例：屋台多收現金，先確認營業與排隊狀況。"},
-    {id:uid(), day:2, time:"09:30", category:"spot", title:"太宰府天滿宮", note:"從天神搭西鐵前往，順路吃梅枝餅。"},
-    {id:uid(), day:3, time:"10:00", category:"spot", title:"糸島一日遊", note:"範例：櫻井二見浦、芥屋海水浴場，依天氣調整。"}
+    {id:uid(),day:1,time:"10:00",category:"transport",title:"抵達福岡機場 → 博多駅",note:"搭地鐵空港線約 5 分鐘到博多，先寄放行李。",lat:33.5897,lng:130.4207},
+    {id:uid(),day:1,time:"12:30",category:"food",title:"博多拉麵午餐",note:"範例：可改成想吃的店，記得避開用餐尖峰。",lat:33.5897,lng:130.4207},
+    {id:uid(),day:1,time:"15:00",category:"shopping",title:"天神逛街",note:"地下街、PARCO、岩田屋一帶慢慢逛。",lat:33.5913,lng:130.3986},
+    {id:uid(),day:1,time:"19:30",category:"food",title:"中洲屋台晚餐",note:"範例：屋台多收現金，先確認營業與排隊狀況。",lat:33.5936,lng:130.4089},
+    {id:uid(),day:2,time:"09:30",category:"spot",title:"太宰府天滿宮",note:"從天神搭西鐵前往，順路吃梅枝餅。",lat:33.5214,lng:130.5349},
+    {id:uid(),day:3,time:"10:00",category:"spot",title:"糸島一日遊",note:"範例：櫻井二見浦、芥屋海水浴場，依天氣調整。",lat:33.6419,lng:130.1947}
   ],
   tickets: [
-    {id:uid(), title:"Visit Japan Web", note:"出發前完成入境審查與海關申報，保存 QR Code 截圖。", link:"https://www.vjw.digital.go.jp/"},
-    {id:uid(), title:"機票／住宿", note:"範例：把航班、飯店名稱、訂位代號貼在這裡。", link:""}
+    {id:uid(),title:"Visit Japan Web",note:"出發前完成入境審查與海關申報，保存 QR Code 截圖。",link:"https://www.vjw.digital.go.jp/"},
+    {id:uid(),title:"機票／住宿",note:"範例：把航班、飯店名稱、訂位代號貼在這裡。",link:""}
   ],
   expenses: [],
   wishlist: [
-    {id:uid(), title:"太宰府天滿宮", note:"福岡經典景點", votes:[]},
-    {id:uid(), title:"糸島", note:"看海、咖啡店與夕陽", votes:[]},
-    {id:uid(), title:"中洲屋台", note:"晚上吃拉麵與串燒", votes:[]}
-  ]
+    {id:uid(),title:"太宰府天滿宮",note:"福岡經典景點",votes:[],estCost:1500},
+    {id:uid(),title:"糸島",note:"看海、咖啡店與夕陽",votes:[],estCost:4000},
+    {id:uid(),title:"中洲屋台",note:"晚上吃拉麵與串燒",votes:[],estCost:3000}
+  ],
+  packing: [
+    ["護照","證件"],["Visit Japan Web QR 截圖","證件"],["日圓現金","錢包"],["信用卡（海外回饋）","錢包"],
+    ["手機充電線","3C"],["行動電源","3C"],["eSIM／漫遊開通","3C"],["轉接頭（日本 A 型）","3C"],
+    ["換洗衣物","衣物"],["薄外套","衣物"],["好走的鞋","衣物"],["摺疊傘","日常"],
+    ["牙刷牙膏","盥洗"],["保養品分裝","盥洗"],["常備藥","日常"],["購物袋／行李秤","日常"]
+  ].map(([name,cat]) => ({id:uid(), name, cat, done:false}))
 };
 
+function normalizeState(raw){
+  const base = structuredClone(defaultState);
+  if(!raw || typeof raw !== "object") return base;
+  return {
+    ...base, ...raw,
+    settings: {...base.settings, ...(raw.settings || {})},
+    items: Array.isArray(raw.items) ? raw.items : base.items,
+    tickets: Array.isArray(raw.tickets) ? raw.tickets : base.tickets,
+    expenses: Array.isArray(raw.expenses) ? raw.expenses : [],
+    wishlist: Array.isArray(raw.wishlist) ? raw.wishlist : base.wishlist,
+    packing: Array.isArray(raw.packing) && raw.packing.length ? raw.packing : base.packing
+  };
+}
+function loadState(){
+  try{ return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
+  catch(e){ return structuredClone(defaultState); }
+}
 let state = loadState();
-let currentDay = 1;
-let currentTab = "itinerary";
+let currentDay = 1, currentTab = "itinerary", searchQuery = "";
 let currentVoter = state.settings.members[0]?.id || "m1";
 let exchangeRate = Number(state.settings.manualRate) || 0.21;
-let rateIsLive = false;
-let firebaseDoc = null;
-let firebaseReady = false;
-let applyingRemote = false;
-let saveTimer = null;
+let rateIsLive = false, weatherNow = null;
+let firebaseDoc = null, firebaseReady = false, applyingRemote = false, saveTimer = null;
 
-const $ = selector => document.querySelector(selector);
-const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
-const moneyJPY = value => "¥" + Math.round(Number(value) || 0).toLocaleString("ja-JP");
-const moneyTWD = value => "NT$" + Math.round(Number(value) || 0).toLocaleString("zh-TW");
-const categoryIcons = {spot:"📍", food:"🍜", transport:"🚇", shopping:"🛍️", hotel:"🏨", ticket:"🎫", other:"✨"};
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+const moneyJPY = v => "¥" + Math.round(Number(v) || 0).toLocaleString("ja-JP");
+const moneyTWD = v => "NT$" + Math.round(Number(v) || 0).toLocaleString("zh-TW");
+const categoryIcons = {spot:"📍",food:"🍜",transport:"🚇",shopping:"🛍️",hotel:"🏨",ticket:"🎫",other:"✨"};
+const categoryColors = {spot:"#b98a3e",food:"#c8503f",transport:"#2f6fb2",shopping:"#8a5fb0",hotel:"#2e7d4f",ticket:"#d97b2f",other:"#8d8474"};
+const expenseCats = {food:"🍜 餐飲",transport:"🚇 交通",shopping:"🛍️ 購物",hotel:"🏨 住宿",ticket:"🎫 票券",other:"✨ 其他"};
+const expenseCatColors = {food:"#c8503f",transport:"#2f6fb2",shopping:"#8a5fb0",hotel:"#2e7d4f",ticket:"#d97b2f",other:"#8d8474"};
 
-function loadState(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(!raw) return structuredClone(defaultState);
-    const parsed = JSON.parse(raw);
-    return {
-      ...structuredClone(defaultState),
-      ...parsed,
-      settings:{...structuredClone(defaultState.settings), ...(parsed.settings || {})}
-    };
-  }catch(error){
-    return structuredClone(defaultState);
-  }
-}
 function saveState(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   if(firebaseReady && firebaseDoc && !applyingRemote){
@@ -289,286 +515,400 @@ function saveState(){
       try{
         await firebaseDoc.set({state, updatedAt:new Date().toISOString()}, {merge:true});
         $("#syncStatus").textContent = "多人同步已開啟";
-      }catch(error){
-        $("#syncStatus").textContent = "同步失敗，已存本機";
-      }
+      }catch(e){ $("#syncStatus").textContent = "同步失敗，已存本機"; }
     }, 450);
   }
 }
-function toast(message){
-  const el = $("#toast");
-  el.textContent = message;
-  el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 1800);
+function toast(msg){
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2000);
 }
-function memberName(id){
-  return state.settings.members.find(member => member.id === id)?.name || "已刪除成員";
+const memberName = id => state.settings.members.find(m => m.id === id)?.name || "已刪除成員";
+function dayDate(day){
+  if(!state.settings.startDate) return null;
+  const d = new Date(state.settings.startDate + "T00:00:00");
+  if(Number.isNaN(d.getTime())) return null;
+  d.setDate(d.getDate() + day - 1); return d;
 }
-function formatDateRange(){
-  const start = state.settings.startDate;
-  const end = state.settings.endDate;
-  if(!start && !end) return "2027.05";
-  const fmt = value => value ? value.replaceAll("-", ".") : "";
-  return [fmt(start), fmt(end)].filter(Boolean).join(" - ");
-}
-function dayDateLabel(day){
-  if(!state.settings.startDate) return "";
-  const date = new Date(state.settings.startDate + "T00:00:00");
-  if(Number.isNaN(date.getTime())) return "";
-  date.setDate(date.getDate() + day - 1);
-  return `${date.getMonth() + 1}/${date.getDate()}`;
-}
+const WEEK = ["日","一","二","三","四","五","六"];
 function renderHeader(){
   $("#tripTitle").textContent = state.settings.title || "FUKUOKA TRIP";
-  $("#tripDates").textContent = formatDateRange();
+  const fmt = v => v ? v.replaceAll("-",".") : "";
+  $("#tripDates").textContent = [fmt(state.settings.startDate), fmt(state.settings.endDate)].filter(Boolean).join("  —  ") || "2027.05";
+  renderCountdown();
 }
+function renderCountdown(){
+  const box = $("#countdown"), label = $("#countdownLabel");
+  const start = state.settings.startDate ? new Date(state.settings.startDate + "T09:00:00") : null;
+  if(!start || Number.isNaN(start.getTime())){ box.innerHTML = ""; label.textContent = ""; return; }
+  const diff = start - new Date();
+  if(diff <= 0){
+    const end = state.settings.endDate ? new Date(state.settings.endDate + "T23:59:59") : null;
+    box.innerHTML = "";
+    label.textContent = end && new Date() <= end ? "✈️ 旅程進行中，好好享受福岡！" : "旅程結束，期待下一次旅行 ✈️";
+    return;
+  }
+  const d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60;
+  box.innerHTML = [[d,"DAYS 天"],[h,"HOURS 時"],[m,"MINS 分"]]
+    .map(([v,u]) => `<div class="cd-box"><b>${v}</b><span>${u}</span></div>`).join("");
+  label.textContent = `距離出發還有 ${d} 天，行李和行程慢慢準備就好 🧳`;
+}
+setInterval(renderCountdown, 60000);
 function renderDays(){
-  $("#dayPills").innerHTML = Array.from({length:7}, (_, index) => {
-    const day = index + 1;
-    return `<button class="day ${day === currentDay ? "active" : ""}" data-day="${day}"><small>DAY</small><strong>${day}</strong><span>${esc(dayDateLabel(day))}</span></button>`;
+  $("#dayPills").innerHTML = Array.from({length:7}, (_,i) => {
+    const day = i + 1, d = dayDate(day);
+    return `<button class="day ${day===currentDay?"active":""}" data-day="${day}"><small>DAY</small><strong>${day}</strong><span>${d ? `${d.getMonth()+1}/${d.getDate()} 週${WEEK[d.getDay()]}` : ""}</span></button>`;
   }).join("");
-  $("#dayTitle").textContent = `DAY ${currentDay}${dayDateLabel(currentDay) ? " · " + dayDateLabel(currentDay) : ""}`;
+  const d = dayDate(currentDay);
+  $("#dayTitle").textContent = `DAY ${currentDay}${d ? ` · ${d.getMonth()+1}/${d.getDate()}（週${WEEK[d.getDay()]}）` : ""}`;
+}
+function itemCoords(item){
+  if(Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lng)) && item.lat !== "" && item.lat != null)
+    return [Number(item.lat), Number(item.lng)];
+  for(const [re,lat,lng] of SPOT_COORDS) if(re.test(item.title || "")) return [lat,lng];
+  return null;
+}
+const mapsQuery = item => {
+  const c = itemCoords(item);
+  return c ? `${c[0]},${c[1]}` : encodeURIComponent((item.title || "") + " 福岡");
+};
+function dayItems(day){
+  return state.items.filter(i => i.day === day)
+    .sort((a,b) => String(a.time).localeCompare(String(b.time)));
 }
 function renderItinerary(){
-  const items = state.items.filter(item => item.day === currentDay).sort((a,b) => String(a.time).localeCompare(String(b.time)));
-  $("#itineraryList").innerHTML = items.length ? items.map(item => `
-    <article class="card item">
-      <div class="time">${esc(item.time || "--:--")}</div>
-      <div class="item-main">
-        <div class="item-title">${categoryIcons[item.category] || "✨"} ${esc(item.title)}</div>
-        ${item.note ? `<div class="note">${esc(item.note)}</div>` : ""}
-      </div>
-      <div class="actions">
-        <button class="mini" data-edit-item="${item.id}" aria-label="編輯">✎</button>
-        <button class="mini delete" data-delete-item="${item.id}" aria-label="刪除">×</button>
-      </div>
-    </article>`).join("") : `<div class="card empty">這一天還沒有行程。<br>點右下角 ＋ 新增第一站。</div>`;
+  let items = dayItems(currentDay);
+  const q = searchQuery.trim().toLowerCase();
+  if(q) items = state.items.filter(i =>
+    (i.title + " " + (i.note || "")).toLowerCase().includes(q))
+    .sort((a,b) => a.day - b.day || String(a.time).localeCompare(String(b.time)));
+  if(!items.length){
+    $("#itineraryList").innerHTML = `<div class="card empty"><span class="big">${q ? "🔍" : "🗺️"}</span>${q ? "找不到符合的行程，換個關鍵字試試。" : "這一天還沒有行程。<br>點右下角 ＋ 新增第一站。"}</div>`;
+    return;
+  }
+  $("#itineraryList").innerHTML = items.map((item, idx) => {
+    const prev = q ? null : items[idx - 1];
+    const dirUrl = prev
+      ? `https://www.google.com/maps/dir/?api=1&origin=${mapsQuery(prev)}&destination=${mapsQuery(item)}&travelmode=transit`
+      : `https://www.google.com/maps/search/?api=1&query=${mapsQuery(item)}`;
+    return `<div class="tl-item">
+      <div class="tl-time">${esc(item.time || "--:--")}${q ? `<br><small style="color:var(--muted)">DAY ${item.day}</small>` : ""}</div>
+      <div class="tl-dot"><i style="background:${categoryColors[item.category] || categoryColors.other}"></i></div>
+      <article class="card tl-card">
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <div class="item-main">
+            <div class="item-title">${categoryIcons[item.category] || "✨"} ${esc(item.title)}</div>
+            ${item.note ? `<div class="note">${esc(item.note)}</div>` : ""}
+            <div class="item-links">
+              <a class="pill-link route" href="${dirUrl}" target="_blank" rel="noopener">${prev ? "🧭 從上一站導航" : "🧭 地圖導航"}</a>
+              <a class="pill-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.title + " 福岡")}" target="_blank" rel="noopener">📍 查看地點</a>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="mini" data-edit-item="${item.id}" aria-label="編輯">✎</button>
+            <button class="mini delete" data-delete-item="${item.id}" aria-label="刪除">×</button>
+          </div>
+        </div>
+      </article>
+    </div>`;
+  }).join("");
+}
+function optimizeDay(){
+  const items = dayItems(currentDay);
+  const withCoords = items.filter(i => itemCoords(i));
+  if(withCoords.length < 3){ toast("至少要有 3 個有座標的行程才能最佳排序"); return; }
+  const rest = items.filter(i => !itemCoords(i));
+  const remaining = [...withCoords], ordered = [remaining.shift()];
+  const dist = (a,b) => {
+    const [la1,lo1] = itemCoords(a), [la2,lo2] = itemCoords(b);
+    return Math.hypot(la1-la2, lo1-lo2);
+  };
+  while(remaining.length){
+    const last = ordered[ordered.length-1];
+    let best = 0;
+    remaining.forEach((it,i) => { if(dist(last,it) < dist(last,remaining[best])) best = i; });
+    ordered.push(remaining.splice(best,1)[0]);
+  }
+  const slots = items.map(i => i.time).sort();
+  const finalOrder = [...ordered, ...rest];
+  finalOrder.forEach((item,i) => { item.time = slots[i] || item.time; });
+  saveState(); renderItinerary();
+  toast("✨ 已依距離排好順序，時間格保留原本的");
 }
 function renderWishlist(){
-  if(!state.settings.members.some(member => member.id === currentVoter)){
-    currentVoter = state.settings.members[0]?.id || "";
-  }
-  $("#voterRow").innerHTML = state.settings.members.map(member =>
-    `<button class="chip ${member.id === currentVoter ? "active" : ""}" data-voter="${member.id}">${esc(member.name)}</button>`
-  ).join("");
-  const sorted = [...state.wishlist].sort((a,b) => (b.votes?.length || 0) - (a.votes?.length || 0));
+  if(!state.settings.members.some(m => m.id === currentVoter)) currentVoter = state.settings.members[0]?.id || "";
+  $("#voterRow").innerHTML = state.settings.members.map(m =>
+    `<button class="chip ${m.id===currentVoter?"active":""}" data-voter="${m.id}">${esc(m.name)}</button>`).join("");
+  const sorted = [...state.wishlist].sort((a,b) => (b.votes?.length||0) - (a.votes?.length||0));
   $("#wishList").innerHTML = sorted.length ? sorted.map(place => {
-    const votes = place.votes || [];
-    const voted = votes.includes(currentVoter);
+    const votes = place.votes || [], voted = votes.includes(currentVoter);
     const names = votes.map(memberName).join("、");
-    return `<article class="card">
-      <div class="vote-line">
-        <div class="item-main">
-          <div class="item-title">📍 ${esc(place.title)}</div>
-          ${place.note ? `<div class="note">${esc(place.note)}</div>` : ""}
-          <div class="vote-count">${votes.length} 票${names ? " · " + esc(names) : ""}</div>
-        </div>
-        <button class="vote-btn ${voted ? "voted" : ""}" data-vote="${place.id}">${voted ? "已投票" : "投票"}</button>
-        <div class="actions">
-          <button class="mini" data-edit-wish="${place.id}" aria-label="編輯">✎</button>
-          <button class="mini delete" data-delete-wish="${place.id}" aria-label="刪除">×</button>
+    return `<article class="card"><div class="vote-line">
+      <div class="item-main">
+        <div class="item-title">📍 ${esc(place.title)}</div>
+        ${place.note ? `<div class="note">${esc(place.note)}</div>` : ""}
+        <div class="vote-count">${"❤️".repeat(Math.min(votes.length,5))} ${votes.length} 票${names ? " · " + esc(names) : ""}${place.estCost ? ` · 預估 ${moneyJPY(place.estCost)}（約 ${moneyTWD(place.estCost*exchangeRate)}）` : ""}</div>
+        <div class="item-links">
+          <a class="pill-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.title + " 福岡")}" target="_blank" rel="noopener">🗺️ 地圖搜尋</a>
         </div>
       </div>
-    </article>`;
-  }).join("") : `<div class="card empty">還沒有想去的地點，先新增一個吧。</div>`;
+      <button class="vote-btn ${voted?"voted":""}" data-vote="${place.id}">${voted ? "已投票" : "投票"}</button>
+      <div class="actions">
+        <button class="mini" data-edit-wish="${place.id}" aria-label="編輯">✎</button>
+        <button class="mini delete" data-delete-wish="${place.id}" aria-label="刪除">×</button>
+      </div>
+    </div></article>`;
+  }).join("") : `<div class="card empty"><span class="big">💭</span>還沒有想去的地點，先新增一個吧。</div>`;
 }
 function renderTickets(){
-  $("#ticketList").innerHTML = state.tickets.length ? state.tickets.map(ticket => `
-    <article class="card item">
-      <div class="time">🎫</div>
+  $("#ticketList").innerHTML = state.tickets.length ? state.tickets.map(t => `
+    <article class="card"><div style="display:flex;gap:14px;align-items:flex-start">
+      <div style="font-size:30px">🎫</div>
       <div class="item-main">
-        <div class="item-title">${esc(ticket.title)}</div>
-        ${ticket.note ? `<div class="note">${esc(ticket.note)}</div>` : ""}
-        ${ticket.link ? `<div class="note"><a href="${esc(ticket.link)}" target="_blank" rel="noopener">開啟連結</a></div>` : ""}
+        <div class="item-title">${esc(t.title)}</div>
+        ${t.note ? `<div class="note">${esc(t.note)}</div>` : ""}
+        ${t.link ? `<div class="item-links"><a class="pill-link route" href="${esc(t.link)}" target="_blank" rel="noopener">開啟連結 ↗</a></div>` : ""}
       </div>
       <div class="actions">
-        <button class="mini" data-edit-ticket="${ticket.id}" aria-label="編輯">✎</button>
-        <button class="mini delete" data-delete-ticket="${ticket.id}" aria-label="刪除">×</button>
+        <button class="mini" data-edit-ticket="${t.id}" aria-label="編輯">✎</button>
+        <button class="mini delete" data-delete-ticket="${t.id}" aria-label="刪除">×</button>
       </div>
-    </article>`).join("") : `<div class="card empty">還沒有憑證或預訂資訊。</div>`;
+    </div></article>`).join("") : `<div class="card empty"><span class="big">🎫</span>還沒有憑證或預訂資訊。</div>`;
+}
+function renderPacking(){
+  const total = state.packing.length, done = state.packing.filter(p => p.done).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  $("#packRing").style.setProperty("--p", pct);
+  $("#packPct").textContent = pct + "%";
+  $("#packSummary").textContent = total ? `已打包 ${done} / ${total} 項` : "清單是空的";
+  $("#packHint").textContent = pct === 100 ? "全部打包完成，可以出發了 ✈️"
+    : pct >= 70 ? "快好了，出發前再檢查一次證件和錢。"
+    : "護照、錢、手機先確認，其他慢慢來。";
+  $("#packList").innerHTML = state.packing.length ? state.packing.map(p => `
+    <div class="pack-item ${p.done?"done":""}">
+      <button class="pack-check" data-pack-toggle="${p.id}" aria-label="勾選">${p.done ? "✓" : ""}</button>
+      <div class="pack-name">${esc(p.name)}</div>
+      ${p.cat ? `<span class="pack-cat">${esc(p.cat)}</span>` : ""}
+      <button class="mini delete" data-pack-delete="${p.id}" aria-label="刪除">×</button>
+    </div>`).join("") : `<div class="empty"><span class="big">🧳</span>還沒有行李項目。</div>`;
 }
 function calculateBalances(){
-  const balances = Object.fromEntries(state.settings.members.map(member => [member.id, 0]));
-  state.expenses.forEach(expense => {
-    const amount = Number(expense.amount) || 0;
-    const split = (expense.splitAmong || []).filter(id => id in balances);
+  const balances = Object.fromEntries(state.settings.members.map(m => [m.id, 0]));
+  state.expenses.forEach(e => {
+    const amount = Number(e.amount) || 0;
+    const split = (e.splitAmong || []).filter(id => id in balances);
     if(!split.length) return;
-    if(expense.payerId in balances) balances[expense.payerId] += amount;
-    const share = amount / split.length;
-    split.forEach(id => balances[id] -= share);
+    if(e.payerId in balances) balances[e.payerId] += amount;
+    split.forEach(id => balances[id] -= amount / split.length);
   });
   return balances;
 }
 function settlementLines(balances){
   const debtors = Object.entries(balances).filter(([,v]) => v < -0.5).map(([id,v]) => ({id, amount:-v}));
   const creditors = Object.entries(balances).filter(([,v]) => v > 0.5).map(([id,v]) => ({id, amount:v}));
-  const lines = [];
-  let i = 0, j = 0;
+  const lines = []; let i = 0, j = 0;
   while(i < debtors.length && j < creditors.length){
     const pay = Math.min(debtors[i].amount, creditors[j].amount);
-    if(pay > 0.5) lines.push(`${memberName(debtors[i].id)} → ${memberName(creditors[j].id)}：${moneyJPY(pay)}（約 ${moneyTWD(pay * exchangeRate)}）`);
-    debtors[i].amount -= pay;
-    creditors[j].amount -= pay;
+    if(pay > 0.5) lines.push(`${memberName(debtors[i].id)} → ${memberName(creditors[j].id)}：${moneyJPY(pay)}（約 ${moneyTWD(pay*exchangeRate)}）`);
+    debtors[i].amount -= pay; creditors[j].amount -= pay;
     if(debtors[i].amount <= 0.5) i++;
     if(creditors[j].amount <= 0.5) j++;
   }
   return lines;
 }
 function renderExpenses(){
-  const total = state.expenses.reduce((sum, expense) => sum + (Number(expense.amount) || 0), 0);
+  const total = state.expenses.reduce((s,e) => s + (Number(e.amount)||0), 0);
   $("#expenseTotal").textContent = moneyJPY(total);
-  $("#expenseTotalTwd").textContent = `約 ${moneyTWD(total * exchangeRate)}`;
+  $("#expenseTotalTwd").textContent = `約 ${moneyTWD(total*exchangeRate)}`;
   $("#rateText").textContent = rateIsLive
     ? `即時匯率：¥1 ≈ NT$${exchangeRate.toFixed(4)}`
     : `手動匯率：¥1 ≈ NT$${exchangeRate.toFixed(4)}（可在設定修改）`;
-  const balances = calculateBalances();
-  const lines = settlementLines(balances);
+  $("#convNote").textContent = `目前匯率 ¥1 ≈ NT$${exchangeRate.toFixed(4)}${rateIsLive ? "（即時）" : "（手動）"}`;
+  const budget = Number(state.settings.budgetJPY) || 0;
+  if(budget > 0){
+    const pct = Math.min(100, total/budget*100), remain = budget - total;
+    $("#budgetBox").innerHTML = `
+      <div class="bar ${remain<0?"over":""}"><i style="width:${pct}%"></i></div>
+      <div class="muted" style="font-size:14px">總預算 ${moneyJPY(budget)}（約 ${moneyTWD(budget*exchangeRate)}）· 已用 ${pct.toFixed(0)}% ·
+      ${remain >= 0 ? `還剩 <b style="color:var(--green)">${moneyJPY(remain)}</b>` : `超支 <b style="color:var(--red)">${moneyJPY(-remain)}</b>`}</div>`;
+  } else $("#budgetBox").innerHTML = `<div class="note">在設定裡填總預算，就會顯示剩餘進度條。</div>`;
+  const byCat = {};
+  state.expenses.forEach(e => { const c = e.category || "other"; byCat[c] = (byCat[c]||0) + (Number(e.amount)||0); });
+  const catEntries = Object.entries(byCat).sort((a,b) => b[1]-a[1]);
+  $("#categoryList").innerHTML = catEntries.length ? catEntries.map(([c,v]) => `
+    <div class="cat-row">
+      <div class="cat-head"><b>${expenseCats[c] || expenseCats.other}</b><span>${moneyJPY(v)} · 約 ${moneyTWD(v*exchangeRate)} · ${total ? Math.round(v/total*100) : 0}%</span></div>
+      <div class="cat-bar"><i style="width:${total ? v/total*100 : 0}%;background:${expenseCatColors[c] || expenseCatColors.other}"></i></div>
+    </div>`).join("") : `<div class="empty">還沒有支出，記帳後這裡會顯示分類比例。</div>`;
+  const balances = calculateBalances(), lines = settlementLines(balances);
   $("#balanceList").innerHTML = `
-    ${state.settings.members.map(member => {
-      const value = balances[member.id] || 0;
-      const cls = value > 0.5 ? "positive" : value < -0.5 ? "negative" : "";
-      const sign = value > 0 ? "+" : "";
-      return `<div class="balance-row"><span>${esc(member.name)}</span><span class="${cls}">${sign}${moneyJPY(value)}<br><small>${sign}${moneyTWD(value * exchangeRate)}</small></span></div>`;
+    ${state.settings.members.map(m => {
+      const v = balances[m.id] || 0;
+      const cls = v > 0.5 ? "positive" : v < -0.5 ? "negative" : "";
+      const sign = v > 0 ? "+" : "";
+      return `<div class="balance-row"><span style="font-weight:750">${esc(m.name)}</span><span class="${cls}" style="text-align:right">${sign}${moneyJPY(v)}<br><small>${sign}${moneyTWD(v*exchangeRate)}</small></span></div>`;
     }).join("")}
-    ${lines.length ? `<div class="note" style="margin-top:14px"><b>建議結算</b><br>${lines.map(esc).join("<br>")}</div>` : `<div class="note" style="margin-top:14px">目前沒有需要結算的金額。</div>`}`;
-  $("#expenseList").innerHTML = state.expenses.length ? [...state.expenses].reverse().map(expense => `
-    <article class="card">
-      <div class="expense-row" style="border:0;padding:0">
-        <div>
-          <div class="item-title">${esc(expense.title)}</div>
-          <div class="note">${esc(memberName(expense.payerId))} 先付 · 分給 ${(expense.splitAmong || []).map(id => esc(memberName(id))).join("、")}</div>
-          ${expense.note ? `<div class="note">${esc(expense.note)}</div>` : ""}
-        </div>
-        <div style="text-align:right">
-          <b>${moneyJPY(expense.amount)}</b>
-          <div class="note">約 ${moneyTWD((Number(expense.amount) || 0) * exchangeRate)}</div>
-          <div class="actions" style="justify-content:flex-end">
-            <button class="mini" data-edit-expense="${expense.id}" aria-label="編輯">✎</button>
-            <button class="mini delete" data-delete-expense="${expense.id}" aria-label="刪除">×</button>
-          </div>
+    ${lines.length ? `<div class="note" style="margin-top:14px"><b>建議結算</b><br>${lines.map(esc).join("<br>")}</div>`
+      : `<div class="note" style="margin-top:14px">目前沒有需要結算的金額。</div>`}`;
+  $("#expenseList").innerHTML = state.expenses.length ? [...state.expenses].reverse().map(e => `
+    <article class="card"><div class="expense-row" style="border:0;padding:0">
+      <div>
+        <div class="item-title">${(expenseCats[e.category||"other"]||"✨").split(" ")[0]} ${esc(e.title)}</div>
+        <div class="note">${esc(memberName(e.payerId))} 先付 · 分給 ${(e.splitAmong||[]).map(id => esc(memberName(id))).join("、")}</div>
+        ${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}
+      </div>
+      <div style="text-align:right;flex:none">
+        <b style="font-size:18px">${moneyJPY(e.amount)}</b>
+        <div class="note">約 ${moneyTWD((Number(e.amount)||0)*exchangeRate)}</div>
+        <div class="actions" style="justify-content:flex-end">
+          <button class="mini" data-edit-expense="${e.id}" aria-label="編輯">✎</button>
+          <button class="mini delete" data-delete-expense="${e.id}" aria-label="刪除">×</button>
         </div>
       </div>
-    </article>`).join("") : `<div class="card empty">還沒有支出。吃完第一餐就可以開始記帳。</div>`;
+    </div></article>`).join("") : `<div class="card empty"><span class="big">👛</span>還沒有支出。吃完第一餐就可以開始記帳。</div>`;
 }
 const phrases = [
-  ["すみません。", "不好意思／請問一下"],
-  ["ここへ行ってください。", "請載我到這裡"],
-  ["おすすめは何ですか？", "有什麼推薦的嗎？"],
-  ["辛くしないでください。", "請不要做辣"],
-  ["お会計をお願いします。", "麻煩結帳"],
-  ["クレジットカードは使えますか？", "可以刷信用卡嗎？"],
-  ["ありがとうございます。", "謝謝您"]
+  ["すみません。","不好意思／請問一下"],
+  ["ここへ行ってください。","請載我到這裡"],
+  ["おすすめは何ですか？","有什麼推薦的嗎？"],
+  ["辛くしないでください。","請不要做辣"],
+  ["これをください。","請給我這個"],
+  ["お会計をお願いします。","麻煩結帳"],
+  ["クレジットカードは使えますか？","可以刷信用卡嗎？"],
+  ["免税できますか？","可以免稅嗎？"],
+  ["写真を撮ってもいいですか？","可以拍照嗎？"],
+  ["ありがとうございます。","謝謝您"]
 ];
 function renderPhrases(){
-  $("#phraseList").innerHTML = phrases.map(([jp, zh]) => `
+  $("#phraseList").innerHTML = phrases.map(([jp,zh]) => `
     <div class="phrase"><div><b>${esc(jp)}</b><span>${esc(zh)}</span></div>
-    <button class="ghost-btn" data-copy="${esc(jp)}">複製</button></div>`).join("");
+    <div class="phrase-btns">
+      <button class="speak-btn" data-speak="${esc(jp)}" aria-label="播放發音">🔊</button>
+      <button class="ghost-btn" data-copy="${esc(jp)}">複製</button>
+    </div></div>`).join("");
+}
+function speakJapanese(text){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = 0.85;
+    const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("ja"));
+    if(voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  }catch(e){ toast("這個瀏覽器不支援語音播放"); }
 }
 function renderAll(){
-  renderHeader();
-  renderDays();
-  renderItinerary();
-  renderWishlist();
-  renderTickets();
-  renderExpenses();
-  renderPhrases();
+  renderHeader(); renderDays(); renderItinerary(); renderWishlist();
+  renderTickets(); renderPacking(); renderExpenses(); renderPhrases();
 }
-function openModal(html){
-  $("#modalContent").innerHTML = html;
-  $("#modalWrap").classList.add("open");
-}
-function closeModal(){
-  $("#modalWrap").classList.remove("open");
-  $("#modalContent").innerHTML = "";
-}
-function modalActions(){
-  return `<div class="modal-actions"><button type="button" class="cancel" data-close>取消</button><button type="submit" class="save">儲存</button></div>`;
-}
+
+function openModal(html){ $("#modalContent").innerHTML = html; $("#modalWrap").classList.add("open"); }
+function closeModal(){ $("#modalWrap").classList.remove("open"); $("#modalContent").innerHTML = ""; }
+const modalActions = () => `<div class="modal-actions"><button type="button" class="cancel" data-close>取消</button><button type="submit" class="save">儲存</button></div>`;
+
 function openItemForm(id){
-  const item = state.items.find(entry => entry.id === id) || {day:currentDay,time:"10:00",category:"spot",title:"",note:""};
+  const item = state.items.find(e => e.id === id) || {day:currentDay,time:"10:00",category:"spot",title:"",note:"",lat:"",lng:""};
   openModal(`<form id="itemForm"><h2>${id ? "編輯行程" : "新增行程"}</h2>
     <div class="form-row">
       <div><label>天數</label><select name="day">${Array.from({length:7},(_,i)=>`<option value="${i+1}" ${item.day===i+1?"selected":""}>DAY ${i+1}</option>`).join("")}</select></div>
       <div><label>時間</label><input name="time" type="time" value="${esc(item.time || "10:00")}"></div>
     </div>
     <label>分類</label><select name="category">
-      ${Object.entries({spot:"景點",food:"美食",transport:"交通",shopping:"購物",hotel:"住宿",ticket:"票券",other:"其他"}).map(([value,label])=>`<option value="${value}" ${item.category===value?"selected":""}>${categoryIcons[value]} ${label}</option>`).join("")}
+      ${Object.entries({spot:"景點",food:"美食",transport:"交通",shopping:"購物",hotel:"住宿",ticket:"票券",other:"其他"})
+        .map(([v,l]) => `<option value="${v}" ${item.category===v?"selected":""}>${categoryIcons[v]} ${l}</option>`).join("")}
     </select>
     <label>標題</label><input name="title" required value="${esc(item.title)}" placeholder="例如：太宰府天滿宮">
     <label>備註</label><textarea name="note" placeholder="交通、訂位、想吃的東西…">${esc(item.note || "")}</textarea>
+    <div class="form-row">
+      <div><label>緯度 lat（選填）</label><input name="lat" type="number" step="any" value="${esc(item.lat ?? "")}" placeholder="33.5897"></div>
+      <div><label>經度 lng（選填）</label><input name="lng" type="number" step="any" value="${esc(item.lng ?? "")}" placeholder="130.4207"></div>
+    </div>
+    <p class="muted" style="font-size:13px">填座標後「最佳順序」會更準；知名景點不填也會自動辨識。</p>
     ${modalActions()}</form>`);
-  $("#itemForm").addEventListener("submit", event => {
-    event.preventDefault();
-    const data = Object.fromEntries(new FormData(event.target));
-    const payload = {id:id || uid(), day:Number(data.day), time:data.time, category:data.category, title:data.title.trim(), note:data.note.trim()};
-    if(id) state.items = state.items.map(entry => entry.id === id ? payload : entry);
-    else state.items.push(payload);
+  $("#itemForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(ev.target));
+    const payload = {id:id||uid(), day:Number(d.day), time:d.time, category:d.category,
+      title:d.title.trim(), note:d.note.trim(),
+      lat:d.lat === "" ? "" : Number(d.lat), lng:d.lng === "" ? "" : Number(d.lng)};
+    state.items = id ? state.items.map(e => e.id===id ? payload : e) : [...state.items, payload];
     currentDay = payload.day;
     saveState(); renderAll(); closeModal(); toast("行程已儲存");
   });
 }
 function openWishForm(id){
-  const place = state.wishlist.find(entry => entry.id === id) || {title:"",note:"",votes:[]};
+  const place = state.wishlist.find(e => e.id === id) || {title:"",note:"",votes:[],estCost:""};
   openModal(`<form id="wishForm"><h2>${id ? "編輯想去地點" : "新增想去地點"}</h2>
     <label>地點／店名</label><input name="title" required value="${esc(place.title)}" placeholder="例如：糸島">
+    <label>預估花費（日圓，選填）</label><input name="estCost" type="number" min="0" step="100" value="${esc(place.estCost ?? "")}" placeholder="3000">
     <label>備註</label><textarea name="note" placeholder="為什麼想去、營業時間…">${esc(place.note || "")}</textarea>
     ${modalActions()}</form>`);
-  $("#wishForm").addEventListener("submit", event => {
-    event.preventDefault();
-    const data = Object.fromEntries(new FormData(event.target));
-    const payload = {...place, id:id || uid(), title:data.title.trim(), note:data.note.trim(), votes:place.votes || []};
-    if(id) state.wishlist = state.wishlist.map(entry => entry.id === id ? payload : entry);
-    else state.wishlist.push(payload);
+  $("#wishForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(ev.target));
+    const payload = {...place, id:id||uid(), title:d.title.trim(), note:d.note.trim(),
+      estCost:d.estCost === "" ? "" : Number(d.estCost), votes:place.votes || []};
+    state.wishlist = id ? state.wishlist.map(e => e.id===id ? payload : e) : [...state.wishlist, payload];
     saveState(); renderAll(); closeModal(); toast("想去清單已儲存");
   });
 }
 function openTicketForm(id){
-  const ticket = state.tickets.find(entry => entry.id === id) || {title:"",note:"",link:""};
+  const t = state.tickets.find(e => e.id === id) || {title:"",note:"",link:""};
   openModal(`<form id="ticketForm"><h2>${id ? "編輯憑證" : "新增憑證"}</h2>
-    <label>標題</label><input name="title" required value="${esc(ticket.title)}" placeholder="例如：飯店訂房">
-    <label>內容</label><textarea name="note" placeholder="訂位代號、時間、地址…">${esc(ticket.note || "")}</textarea>
-    <label>連結（選填）</label><input name="link" type="url" value="${esc(ticket.link || "")}" placeholder="https://">
+    <label>標題</label><input name="title" required value="${esc(t.title)}" placeholder="例如：飯店訂房">
+    <label>內容</label><textarea name="note" placeholder="訂位代號、時間、地址…">${esc(t.note || "")}</textarea>
+    <label>連結（選填）</label><input name="link" type="url" value="${esc(t.link || "")}" placeholder="https://">
     ${modalActions()}</form>`);
-  $("#ticketForm").addEventListener("submit", event => {
-    event.preventDefault();
-    const data = Object.fromEntries(new FormData(event.target));
-    const payload = {id:id || uid(), title:data.title.trim(), note:data.note.trim(), link:data.link.trim()};
-    if(id) state.tickets = state.tickets.map(entry => entry.id === id ? payload : entry);
-    else state.tickets.push(payload);
+  $("#ticketForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(ev.target));
+    const payload = {id:id||uid(), title:d.title.trim(), note:d.note.trim(), link:d.link.trim()};
+    state.tickets = id ? state.tickets.map(e => e.id===id ? payload : e) : [...state.tickets, payload];
     saveState(); renderAll(); closeModal(); toast("憑證已儲存");
   });
 }
-function openExpenseForm(id){
-  const expense = state.expenses.find(entry => entry.id === id) || {
-    title:"", amount:"", payerId:state.settings.members[0]?.id,
-    splitAmong:state.settings.members.map(member => member.id), note:""
-  };
-  openModal(`<form id="expenseForm"><h2>${id ? "編輯支出" : "新增支出"}</h2>
-    <label>項目</label><input name="title" required value="${esc(expense.title)}" placeholder="例如：中洲屋台晚餐">
-    <div class="form-row">
-      <div><label>金額（日圓 ¥）</label><input name="amount" type="number" min="0" step="1" required value="${esc(expense.amount)}" placeholder="5000"></div>
-      <div><label>誰先付</label><select name="payerId">${state.settings.members.map(member=>`<option value="${member.id}" ${expense.payerId===member.id?"selected":""}>${esc(member.name)}</option>`).join("")}</select></div>
-    </div>
-    <label>分給誰</label><div class="checks">
-      ${state.settings.members.map(member=>`<label class="check"><input type="checkbox" name="splitAmong" value="${member.id}" ${(expense.splitAmong || []).includes(member.id)?"checked":""}>${esc(member.name)}</label>`).join("")}
-    </div>
-    <label>備註</label><textarea name="note" placeholder="選填">${esc(expense.note || "")}</textarea>
+function openPackForm(){
+  openModal(`<form id="packForm"><h2>新增行李項目</h2>
+    <label>項目名稱</label><input name="name" required placeholder="例如：泳衣">
+    <label>分類</label><select name="cat">
+      ${["證件","錢包","3C","衣物","盥洗","日常","其他"].map(c => `<option>${c}</option>`).join("")}
+    </select>
     ${modalActions()}</form>`);
-  $("#expenseForm").addEventListener("submit", event => {
-    event.preventDefault();
-    const form = new FormData(event.target);
+  $("#packForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(ev.target));
+    state.packing.push({id:uid(), name:d.name.trim(), cat:d.cat, done:false});
+    saveState(); renderPacking(); closeModal(); toast("已加入行李清單");
+  });
+}
+function openExpenseForm(id){
+  const e = state.expenses.find(x => x.id === id) || {title:"",amount:"",category:"food",
+    payerId:state.settings.members[0]?.id, splitAmong:state.settings.members.map(m=>m.id), note:""};
+  openModal(`<form id="expenseForm"><h2>${id ? "編輯支出" : "新增支出"}</h2>
+    <label>項目</label><input name="title" required value="${esc(e.title)}" placeholder="例如：中洲屋台晚餐">
+    <div class="form-row">
+      <div><label>金額（日圓 ¥）</label><input name="amount" type="number" min="0" step="1" required value="${esc(e.amount)}" placeholder="5000"></div>
+      <div><label>分類</label><select name="category">
+        ${Object.entries(expenseCats).map(([v,l]) => `<option value="${v}" ${(e.category||"other")===v?"selected":""}>${l}</option>`).join("")}
+      </select></div>
+    </div>
+    <label>誰先付</label><select name="payerId">
+      ${state.settings.members.map(m => `<option value="${m.id}" ${e.payerId===m.id?"selected":""}>${esc(m.name)}</option>`).join("")}
+    </select>
+    <label>分給誰</label><div class="checks">
+      ${state.settings.members.map(m => `<label class="check"><input type="checkbox" name="splitAmong" value="${m.id}" ${(e.splitAmong||[]).includes(m.id)?"checked":""}>${esc(m.name)}</label>`).join("")}
+    </div>
+    <label>備註</label><textarea name="note" placeholder="選填">${esc(e.note || "")}</textarea>
+    ${modalActions()}</form>`);
+  $("#expenseForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const form = new FormData(ev.target);
     const splitAmong = form.getAll("splitAmong");
     if(!splitAmong.length){ toast("至少選一位分帳成員"); return; }
-    const payload = {
-      id:id || uid(),
-      title:String(form.get("title")).trim(),
-      amount:Number(form.get("amount")) || 0,
-      payerId:String(form.get("payerId")),
-      splitAmong,
-      note:String(form.get("note") || "").trim()
-    };
-    if(id) state.expenses = state.expenses.map(entry => entry.id === id ? payload : entry);
-    else state.expenses.push(payload);
+    const payload = {id:id||uid(), title:String(form.get("title")).trim(),
+      amount:Number(form.get("amount"))||0, category:String(form.get("category")||"other"),
+      payerId:String(form.get("payerId")), splitAmong, note:String(form.get("note")||"").trim()};
+    state.expenses = id ? state.expenses.map(x => x.id===id ? payload : x) : [...state.expenses, payload];
     saveState(); renderAll(); closeModal(); toast("支出已儲存");
   });
 }
@@ -579,102 +919,165 @@ function openSettings(){
       <div><label>開始日期</label><input name="startDate" type="date" value="${esc(state.settings.startDate || "")}"></div>
       <div><label>結束日期</label><input name="endDate" type="date" value="${esc(state.settings.endDate || "")}"></div>
     </div>
-    <label>手動匯率（¥1 = NT$）</label><input name="manualRate" type="number" min="0.01" step="0.0001" value="${esc(state.settings.manualRate)}">
+    <div class="form-row">
+      <div><label>總預算（日圓 ¥）</label><input name="budgetJPY" type="number" min="0" step="1000" value="${esc(state.settings.budgetJPY ?? "")}" placeholder="150000"></div>
+      <div><label>手動匯率（¥1 = NT$）</label><input name="manualRate" type="number" min="0.01" step="0.0001" value="${esc(state.settings.manualRate)}"></div>
+    </div>
     <label>成員名稱</label>
-    ${state.settings.members.map((member,index)=>`<input name="member_${index}" value="${esc(member.name)}" style="margin-bottom:8px" aria-label="成員 ${index+1}">`).join("")}
-    <p class="muted">目前固定 3 位成員；改名後，舊記帳與投票會自動跟著新名字顯示。</p>
+    ${state.settings.members.map((m,i) => `<input name="member_${i}" value="${esc(m.name)}" style="margin-bottom:8px" aria-label="成員 ${i+1}">`).join("")}
+    <p class="muted">目前固定 3 位成員；改名後舊記帳與投票會自動跟著新名字顯示。</p>
     ${modalActions()}</form>`);
-  $("#settingsForm").addEventListener("submit", event => {
-    event.preventDefault();
-    const form = new FormData(event.target);
+  $("#settingsForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const form = new FormData(ev.target);
     state.settings.title = String(form.get("title") || "FUKUOKA TRIP").trim();
     state.settings.startDate = String(form.get("startDate") || "");
     state.settings.endDate = String(form.get("endDate") || "");
+    state.settings.budgetJPY = Number(form.get("budgetJPY")) || 0;
     state.settings.manualRate = Number(form.get("manualRate")) || 0.21;
-    state.settings.members = state.settings.members.map((member,index) => ({
-      ...member,
-      name:String(form.get(`member_${index}`) || member.name).trim() || member.name
+    state.settings.members = state.settings.members.map((m,i) => ({
+      ...m, name:String(form.get(`member_${i}`) || m.name).trim() || m.name
     }));
     if(!rateIsLive) exchangeRate = state.settings.manualRate;
     saveState(); renderAll(); closeModal(); toast("設定已儲存");
   });
 }
-async function copyText(text, message){
-  try{
-    await navigator.clipboard.writeText(text);
-  }catch(error){
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand("copy");
-    textarea.remove();
+async function copyText(text, msg){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
   }
-  toast(message || "已複製");
+  toast(msg || "已複製");
+}
+function tripSummary(){
+  const lines = [`✈️ ${state.settings.title}`, `📅 ${$("#tripDates").textContent}`, ""];
+  for(let day = 1; day <= 7; day++){
+    const items = dayItems(day);
+    if(!items.length) continue;
+    const d = dayDate(day);
+    lines.push(`— DAY ${day}${d ? ` ${d.getMonth()+1}/${d.getDate()}（週${WEEK[d.getDay()]}）` : ""} —`);
+    items.forEach(i => lines.push(`${i.time} ${categoryIcons[i.category]||"✨"} ${i.title}`));
+    lines.push("");
+  }
+  const total = state.expenses.reduce((s,e) => s + (Number(e.amount)||0), 0);
+  if(total) lines.push(`💰 目前總支出 ${moneyJPY(total)}（約 ${moneyTWD(total*exchangeRate)}）`);
+  lines.push("", "完整行程在這裡一起編輯：", location.href.split("?")[0]);
+  return lines.join("\n");
+}
+function aiPrompt(kind){
+  const items = dayItems(currentDay);
+  const d = dayDate(currentDay);
+  const dateStr = d ? `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（週${WEEK[d.getDay()]}）` : `DAY ${currentDay}`;
+  const itinerary = items.length
+    ? items.map(i => `${i.time} ${i.title}${i.note ? "（" + i.note + "）" : ""}`).join("\n")
+    : "（這一天還沒有安排）";
+  const weather = weatherNow
+    ? `福岡目前 ${weatherNow.temp}°C、${weatherNow.desc}，今日最高 ${weatherNow.high}°C / 最低 ${weatherNow.low}°C，降雨機率 ${weatherNow.rain}%`
+    : "天氣未知";
+  const total = state.expenses.reduce((s,e) => s + (Number(e.amount)||0), 0);
+  const budget = Number(state.settings.budgetJPY) || 0;
+  const budgetStr = budget ? `總預算 ${moneyJPY(budget)}，已花 ${moneyJPY(total)}，剩 ${moneyJPY(budget-total)}` : `已花 ${moneyJPY(total)}`;
+  const wishes = state.wishlist.map(w => `${w.title}（${w.votes?.length||0} 票）`).join("、") || "無";
+  const head = `我正在規劃福岡自由行（${state.settings.startDate} ~ ${state.settings.endDate}，${state.settings.members.length} 人同行）。\n日期：${dateStr}\n天氣：${weather}\n預算：${budgetStr}\n想去清單：${wishes}\n\n今日行程：\n${itinerary}\n\n`;
+  const asks = {
+    route:"請幫我優化今天的路線順序：考慮地鐵／巴士交通時間、景點營業時間、排隊與體力，排出最順的順序和建議停留時間，並指出哪一站可以刪減。用繁體中文回答，附上每段交通方式與大概時間。",
+    food:"請依今天行程的動線，推薦順路的福岡美食（拉麵、屋台、明太子、牛腸鍋等都可以），每間附上大概位置、價位、是否需要排隊或訂位、招牌菜。避開觀光客陷阱，優先在地人也吃的店。用繁體中文回答。",
+    rain:"如果今天下雨，請幫我把行程改成雨天版：保留能室內進行的，戶外景點換成室內替代方案（博物館、百貨、地下街、溫泉等），並依交通順序排好。用繁體中文回答。",
+    shop:"請幫我整理福岡購物清單：必買伴手禮、藥妝、零食與在地品牌，附上大概價格、哪裡買最方便（天神／博多／機場）、免稅注意事項，並依我的剩餘預算給優先順序。用繁體中文回答。"
+  };
+  return head + (asks[kind] || asks.route);
 }
 function weatherInfo(code){
-  const map = {
-    0:["☀️","晴天"],1:["🌤️","大致晴朗"],2:["⛅","多雲"],3:["☁️","陰天"],
+  const map = {0:["☀️","晴天"],1:["🌤️","大致晴朗"],2:["⛅","多雲"],3:["☁️","陰天"],
     45:["🌫️","有霧"],48:["🌫️","霧淞"],51:["🌦️","毛毛雨"],53:["🌦️","毛毛雨"],55:["🌧️","毛毛雨"],
     61:["🌧️","小雨"],63:["🌧️","下雨"],65:["🌧️","大雨"],71:["🌨️","小雪"],73:["🌨️","下雪"],75:["❄️","大雪"],
-    80:["🌦️","陣雨"],81:["🌧️","陣雨"],82:["⛈️","強陣雨"],95:["⛈️","雷雨"],96:["⛈️","雷雨"],99:["⛈️","雷雨"]
-  };
+    80:["🌦️","陣雨"],81:["🌧️","陣雨"],82:["⛈️","強陣雨"],95:["⛈️","雷雨"],96:["⛈️","雷雨"],99:["⛈️","雷雨"]};
   return map[code] || ["🌤️","天氣"];
 }
+function outfitSuggestion(temp, rain){
+  let base;
+  if(temp >= 28) base = "短袖＋短褲，記得防曬和補水，室內冷氣強可帶薄外套。";
+  else if(temp >= 23) base = "短袖或薄長袖剛好，早晚微涼帶件薄外套。";
+  else if(temp >= 18) base = "長袖＋薄外套最舒服，洋蔥式穿法方便穿脫。";
+  else if(temp >= 12) base = "毛衣或厚長袖加外套，脖子怕冷可以圍圍巾。";
+  else if(temp >= 6) base = "厚外套＋發熱衣，耳朵和手容易冷，帽子手套帶著。";
+  else base = "羽絨外套全副武裝，發熱衣、圍巾、手套缺一不可。";
+  if(rain >= 60) base += " 降雨機率高，摺疊傘和防水鞋必備，行程可先排室內。";
+  else if(rain >= 30) base += " 可能下雨，包包裡放把摺疊傘比較安心。";
+  return "👕 穿搭建議：" + base;
+}
 async function loadWeather(){
-  const url = "https://api.open-meteo.com/v1/forecast?latitude=33.5902&longitude=130.4017&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=2";
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=33.5902&longitude=130.4017"
+    + "&current=temperature_2m,weather_code"
+    + "&hourly=temperature_2m,precipitation_probability"
+    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+    + "&timezone=Asia%2FTokyo&forecast_days=7";
   try{
-    const response = await fetch(url);
-    if(!response.ok) throw new Error("weather failed");
-    const data = await response.json();
+    const res = await fetch(url);
+    if(!res.ok) throw new Error("weather failed");
+    const data = await res.json();
     const [icon, desc] = weatherInfo(data.current.weather_code);
-    $("#weatherTemp").textContent = `${icon} ${Math.round(data.current.temperature_2m)}°`;
+    const temp = Math.round(data.current.temperature_2m);
+    const high = Math.round(data.daily.temperature_2m_max[0]);
+    const low = Math.round(data.daily.temperature_2m_min[0]);
+    const rain = data.daily.precipitation_probability_max[0] ?? "--";
+    weatherNow = {temp, desc, high, low, rain};
+    const tempEl = $("#weatherTemp");
+    tempEl.classList.remove("skel");
+    tempEl.textContent = `${icon} ${temp}°`;
     $("#weatherDesc").textContent = `福岡目前${desc}`;
-    $("#weatherHigh").textContent = `${Math.round(data.daily.temperature_2m_max[0])}°`;
-    $("#weatherLow").textContent = `${Math.round(data.daily.temperature_2m_min[0])}°`;
-    $("#weatherRain").textContent = `${data.daily.precipitation_probability_max[0] ?? "--"}%`;
-    const currentTime = data.current.time;
-    let start = data.hourly.time.findIndex(time => time >= currentTime);
+    $("#weatherHigh").textContent = `${high}°`;
+    $("#weatherLow").textContent = `${low}°`;
+    $("#weatherRain").textContent = `${rain}%`;
+    const outfit = $("#outfitTip");
+    outfit.textContent = outfitSuggestion(temp, Number(rain) || 0);
+    outfit.classList.remove("hidden");
+    let start = data.hourly.time.findIndex(t => t >= data.current.time);
     if(start < 0) start = 0;
-    const picks = [0,3,6,9,12].map(offset => start + offset).filter(index => index < data.hourly.time.length);
-    $("#hourly").innerHTML = picks.map(index => {
-      const hour = data.hourly.time[index].slice(11,16);
-      return `<div><small>${hour}</small><b>${Math.round(data.hourly.temperature_2m[index])}°</b><small>💧${data.hourly.precipitation_probability[index] ?? "--"}%</small></div>`;
+    const picks = [0,3,6,9,12].map(o => start+o).filter(i => i < data.hourly.time.length);
+    $("#hourly").innerHTML = picks.map(i => `<div><small>${data.hourly.time[i].slice(11,16)}</small>
+      <b>${Math.round(data.hourly.temperature_2m[i])}°</b>
+      <small>💧${data.hourly.precipitation_probability[i] ?? "--"}%</small></div>`).join("");
+    $("#forecast").innerHTML = data.daily.time.map((dateStr, i) => {
+      const d = new Date(dateStr + "T00:00:00");
+      const [fcIcon] = weatherInfo(data.daily.weather_code[i]);
+      return `<div class="fc-day ${i===0?"today":""}">
+        <small>${i===0 ? "今天" : `週${WEEK[d.getDay()]}`}<br>${d.getMonth()+1}/${d.getDate()}</small>
+        <div class="fc-icon">${fcIcon}</div>
+        <b>${Math.round(data.daily.temperature_2m_max[i])}°</b> <span class="fc-lo">${Math.round(data.daily.temperature_2m_min[i])}°</span>
+        <span class="fc-rain">💧${data.daily.precipitation_probability_max[i] ?? "--"}%</span>
+      </div>`;
     }).join("");
-  }catch(error){
+  }catch(e){
+    $("#weatherTemp").classList.remove("skel");
     $("#weatherTemp").textContent = "--°";
     $("#weatherDesc").textContent = "天氣暫時讀不到，請確認網路後重新整理";
-    $("#hourly").innerHTML = "";
+    $("#hourly").innerHTML = ""; $("#forecast").innerHTML = "";
   }
 }
 async function loadExchangeRate(){
   try{
-    const response = await fetch("https://api.frankfurter.app/latest?from=JPY&to=TWD");
-    if(!response.ok) throw new Error("rate failed");
-    const data = await response.json();
-    if(data.rates && data.rates.TWD){
-      exchangeRate = Number(data.rates.TWD);
-      rateIsLive = true;
-    }
-  }catch(error){
-    exchangeRate = Number(state.settings.manualRate) || 0.21;
-    rateIsLive = false;
+    const res = await fetch("https://api.frankfurter.app/latest?from=JPY&to=TWD");
+    if(!res.ok) throw new Error("rate failed");
+    const data = await res.json();
+    if(data.rates && data.rates.TWD){ exchangeRate = Number(data.rates.TWD); rateIsLive = true; }
+  }catch(e){
+    exchangeRate = Number(state.settings.manualRate) || 0.21; rateIsLive = false;
   }
-  renderExpenses();
+  renderExpenses(); renderWishlist();
 }
 function loadScript(src){
   return new Promise((resolve,reject) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = reject;
-    document.head.appendChild(script);
+    const s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
   });
 }
 async function initFirebase(){
   if(!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId){
-    $("#syncStatus").textContent = "本機模式";
-    return;
+    $("#syncStatus").textContent = "本機模式"; return;
   }
   try{
     $("#syncStatus").textContent = "連接同步中…";
@@ -685,7 +1088,7 @@ async function initFirebase(){
     firebaseReady = true;
     firebaseDoc.onSnapshot(snapshot => {
       if(snapshot.exists && snapshot.data().state){
-        const remote = snapshot.data().state;
+        const remote = normalizeState(snapshot.data().state);
         if(JSON.stringify(remote) !== JSON.stringify(state)){
           applyingRemote = true;
           state = remote;
@@ -693,40 +1096,37 @@ async function initFirebase(){
           renderAll();
           applyingRemote = false;
         }
-      }else{
-        saveState();
-      }
+      }else saveState();
       $("#syncStatus").textContent = "多人同步已開啟";
-    }, () => {
-      $("#syncStatus").textContent = "同步失敗，已存本機";
-    });
-  }catch(error){
+    }, () => { $("#syncStatus").textContent = "同步失敗，已存本機"; });
+  }catch(e){
     firebaseReady = false;
     $("#syncStatus").textContent = "同步失敗，已存本機";
   }
 }
 function switchTab(tab){
   currentTab = tab;
-  ["itinerary","tickets","info","expenses"].forEach(name => {
-    $("#tab-" + name).classList.toggle("hidden", name !== tab);
-  });
-  document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.tab === tab);
-  });
+  ["itinerary","tickets","packing","info","expenses"].forEach(name =>
+    $("#tab-"+name).classList.toggle("hidden", name !== tab));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   $("#fab").classList.toggle("hidden", tab === "info");
   window.scrollTo({top:0, behavior:"smooth"});
 }
-function confirmDelete(message, action){
-  if(confirm(message)){
-    action();
-    saveState();
-    renderAll();
-    toast("已刪除");
-  }
+function confirmDelete(msg, action){
+  if(confirm(msg)){ action(); saveState(); renderAll(); toast("已刪除"); }
 }
+function applyTheme(theme){
+  document.documentElement.dataset.theme = theme;
+  $("#themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+  localStorage.setItem("fukuoka-theme", theme);
+}
+applyTheme(localStorage.getItem("fukuoka-theme") ||
+  (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("#themeBtn").addEventListener("click", () =>
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 
-document.addEventListener("click", event => {
-  const target = event.target.closest("button");
+document.addEventListener("click", ev => {
+  const target = ev.target.closest("button");
   if(!target) return;
   if(target.dataset.tab) switchTab(target.dataset.tab);
   if(target.dataset.day){ currentDay = Number(target.dataset.day); renderDays(); renderItinerary(); }
@@ -734,17 +1134,23 @@ document.addEventListener("click", event => {
   if(target.dataset.add === "item") openItemForm();
   if(target.dataset.add === "wish") openWishForm();
   if(target.dataset.add === "ticket") openTicketForm();
+  if(target.dataset.add === "pack") openPackForm();
   if(target.dataset.add === "expense") openExpenseForm();
   if(target.dataset.editItem) openItemForm(target.dataset.editItem);
   if(target.dataset.editWish) openWishForm(target.dataset.editWish);
   if(target.dataset.editTicket) openTicketForm(target.dataset.editTicket);
   if(target.dataset.editExpense) openExpenseForm(target.dataset.editExpense);
-  if(target.dataset.deleteItem) confirmDelete("確定刪除這個行程嗎？", () => state.items = state.items.filter(item => item.id !== target.dataset.deleteItem));
-  if(target.dataset.deleteWish) confirmDelete("確定刪除這個想去地點嗎？", () => state.wishlist = state.wishlist.filter(place => place.id !== target.dataset.deleteWish));
-  if(target.dataset.deleteTicket) confirmDelete("確定刪除這個憑證嗎？", () => state.tickets = state.tickets.filter(ticket => ticket.id !== target.dataset.deleteTicket));
-  if(target.dataset.deleteExpense) confirmDelete("確定刪除這筆支出嗎？", () => state.expenses = state.expenses.filter(expense => expense.id !== target.dataset.deleteExpense));
+  if(target.dataset.deleteItem) confirmDelete("確定刪除這個行程嗎？", () => state.items = state.items.filter(i => i.id !== target.dataset.deleteItem));
+  if(target.dataset.deleteWish) confirmDelete("確定刪除這個想去地點嗎？", () => state.wishlist = state.wishlist.filter(p => p.id !== target.dataset.deleteWish));
+  if(target.dataset.deleteTicket) confirmDelete("確定刪除這個憑證嗎？", () => state.tickets = state.tickets.filter(t => t.id !== target.dataset.deleteTicket));
+  if(target.dataset.deleteExpense) confirmDelete("確定刪除這筆支出嗎？", () => state.expenses = state.expenses.filter(e => e.id !== target.dataset.deleteExpense));
+  if(target.dataset.packToggle){
+    const p = state.packing.find(x => x.id === target.dataset.packToggle);
+    if(p){ p.done = !p.done; saveState(); renderPacking(); }
+  }
+  if(target.dataset.packDelete) confirmDelete("確定刪除這個行李項目嗎？", () => state.packing = state.packing.filter(p => p.id !== target.dataset.packDelete));
   if(target.dataset.vote){
-    const place = state.wishlist.find(entry => entry.id === target.dataset.vote);
+    const place = state.wishlist.find(p => p.id === target.dataset.vote);
     if(place){
       place.votes = place.votes || [];
       place.votes = place.votes.includes(currentVoter)
@@ -753,23 +1159,41 @@ document.addEventListener("click", event => {
       saveState(); renderWishlist();
     }
   }
+  if(target.dataset.speak) speakJapanese(target.dataset.speak);
   if(target.dataset.copy) copyText(target.dataset.copy, "日文已複製");
+  if(target.dataset.ai) copyText(aiPrompt(target.dataset.ai), "AI 提問已複製，貼給 ChatGPT 就能用");
   if(target.hasAttribute("data-close")) closeModal();
 });
 $("#settingsBtn").addEventListener("click", openSettings);
+$("#optimizeBtn").addEventListener("click", optimizeDay);
+$("#searchInput").addEventListener("input", ev => { searchQuery = ev.target.value; renderItinerary(); });
 $("#fab").addEventListener("click", () => {
   if(currentTab === "tickets") openTicketForm();
   else if(currentTab === "expenses") openExpenseForm();
+  else if(currentTab === "packing") openPackForm();
   else openItemForm();
 });
-$("#modalWrap").addEventListener("click", event => {
-  if(event.target === $("#modalWrap")) closeModal();
+$("#modalWrap").addEventListener("click", ev => { if(ev.target === $("#modalWrap")) closeModal(); });
+$("#copySummaryBtn").addEventListener("click", () => copyText(tripSummary(), "行程摘要已複製"));
+$("#shareBtn").addEventListener("click", async () => {
+  const text = tripSummary();
+  if(navigator.share){
+    try{ await navigator.share({title:state.settings.title, text}); }
+    catch(e){ /* 使用者取消分享 */ }
+  }else copyText(text, "行程摘要已複製");
 });
-$("#copyAiBtn").addEventListener("click", () => {
-  const items = state.items.filter(item => item.day === currentDay).sort((a,b) => String(a.time).localeCompare(String(b.time)));
-  const text = `我正在規劃福岡旅行，請幫我檢查並優化以下 DAY ${currentDay} 行程。請考慮交通時間、營業時間、排隊、體力與雨天備案，並用繁體中文回答。\n\n` +
-    (items.length ? items.map(item => `${item.time} ${item.title}${item.note ? "（" + item.note + "）" : ""}`).join("\n") : "這一天還沒有行程，請推薦適合福岡自由行的安排。");
-  copyText(text, "今日行程已複製");
+const convJpy = $("#convJpy"), convTwd = $("#convTwd");
+convJpy.addEventListener("input", () => {
+  const v = parseFloat(convJpy.value);
+  convTwd.value = Number.isFinite(v) ? Math.round(v * exchangeRate) : "";
+});
+convTwd.addEventListener("input", () => {
+  const v = parseFloat(convTwd.value);
+  convJpy.value = Number.isFinite(v) && exchangeRate ? Math.round(v / exchangeRate) : "";
+});
+$("#convSwap").addEventListener("click", () => {
+  const a = convJpy.value; convJpy.value = convTwd.value; convTwd.value = a;
+  convJpy.dispatchEvent(new Event("input"));
 });
 
 renderAll();
