@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141210">
+<meta name="theme-color" content="#161614">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FUKUOKA">
@@ -31,12 +31,12 @@ body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF 
     radial-gradient(1100px 520px at 85% -120px,rgba(217,184,120,.35),transparent 60%),
     radial-gradient(800px 460px at -10% 12%,rgba(185,138,62,.14),transparent 55%),
     linear-gradient(180deg,var(--bg),var(--bg2));
-  min-height:100dvh;transition:background .4s,color .4s}
+  min-height:100vh;min-height:100dvh;transition:background .4s,color .4s}
 button,input,select,textarea{font:inherit}input,select,textarea{font-size:16px}body{touch-action:manipulation;overflow-wrap:break-word}
 button{cursor:pointer;transition:transform .15s ease,opacity .15s ease}
 button:active{transform:scale(.96)}
 a{color:var(--gold)}
-.app{max-width:760px;margin:0 auto;padding:20px 16px 124px}
+.app{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(124px + env(safe-area-inset-bottom))}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes shimmer{from{background-position:-400px 0}to{background-position:400px 0}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -223,7 +223,7 @@ html[data-theme="dark"] .nav-btn.active{background:linear-gradient(160deg,var(--
 .modal-wrap{position:fixed;inset:0;background:rgba(20,17,12,.5);backdrop-filter:blur(6px);display:none;
   align-items:flex-end;justify-content:center;z-index:50}
 .modal-wrap.open{display:flex}
-.modal{width:min(760px,100%);max-height:92dvh;overscroll-behavior:contain;overflow:auto;background:var(--card-solid);color:var(--ink);
+.modal{width:min(760px,100%);max-height:92vh;max-height:92dvh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow:auto;background:var(--card-solid);color:var(--ink);
   border-radius:32px 32px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom));animation:rise .35s ease both}
 .modal h2{margin:0 0 6px;font-size:23px;font-weight:850}
 label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:16px 0 7px;letter-spacing:.03em}
@@ -311,11 +311,615 @@ html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,25
 @keyframes confettiFall{to{transform:translateY(105dvh) rotate(560deg);opacity:.9}}
 .mascot{animation:floaty 2.6s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.confetti{display:none}}
+
+/* ===== v4 AI / spot intro / extras ===== */
+.ai-fab{position:fixed;left:max(16px,calc(50% - 364px));bottom:calc(106px + env(safe-area-inset-bottom));z-index:21;
+ border:0;border-radius:999px;padding:0 18px;height:52px;color:#f7efdd;font-weight:850;font-size:15px;
+ background:linear-gradient(160deg,#2b2113,#171410);box-shadow:0 16px 34px rgba(30,22,10,.4);border:1px solid rgba(217,184,120,.5)}
+.ai-fab b{color:var(--gold2)}
+.ai-wrap{position:fixed;inset:0;background:rgba(20,17,12,.52);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.ai-wrap.open{display:flex}
+.ai-panel{width:min(760px,100%);height:88vh;height:88dvh;display:flex;flex-direction:column;background:var(--card-solid);color:var(--ink);
+ border-radius:32px 32px 0 0;padding:20px 16px calc(14px + env(safe-area-inset-bottom));animation:rise .35s ease both}
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ai-head h2{margin:0;font-size:21px}
+.ai-chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 10px;scrollbar-width:none}
+.ai-chips::-webkit-scrollbar{display:none}
+.ai-chips .chip{flex:none;padding:8px 13px;font-size:13.5px}
+.ai-msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 2px 14px;display:flex;flex-direction:column;gap:10px}
+.ai-msg{max-width:88%;padding:12px 15px;border-radius:20px;line-height:1.7;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.ai-msg.user{align-self:flex-end;background:linear-gradient(145deg,var(--gold2),var(--gold));color:#fff;border-bottom-right-radius:6px}
+.ai-msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:6px}
+.ai-msg.err{align-self:flex-start;background:rgba(200,80,63,.1);border:1px solid rgba(200,80,63,.4)}
+.ai-msg .mini-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.typing{display:inline-flex;gap:5px;align-items:center;padding:4px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:tblink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes tblink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.ai-form{display:flex;gap:9px;align-items:flex-end;border-top:1px solid var(--line);padding-top:12px}
+.ai-form textarea{flex:1;min-height:48px;max-height:120px;border-radius:18px;resize:none}
+.ai-send{flex:none;width:52px;height:52px;border-radius:50%;border:0;color:#fff;font-size:20px;background:linear-gradient(145deg,var(--gold2),var(--gold));box-shadow:0 10px 22px rgba(185,138,62,.4)}
+.ai-send:disabled{opacity:.45}
+.ai-foot{display:flex;justify-content:space-between;gap:8px;margin-top:9px}
+.ai-foot button{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:750;padding:4px}
+.nearby{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:none}
+.nearby::-webkit-scrollbar{display:none}
+.nearby a{flex:none;text-decoration:none;font-weight:800;font-size:13.5px;color:var(--ink);background:var(--card-solid);
+ border:1px solid var(--line);border-radius:999px;padding:9px 14px;box-shadow:0 6px 16px rgba(62,48,24,.06)}
+.nearby .nearby-label{flex:none;align-self:center;font-size:12px;font-weight:850;letter-spacing:.1em;color:var(--muted)}
+.spot-preview{margin-top:12px}
+.spot-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--bg)}
+.spot-card img{width:100%;max-height:190px;object-fit:cover;display:block}
+.spot-body{padding:13px 15px;font-size:14px;line-height:1.7}
+.spot-body ul{margin:8px 0 0;padding-left:19px}
+.spot-src{font-size:11.5px;color:var(--muted);letter-spacing:.05em;margin-top:8px}
+.spot-loading{border:1px dashed var(--gold2);border-radius:20px;padding:16px;color:var(--muted);font-size:14px;text-align:center}
+.spot-details{margin-top:12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);overflow:hidden}
+.spot-details summary{cursor:pointer;font-weight:850;font-size:14px;padding:12px 15px;list-style:none}
+.spot-details summary::-webkit-details-marker{display:none}
+.spot-details summary::after{content:" ▾";color:var(--gold)}
+.spot-details[open ] summary::after{content:" ▴"}
+.spot-details img{width:100%;max-height:220px;object-fit:cover;display:block}
+.spot-details .spot-body{padding-top:4px}
+.ic-row{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ic-row:last-child{border-bottom:0}
+.ic-bal{font-weight:850;font-size:18px;font-variant-numeric:tabular-nums}
+.ic-low{color:var(--red)}
+.ic-btn{border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px}
+.photo-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:9px}
+.photo-wall figure{margin:0;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:var(--line)}
+.photo-wall a{display:block;height:100%}
+.photo-wall img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-wall figcaption{position:absolute;left:7px;bottom:7px;background:rgba(20,17,12,.72);color:#f7efdd;font-size:11px;font-weight:850;border-radius:999px;padding:3px 8px}
+.plan-item{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.plan-item:last-child{border-bottom:0}
+.plan-item input{width:auto;margin-top:4px;transform:scale(1.25)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.typing i{animation:none}}
+
+/* ===== v5 TE palette: matte gray / warm off-white / vivid orange / black LCD ===== */
+:root{
+  --bg:#e8e6e1;--bg2:#dcd9d2;--card:rgba(244,242,238,.96);--card-solid:#f4f2ee;
+  --ink:#1a1a18;--muted:#7a766c;--gold:#ff5c00;--gold2:#ff7a26;--line:#cfccc2;
+  --dark:#161614;--red:#e63b2e;--blue:#3a6ea5;--green:#1f9d55;
+  --lcd:#0c0d0b;--lcd-num:#f5f2e8;--lcd-green:#3ddc68;--lcd-red:#ff4a3d;--lcd-orange:#ff7a26;
+  --shadow:0 14px 34px rgba(40,38,32,.12),0 2px 6px rgba(40,38,32,.06),inset 0 1px 0 rgba(255,255,255,.7);
+  --radius:20px;
+}
+html[data-theme="dark"]{
+  --bg:#171716;--bg2:#101010;--card:rgba(34,34,32,.96);--card-solid:#222220;
+  --ink:#f0ede4;--muted:#a09a8c;--gold:#ff6a1a;--gold2:#ff8438;--line:#3a3a36;
+  --dark:#f0ede4;--shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+}
+body{background:linear-gradient(180deg,var(--bg),var(--bg2));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Microsoft JhengHei",sans-serif}
+body::after{opacity:.035}
+h1,h2,.item-title,.total,.temp{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;letter-spacing:.01em}
+.eyebrow,.section-head p,.nearby-label,label{font-family:ui-monospace,"SF Mono",Menlo,monospace;text-transform:uppercase;letter-spacing:.18em;font-size:10.5px}
+.card{border-radius:var(--radius);border:1px solid var(--line)}
+/* hero = black LCD panel */
+.hero{border-radius:24px;color:var(--lcd-num);border:1px solid #2c2c28;
+  background:linear-gradient(160deg,#1c1d1a,#0c0d0b 55%,#141512);
+  box-shadow:0 24px 54px rgba(20,20,18,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.hero::before{background:
+  radial-gradient(420px 200px at 90% -30px,rgba(255,92,0,.22),transparent 62%),
+  radial-gradient(300px 180px at 0% 115%,rgba(61,220,104,.10),transparent 60%)}
+.hero h1{letter-spacing:.08em;font-weight:800}
+.hero h1 .thin{color:var(--lcd-orange);letter-spacing:.4em;font-family:ui-monospace,Menlo,monospace}
+.hero-dates{color:#b9b4a4;font-family:ui-monospace,Menlo,monospace}
+.sync{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#e8e4d4;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.sync::before{color:var(--lcd-green)}
+.icon-btn{border-radius:12px;background:#26271f;border-color:rgba(255,255,255,.14);color:#f0ede4;box-shadow:0 3px 0 rgba(0,0,0,.55)}
+.icon-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.55)}
+.countdown{gap:8px}
+.cd-box{background:#050605;border:1px solid #2e2f2a;border-radius:12px;box-shadow:inset 0 2px 10px rgba(0,0,0,.8)}
+.cd-box b{color:var(--lcd-num);font-family:ui-monospace,Menlo,monospace;text-shadow:0 0 12px rgba(245,242,232,.45)}
+.cd-box span{color:var(--lcd-orange);font-family:ui-monospace,Menlo,monospace}
+.cd-label{color:#c9c4b2}
+.pixel-line{background:repeating-linear-gradient(90deg,var(--lcd-orange) 0 8px,transparent 8px 16px,var(--lcd-green) 16px 24px,transparent 24px 32px,var(--lcd-red) 32px 40px,transparent 40px 48px);opacity:.75;height:6px}
+/* perforated grille texture accent on hero bottom via skyline container */
+.skyline{opacity:.9;filter:saturate(.4) brightness(1.5)}
+/* section heads: silkscreen labels */
+.section-head h2{font-size:20px;font-weight:800}
+.section-head h2::before{border-radius:2px;background:var(--gold);width:9px;height:9px;vertical-align:2px}
+/* physical buttons */
+.small-btn,.gold-btn,.save,.ai-send,.fab,.vote-btn.voted,.chip.active,.speak-btn,.conv-swap,.pill-link.route,.ai-msg.user{
+  background:linear-gradient(180deg,#ff7a26,#f25400);color:#fff;border:0;
+  box-shadow:0 3px 0 #b23e00,0 10px 22px rgba(255,92,0,.28)}
+.small-btn,.gold-btn{border-radius:12px}
+.ghost-btn,.chip,.ic-btn,.react-btn,.nearby a,.pill-link{border-radius:12px;background:var(--card-solid);
+  box-shadow:0 2px 0 rgba(40,38,32,.18)}
+button:active{transform:translateY(2px) scale(1)}
+.small-btn:active,.gold-btn:active,.save:active{box-shadow:0 1px 0 #b23e00}
+.ghost-btn:active,.chip:active{box-shadow:0 0 0 rgba(0,0,0,0)}
+.vote-btn{background:rgba(255,92,0,.14);color:#e04e00;border-radius:12px}
+html[data-theme="dark"] .vote-btn{color:#ff8438}
+/* day keys */
+.day{border-radius:14px;box-shadow:0 3px 0 rgba(40,38,32,.20)}
+.day.active{background:#161614;color:#f5f2e8;border-color:#161614;box-shadow:0 3px 0 #000,0 12px 26px rgba(20,20,18,.3)}
+.day.active small{color:var(--lcd-orange)} .day.active span{color:#b9b4a4}
+html[data-theme="dark"] .day.active{background:var(--gold);color:#fff;border-color:var(--gold)}
+html[data-theme="dark"] .day.active small,html[data-theme="dark"] .day.active span{color:#ffe2cf}
+/* timeline */
+.timeline::before{background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 12px);opacity:1}
+.tl-time{color:var(--gold);font-family:ui-monospace,Menlo,monospace}
+.tl-dot i{border-radius:3px}
+/* weather LCD numerals */
+.temp{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.fc-day{border-radius:14px}.fc-day.today{border-color:var(--gold);background:rgba(255,92,0,.08)}
+.outfit{background:rgba(61,220,104,.08);border-color:rgba(31,157,85,.3);border-radius:14px}
+/* budget LCD */
+.total{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.bar{background:var(--line);border-radius:4px;height:10px}
+.bar i{background:repeating-linear-gradient(90deg,var(--lcd-green) 0 10px,#25b34e 10px 12px);border-radius:4px}
+.bar.over i{background:repeating-linear-gradient(90deg,var(--lcd-red) 0 10px,#c22e24 10px 12px)}
+.cat-bar{border-radius:3px}.cat-bar i{border-radius:3px}
+/* packing */
+.pack-ring{background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0)}
+.pack-check{border-radius:6px;border-color:#b9b4a4}
+.pack-item.done .pack-check{background:var(--green);border-color:transparent}
+.pack-cat{background:rgba(255,92,0,.12);color:#e04e00;border-radius:6px}
+html[data-theme="dark"] .pack-cat{color:#ff8438}
+/* tags / links / cards */
+.tag{border-radius:6px;background:rgba(255,92,0,.12);color:#e04e00}
+.link-card,.ai-btn,.dash-box{border-radius:16px;box-shadow:0 3px 0 rgba(40,38,32,.14)}
+.dash-box small{font-family:ui-monospace,Menlo,monospace}
+.searchbar input{border-radius:14px}
+input,select,textarea{border-radius:12px;background:var(--card-solid)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,92,0,.18)}
+.check{border-radius:12px}
+.spot-card,.spot-details{border-radius:14px}
+.spot-details summary::after{color:var(--gold)}
+/* bottom nav = pad strip */
+.bottom-nav{border-radius:20px;background:var(--card);padding:7px;gap:5px}
+.nav-btn{border-radius:13px;background:transparent;box-shadow:inset 0 0 0 1px transparent}
+.nav-btn.active{background:#161614;color:#f5f2e8;box-shadow:0 3px 0 #000}
+html[data-theme="dark"] .nav-btn.active{background:var(--gold);color:#fff;box-shadow:0 3px 0 #b23e00}
+.nav-btn.active span{transform:none}
+.fab{border-radius:18px}
+.ai-fab{background:#161614;border:1px solid #33332e;border-radius:16px;box-shadow:0 3px 0 #000,0 14px 30px rgba(20,20,18,.35)}
+.ai-fab b{color:var(--lcd-orange)}
+/* modal / toast */
+.modal,.ai-panel{border-radius:24px 24px 0 0}
+.modal-actions button{border-radius:13px}
+.cancel{background:var(--line)}
+.toast{background:#161614;color:#f5f2e8;border-radius:14px;display:flex;gap:14px;align-items:center;justify-content:center;pointer-events:none}
+.toast .undo-btn{pointer-events:auto;border:0;background:var(--gold);color:#fff;font-weight:850;border-radius:9px;padding:6px 13px}
+.avatar-opt.sel{border-color:var(--gold);box-shadow:0 6px 16px rgba(255,92,0,.35)}
+.react-btn.on{background:rgba(255,92,0,.16);border-color:var(--gold)}
+.emergency{border-color:rgba(230,59,46,.5);background:rgba(230,59,46,.06)}
+/* pull hint */
+.ptr-hint{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.22em;color:var(--muted);padding:2px 0 10px;text-transform:uppercase}
+.ptr-hint i{color:var(--gold);font-style:normal}
+/* skeleton */
+.skel{background:linear-gradient(90deg,var(--line) 25%,var(--card-solid) 50%,var(--line) 75%);background-size:800px 100%}
+/* print / PDF export */
+@media print{
+  .bottom-nav,.fab,.ai-fab,.ai-wrap,.modal-wrap,.toast,.hero-btns,.searchbar,.nearby,.share-row,.actions,.mini,.install-card,.ptr-hint{display:none!important}
+  body{background:#fff}.app{padding:0;max-width:none}
+  .hero{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card{box-shadow:none;break-inside:avoid}
+  .hidden{display:block!important}
+  #tab-tickets,#tab-packing,#tab-info,#tab-expenses{display:none!important}
+}
+
+
+/* ================================================================
+   v6 TE UNIT — EP-133 / EP-40 industrial panel, intensified
+   matte aluminum · silkscreen labels · perforated grille ·
+   black + green LCD · chunky physical keys · orange knob
+   ================================================================ */
+:root{
+  --bg:#d6d3cc;--bg2:#c9c6be;--card:#efede7;--card-solid:#f2f0ea;
+  --ink:#191916;--muted:#5f5c52;--gold:#ff5c00;--gold2:#ff7a26;--line:#b8b4a8;
+  --dark:#141412;--red:#d92c1e;--blue:#2c5f8a;--green:#0d7a43;
+  --panel:#e3e0d8;--panel2:#d2cfc6;--key:#1b1b19;--key2:#2a2a27;
+  --lcd:#070807;--lcd-num:#f6f3e9;--lcd-green:#39e07a;--lcd-red:#ff4633;--lcd-orange:#ff7a26;
+  --screen-green:#2fbf8f;--screen-green2:#25a87c;--screen-ink:#052e1e;
+  --shadow:0 3px 0 rgba(30,29,25,.28),0 16px 34px rgba(45,43,36,.16),inset 0 1px 0 rgba(255,255,255,.85);
+  --radius:12px;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+html[data-theme="dark"]{
+  --bg:#131312;--bg2:#0c0c0b;--card:#1e1e1c;--card-solid:#232320;
+  --ink:#f1eee3;--muted:#a8a294;--line:#3c3c37;
+  --panel:#1a1a18;--panel2:#121211;--key:#060606;--key2:#2c2c29;
+  --shadow:0 3px 0 rgba(0,0,0,.7),0 16px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);
+}
+/* ---- aluminum chassis ---- */
+body{background:
+  repeating-linear-gradient(90deg,transparent 0 118px,rgba(60,58,50,.07) 118px 119px),
+  linear-gradient(180deg,#dedbd3,#cfccc3 55%,#c4c1b8);
+  color:var(--ink)}
+html[data-theme="dark"] body{background:
+  repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.035) 118px 119px),
+  linear-gradient(180deg,#1b1b19,#0e0e0d)}
+body::after{opacity:.06}
+.app{max-width:780px;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 220px),var(--panel);
+  border-left:1px solid rgba(70,68,60,.35);border-right:1px solid rgba(70,68,60,.35);
+  box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 30px 80px rgba(40,38,32,.28);
+  padding-left:18px;padding-right:18px}
+html[data-theme="dark"] .app{background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 220px),var(--panel);
+  border-color:#33332f;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+@media(max-width:560px){.app{padding-left:13px;padding-right:13px;border-left:0;border-right:0}}
+.ptr-hint{color:var(--muted);border-bottom:1px solid rgba(90,87,78,.35);margin:0 -4px 14px;padding-bottom:10px}
+.ptr-hint i{color:var(--gold);text-shadow:0 0 7px rgba(255,92,0,.8)}
+/* ---- silkscreen section labels with bracket lines ---- */
+.section-head{position:relative;margin:34px 2px 10px;padding-top:16px;align-items:flex-start}
+.section-head::before{content:"";position:absolute;top:0;left:0;right:0;height:7px;
+  border-top:1.5px solid rgba(80,77,68,.65);border-left:1.5px solid rgba(80,77,68,.65);border-right:1.5px solid rgba(80,77,68,.65)}
+html[data-theme="dark"] .section-head::before{border-color:rgba(220,216,200,.4)}
+.section-head h2{font-size:19px;font-weight:850;letter-spacing:.04em;display:flex;align-items:center;gap:9px}
+.section-head h2::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;margin:0;vertical-align:0;
+  background:radial-gradient(circle at 35% 32%,#ffb27d,var(--gold) 62%,#c24300);
+  box-shadow:0 0 9px rgba(255,92,0,.85),inset 0 -1px 2px rgba(0,0,0,.4)}
+.section-head p{margin:5px 0 0 18px;color:var(--muted);font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;line-height:1.7}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.26em;color:var(--muted);
+  display:flex;align-items:center;gap:10px;text-transform:uppercase}
+.eyebrow::after{content:"";flex:1;border-top:1.5px solid rgba(80,77,68,.45);min-width:18px}
+html[data-theme="dark"] .eyebrow::after{border-color:rgba(220,216,200,.3)}
+label{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+/* ---- inset panel cards + corner screws ---- */
+.card{position:relative;background:
+    radial-gradient(circle 3.2px at 13px 13px,#8f8b7e 55%,#c9c5b9 60%,transparent 72%),
+    radial-gradient(circle 3.2px at calc(100% - 13px) 13px,#8f8b7e 55%,#c9c5b9 60%,transparent 72%),
+    radial-gradient(circle 3.2px at 13px calc(100% - 13px),#8f8b7e 55%,#c9c5b9 60%,transparent 72%),
+    radial-gradient(circle 3.2px at calc(100% - 13px) calc(100% - 13px),#8f8b7e 55%,#c9c5b9 60%,transparent 72%),
+    linear-gradient(180deg,#f4f2ec,#e9e6de);
+  border:1px solid #aaa69a;border-radius:var(--radius);box-shadow:var(--shadow);padding:21px}
+html[data-theme="dark"] .card{background:
+    radial-gradient(circle 3.2px at 13px 13px,#55554e 55%,#2c2c29 60%,transparent 72%),
+    radial-gradient(circle 3.2px at calc(100% - 13px) 13px,#55554e 55%,#2c2c29 60%,transparent 72%),
+    radial-gradient(circle 3.2px at 13px calc(100% - 13px),#55554e 55%,#2c2c29 60%,transparent 72%),
+    radial-gradient(circle 3.2px at calc(100% - 13px) calc(100% - 13px),#55554e 55%,#2c2c29 60%,transparent 72%),
+    linear-gradient(180deg,#242421,#1b1b19);
+  border-color:#3a3a35}
+@media(max-width:520px){.card{padding:18px 15px}}
+/* ---- perforated grille utility ---- */
+.grille{position:absolute;pointer-events:none;
+  background-image:radial-gradient(circle,#3a3b36 2.6px,#101110 3.1px,transparent 3.6px);
+  background-size:13px 13px}
+/* ---- HERO = big black LCD ---- */
+.hero{border-radius:14px;border:1px solid #33332e;padding:24px 22px 0;margin-bottom:18px;color:var(--lcd-num);
+  background:linear-gradient(165deg,#232420,#0a0b0a 52%,#13140f);
+  box-shadow:0 5px 0 rgba(25,24,20,.55),0 28px 60px rgba(25,24,20,.4),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 60px rgba(0,0,0,.65)}
+.hero::before{background:
+  linear-gradient(112deg,transparent 58%,rgba(255,255,255,.09) 58.5%,rgba(255,255,255,.02) 74%,transparent 78%),
+  radial-gradient(440px 210px at 92% -30px,rgba(255,92,0,.20),transparent 62%),
+  radial-gradient(320px 190px at 0% 112%,rgba(57,224,122,.10),transparent 60%)}
+.hero .grille{top:64px;right:14px;width:104px;height:78px;opacity:.85;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
+.sys-tag{position:absolute;top:78px;right:26px;z-index:3;background:#ff2e88;color:#fff;
+  font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:.3em;padding:3px 7px 3px 10px;
+  transform:rotate(-2deg);box-shadow:0 3px 10px rgba(255,46,136,.45)}
+@media(max-width:430px){.hero .grille{width:72px;height:60px}.sys-tag{right:16px;top:70px}}
+.sync{background:#050605;border:1px solid #33352f;color:#d8d3c0;border-radius:6px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.85)}
+.sync::before{color:var(--lcd-green);text-shadow:0 0 8px var(--lcd-green)}
+.icon-btn{border-radius:9px;background:linear-gradient(180deg,#33342f,#1d1e1a);border:1px solid #45463f;
+  box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.22)}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.hero h1{font-family:var(--mono);font-weight:800;letter-spacing:.05em;margin-top:30px;
+  text-shadow:0 0 22px rgba(246,243,233,.28)}
+.hero h1 .thin{color:var(--lcd-orange);font-size:.36em;letter-spacing:.52em;
+  text-shadow:0 0 12px rgba(255,122,38,.65)}
+.hero-dates{color:#a9a48f;letter-spacing:.3em;font-size:12px}
+.hero-dates::before{content:"▸ ";color:var(--lcd-red)}
+.countdown{position:relative;gap:8px;margin-top:24px}
+.countdown::before{content:"8.8.8.8.8.8";position:absolute;inset:-6px 0 auto;text-align:center;
+  font-family:var(--mono);font-size:44px;font-weight:800;letter-spacing:.3em;color:rgba(246,243,233,.055);
+  pointer-events:none;white-space:nowrap;overflow:hidden}
+.cd-box{position:relative;background:#040504;border:1px solid #2c2e28;border-radius:9px;padding:14px 2px 11px;min-width:0;
+  box-shadow:inset 0 3px 14px rgba(0,0,0,.92),inset 0 -1px 0 rgba(255,255,255,.06)}
+.cd-box b{font-family:var(--mono);font-size:clamp(24px,7.4vw,34px);color:var(--lcd-num);
+  text-shadow:0 0 6px rgba(246,243,233,.75),0 0 20px rgba(246,243,233,.4)}
+.cd-box span{color:var(--lcd-orange);font-size:10px;letter-spacing:.34em;text-indent:.34em}
+.cd-label{color:#c6c1ab;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase}
+.pixel-line{height:7px;opacity:.9;margin-top:18px}
+.skyline{opacity:.75;filter:saturate(.25) brightness(1.65) contrast(1.05)}
+/* ---- WEATHER = EP-40 green LCD screen ---- */
+.weather-card{background:linear-gradient(160deg,#37c995,#24a97a 58%,#1d966c)!important;
+  border:1px solid #14634a;color:var(--screen-ink);
+  box-shadow:0 5px 0 rgba(16,80,58,.55),0 24px 48px rgba(20,100,72,.32),inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 44px rgba(4,60,40,.28)}
+.weather-card::after{content:"";position:absolute;top:0;right:0;width:118px;height:64px;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(circle,rgba(4,50,34,.75) 2.4px,transparent 3.2px);background-size:12px 12px;
+  -webkit-mask-image:linear-gradient(225deg,#000 30%,transparent 78%);mask-image:linear-gradient(225deg,#000 30%,transparent 78%)}
+.weather-card .eyebrow{color:#07402c}
+.weather-card .eyebrow::after{border-color:rgba(7,64,44,.5)}
+.weather-card .temp{font-family:var(--mono);font-weight:800;color:#04301f;letter-spacing:-.03em;
+  text-shadow:2px 2px 0 rgba(255,255,255,.28)}
+.weather-card .weather-desc{color:#0a4a33;font-weight:700}
+.weather-card .weather-side{color:#0a4a33;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em}
+.weather-card .weather-side b{color:#032a1b}
+.weather-card .rain{color:#8a1c00}
+.weather-card .note{color:#0a4a33!important}
+.weather-card .outfit{background:rgba(4,48,32,.16);border:1px solid rgba(4,48,32,.4);color:#04301f;border-radius:9px;font-weight:650}
+.weather-card .hourly{border-top:1.5px solid rgba(7,64,44,.45);font-family:var(--mono)}
+.weather-card .hourly small{color:#0a4a33}
+.weather-card .hourly b{color:#032a1b}
+.weather-card .fc-day{background:rgba(4,48,32,.18);border:1px solid rgba(4,48,32,.42);border-radius:9px;
+  box-shadow:inset 0 2px 7px rgba(4,48,32,.35);color:#04301f}
+.weather-card .fc-day.today{background:#0a3d2a;border-color:#0a3d2a;color:#7dffb8;
+  box-shadow:0 0 18px rgba(10,61,42,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+.weather-card .fc-day.today small,.weather-card .fc-day.today .fc-lo{color:#a9e8c6}
+.weather-card .fc-day small,.weather-card .fc-day .fc-lo{color:#0a4a33}
+.weather-card .fc-day .fc-rain{color:#8a1c00}
+.weather-card .fc-day.today .fc-rain{color:#ffb27d}
+.weather-card .skel{background:linear-gradient(90deg,rgba(4,48,32,.25) 25%,rgba(255,255,255,.35) 50%,rgba(4,48,32,.25) 75%);background-size:800px 100%}
+/* ---- chunky physical keys ---- */
+button{transition:transform .07s ease,box-shadow .07s ease,background .15s}
+.small-btn,.gold-btn,.save,.ai-send,.vote-btn.voted,.chip.active,.speak-btn,.conv-swap,.pill-link.route,.ai-msg.user{
+  background:linear-gradient(180deg,#ff8a3d,#ff5c00 55%,#e84e00);color:#fff;border:1px solid #c24300;border-radius:9px;
+  font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  box-shadow:0 4px 0 #9c3400,0 12px 24px rgba(255,92,0,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+.small-btn,.gold-btn{padding:11px 16px;font-size:12px}
+.small-btn:active,.gold-btn:active,.save:active,.ai-send:active,.chip.active:active,.speak-btn:active,.conv-swap:active{
+  transform:translateY(3px);box-shadow:0 1px 0 #9c3400,0 5px 12px rgba(255,92,0,.3)}
+.ghost-btn,.chip,.ic-btn,.react-btn,.nearby a,.pill-link{
+  background:linear-gradient(180deg,#fbfaf6,#e7e4db);border:1px solid #a8a496;color:#1c1c19;border-radius:9px;
+  box-shadow:0 3px 0 rgba(70,68,58,.55),inset 0 1px 0 #fff}
+html[data-theme="dark"] .ghost-btn,html[data-theme="dark"] .chip,html[data-theme="dark"] .ic-btn,
+html[data-theme="dark"] .react-btn,html[data-theme="dark"] .nearby a,html[data-theme="dark"] .pill-link{
+  background:linear-gradient(180deg,#34342f,#232320);border-color:#45453e;color:#f1eee3;
+  box-shadow:0 3px 0 #000,inset 0 1px 0 rgba(255,255,255,.14)}
+.ghost-btn:active,.chip:active,.ic-btn:active,.react-btn:active,.nearby a:active,.pill-link:active{
+  transform:translateY(2px);box-shadow:0 1px 0 rgba(70,68,58,.55)}
+.chip{position:relative;padding-left:24px}
+.chip::before{content:"";position:absolute;left:10px;top:50%;transform:translateY(-50%);width:7px;height:7px;border-radius:50%;
+  background:#b6b2a4;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+.chip.active::before{background:#fff3d6;box-shadow:0 0 9px #ffd9a0}
+.vote-btn{background:linear-gradient(180deg,#fff3e8,#ffe3cd);border:1px solid #e8a06a;color:#b23e00;border-radius:9px;
+  font-family:var(--mono);letter-spacing:.08em;box-shadow:0 3px 0 rgba(178,62,0,.5),inset 0 1px 0 #fff}
+.vote-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(178,62,0,.5)}
+.mini{border-radius:7px}.mini:active{background:rgba(120,116,100,.22)}
+/* ---- day pads ---- */
+.days{gap:9px;padding:12px 2px 18px}
+.day{position:relative;min-width:74px;border-radius:11px;padding:13px 6px 12px;color:#f2efe4;
+  background:linear-gradient(180deg,#33332f,#171716 60%,#101010);border:1px solid #45453e;
+  box-shadow:0 5px 0 #000,0 14px 26px rgba(25,24,20,.3),inset 0 1px 0 rgba(255,255,255,.22)}
+.day::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;
+  background:#4a4a44;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
+.day small{color:#9d998a;font-family:var(--mono);letter-spacing:.24em}
+.day strong{font-family:var(--mono);font-weight:800}
+.day span{color:#8f8b7c;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em}
+.day.active{background:linear-gradient(180deg,#ff8a3d,#ff5c00 58%,#e84e00);border-color:#c24300;color:#fff;
+  box-shadow:0 5px 0 #9c3400,0 16px 30px rgba(255,92,0,.38),inset 0 1px 0 rgba(255,255,255,.55)}
+.day.active::after{background:#fff3d6;box-shadow:0 0 10px #ffd9a0}
+.day.active small,.day.active span{color:#ffe7d2}
+.day:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
+.day.active:active{box-shadow:0 2px 0 #9c3400}
+/* ---- search / inputs = inset slots ---- */
+.searchbar input{border-radius:10px;background:linear-gradient(180deg,#f7f5ef,#edeade);border:1px solid #aaa69a;
+  box-shadow:inset 0 3px 9px rgba(80,77,66,.22),0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="dark"] .searchbar input{background:linear-gradient(180deg,#171716,#201f1d);border-color:#3c3c37;color:var(--ink)}
+input,select,textarea{border-radius:10px;background:linear-gradient(180deg,#f7f5ef,#edeade);border:1px solid #aaa69a;
+  box-shadow:inset 0 3px 9px rgba(80,77,66,.2)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{
+  background:linear-gradient(180deg,#171716,#201f1d);border-color:#3c3c37;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:inset 0 3px 9px rgba(80,77,66,.18),0 0 0 3px rgba(255,92,0,.22)}
+.check{border-radius:10px;background:var(--card-solid);border-color:var(--line)}
+/* ---- timeline LED rail ---- */
+.timeline::before{left:70px;width:3px;background:repeating-linear-gradient(180deg,#a8a496 0 7px,transparent 7px 14px)}
+.tl-time{background:#0a0b0a;color:var(--lcd-orange);border-radius:6px;padding:4px 0;margin-top:19px;width:54px;
+  text-align:center;font-size:12.5px;box-shadow:inset 0 2px 7px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.6);
+  text-shadow:0 0 8px rgba(255,122,38,.7)}
+.tl-dot i{width:12px;height:12px;border-radius:50%;border:2px solid #8f8b7e;
+  box-shadow:0 0 0 3px var(--panel),0 0 10px rgba(255,92,0,.45)}
+.tl-card{border-radius:12px}
+.travel-est::before{border-top:2px dotted #a8a496}
+.item-title{font-weight:850}
+.tag,.pack-cat{border-radius:5px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+/* ---- dash / link / ai keys ---- */
+.dash-box,.link-card,.ai-btn{border-radius:11px;background:linear-gradient(180deg,#f6f4ee,#e8e5db);
+  border:1px solid #aaa69a;box-shadow:0 4px 0 rgba(70,68,58,.4),inset 0 1px 0 #fff}
+html[data-theme="dark"] .dash-box,html[data-theme="dark"] .link-card,html[data-theme="dark"] .ai-btn{
+  background:linear-gradient(180deg,#2b2b27,#1e1e1c);border-color:#3f3f39;box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.1)}
+.dash-box small{font-family:var(--mono);letter-spacing:.24em}
+.dash-box b{font-family:var(--mono)}
+.link-card:active,.ai-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(70,68,58,.4)}
+.map-frame{border-radius:10px;border:1px solid #8f8b7e;filter:saturate(.72) contrast(1.04)}
+/* ---- budget / totals LCD ---- */
+.total{font-family:var(--mono);font-weight:800;background:#070807;color:var(--lcd-num);display:inline-block;
+  padding:8px 16px;border-radius:9px;margin:10px 0 8px;box-shadow:inset 0 3px 14px rgba(0,0,0,.92);
+  text-shadow:0 0 14px rgba(246,243,233,.5)}
+.bar{height:13px;border-radius:4px;background:#0d0e0c;border:1px solid #33352f;padding:2px;box-shadow:inset 0 2px 8px rgba(0,0,0,.9)}
+.bar i{border-radius:2px;background:repeating-linear-gradient(90deg,var(--lcd-green) 0 9px,#0d7a43 9px 12px);
+  box-shadow:0 0 12px rgba(57,224,122,.55)}
+.bar.over i{background:repeating-linear-gradient(90deg,var(--lcd-red) 0 9px,#a11608 9px 12px);box-shadow:0 0 12px rgba(255,70,51,.6)}
+.cat-bar{height:9px;border-radius:3px;background:rgba(90,87,78,.28)}
+.cat-bar i{border-radius:2px}
+.ic-bal{font-family:var(--mono)}
+/* ---- packing switches ---- */
+.pack-ring{box-shadow:0 4px 0 rgba(70,68,58,.4),inset 0 1px 0 #fff}
+.pack-ring i{font-family:var(--mono);background:var(--card-solid)}
+.pack-check{border-radius:7px;border:2px solid #8f8b7e;background:linear-gradient(180deg,#fbfaf6,#e7e4db);
+  box-shadow:0 3px 0 rgba(70,68,58,.5)}
+.pack-item.done .pack-check{background:linear-gradient(180deg,#2fbf8f,#159a6c);border-color:#0d7a43;
+  box-shadow:0 3px 0 #0a5c34,0 0 12px rgba(47,191,143,.5)}
+.pack-check:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(70,68,58,.5)}
+/* ---- empty states: grille panel ---- */
+.empty{position:relative;border:1.5px dashed #a8a496;border-radius:12px;margin:8px 0;
+  background-image:radial-gradient(circle,rgba(90,87,78,.34) 2.2px,transparent 3px);background-size:14px 14px;
+  background-color:rgba(255,255,255,.28)}
+html[data-theme="dark"] .empty{background-color:rgba(255,255,255,.03);border-color:#45453e}
+.empty .big{filter:saturate(.85)}
+/* ---- bottom nav = pad tray ---- */
+.bottom-nav{background:linear-gradient(180deg,#e9e6de,#d5d2c9);border:1px solid #a09c8e;border-radius:16px;
+  padding:8px;gap:7px;box-shadow:0 6px 0 rgba(70,68,58,.45),0 26px 54px rgba(30,29,25,.35),inset 0 1px 0 #fff;
+  backdrop-filter:none}
+html[data-theme="dark"] .bottom-nav{background:linear-gradient(180deg,#262622,#171716);border-color:#3c3c37;
+  box-shadow:0 6px 0 #000,0 26px 54px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.nav-btn{position:relative;border-radius:10px;padding:10px 2px 8px;color:#c9c5b6;font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.14em;
+  background:linear-gradient(180deg,#33332f,#171716 62%,#0f0f0e);border:1px solid #45453e;
+  box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.2)}
+.nav-btn::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:6px;height:6px;
+  border-radius:50%;background:#4a4a44;box-shadow:inset 0 1px 2px rgba(0,0,0,.85)}
+.nav-btn span{font-size:19px;margin:3px 0 2px}
+.nav-btn.active{background:linear-gradient(180deg,#ff8a3d,#ff5c00 58%,#e84e00);border-color:#c24300;color:#fff;
+  box-shadow:0 4px 0 #9c3400,0 12px 26px rgba(255,92,0,.4),inset 0 1px 0 rgba(255,255,255,.55)}
+.nav-btn.active::before{background:#fff3d6;box-shadow:0 0 10px #ffd9a0}
+.nav-btn.active span{transform:none}
+.nav-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+/* ---- FAB = orange knob ---- */
+.fab{width:66px;height:66px;border-radius:50%;font-size:32px;font-weight:800;color:#fff;
+  background:radial-gradient(circle at 34% 28%,#ffb27d,#ff6a14 46%,#e84e00 78%,#c24300);
+  border:2px solid #a83a00;
+  box-shadow:0 6px 0 #8a2f00,0 20px 40px rgba(255,92,0,.42),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -8px 14px rgba(120,40,0,.45)}
+.fab::before{content:"";position:absolute;left:50%;top:6px;width:4px;height:15px;border-radius:2px;
+  background:#fff3e2;transform:translateX(-50%);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.fab:active{transform:translateY(4px) rotate(24deg);box-shadow:0 2px 0 #8a2f00,0 10px 24px rgba(255,92,0,.4)}
+.ai-fab{border-radius:11px;background:linear-gradient(180deg,#33332f,#141412);border:1px solid #45453e;
+  font-family:var(--mono);letter-spacing:.12em;box-shadow:0 5px 0 #000,0 18px 36px rgba(20,20,18,.4),inset 0 1px 0 rgba(255,255,255,.2)}
+.ai-fab b{color:var(--lcd-green);text-shadow:0 0 9px rgba(57,224,122,.8)}
+.ai-fab:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
+/* ---- modal / ai panel / toast ---- */
+.modal,.ai-panel{border-radius:16px 16px 0 0;border-top:6px solid var(--gold);
+  background:linear-gradient(180deg,#f2f0ea,#e6e3da)}
+html[data-theme="dark"] .modal,html[data-theme="dark"] .ai-panel{background:linear-gradient(180deg,#242421,#191917)}
+.modal h2,.ai-head h2{font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.modal-actions button{border-radius:10px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.cancel{background:linear-gradient(180deg,#fbfaf6,#e0ddd2);border:1px solid #a8a496;color:#1c1c19;
+  box-shadow:0 4px 0 rgba(70,68,58,.55)}
+html[data-theme="dark"] .cancel{background:linear-gradient(180deg,#34342f,#232320);color:#f1eee3;border-color:#45453e;box-shadow:0 4px 0 #000}
+.ai-msg{border-radius:12px}
+.ai-msg.bot{background:#0d0e0c;border:1px solid #33352f;color:#e9e5d4;box-shadow:inset 0 2px 10px rgba(0,0,0,.8)}
+.ai-msg.user{border-radius:12px}
+.toast{background:#070807;color:var(--lcd-num);border:1px solid #33352f;border-radius:10px;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.06em;box-shadow:0 5px 0 #000,0 18px 40px rgba(0,0,0,.45)}
+.toast .undo-btn{border-radius:7px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em}
+.avatar{box-shadow:0 2px 0 rgba(70,68,58,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+.avatar-opt{border-radius:11px;background:linear-gradient(180deg,#fbfaf6,#e7e4db);border-color:#c4c0b2;
+  box-shadow:0 3px 0 rgba(70,68,58,.45)}
+.avatar-opt.sel{border-color:var(--gold);box-shadow:0 3px 0 #9c3400,0 10px 22px rgba(255,92,0,.4)}
+.spot-card,.spot-details{border-radius:11px;border-color:#aaa69a}
+.emergency{border:1.5px solid rgba(217,44,30,.6);background:linear-gradient(150deg,rgba(217,44,30,.1),rgba(255,255,255,.2))}
+.emergency .eyebrow{color:var(--red)}
+.skel{border-radius:8px;background:linear-gradient(90deg,#c9c5b9 25%,#efede7 50%,#c9c5b9 75%);background-size:800px 100%}
+@media(max-width:400px){
+  .hero{padding:20px 16px 0}.hero h1{font-size:31px}
+  .day{min-width:68px}.nav-btn{font-size:10px;letter-spacing:.06em}
+  .section-head{gap:8px}.small-btn,.gold-btn{padding:10px 12px}
+  .tl-time{width:48px}.timeline::before{left:64px}
+  .grid,.ai-grid,.dash-grid{gap:9px}
+  .total{font-size:32px}
+}
+
+.total{max-width:100%;overflow-wrap:anywhere}
+.grid>*,.ai-grid>*,.dash-grid>*,.weather-main>*,.section-head>*{min-width:0}
+@media(max-width:400px){.section-head{flex-wrap:wrap}.weather-side{flex:none}.temp{font-size:44px}}
+@media print{
+  body,.app{background:#fff!important;box-shadow:none;border:0}
+  .hero .grille,.sys-tag{display:none!important}
+  .weather-card{background:#f7f5ef!important;color:#191916}
+}
+
+/* ================================================================
+   v6.1 — hero + weather de-blackened / de-greened
+   light matte aluminum hero, cream weather panel,
+   LCD kept only as small inset strips
+   ================================================================ */
+/* ---- HERO = light aluminum panel (EP-133 body) ---- */
+.hero{color:var(--ink);border:1px solid #a8a496;border-radius:14px;
+  background:
+    radial-gradient(circle 3.2px at 13px 13px,#8f8b7e 55%,#c9c5b9 60%,transparent 72%),
+    radial-gradient(circle 3.2px at calc(100% - 13px) 13px,#8f8b7e 55%,#c9c5b9 60%,transparent 72%),
+    linear-gradient(168deg,#f1efe8,#e3e0d6 55%,#d8d4c9);
+  box-shadow:0 5px 0 rgba(70,68,58,.45),0 24px 50px rgba(45,43,36,.22),inset 0 1px 0 #fff}
+.hero::before{background:
+  linear-gradient(180deg,rgba(255,255,255,.5),transparent 34%),
+  radial-gradient(380px 170px at 94% -40px,rgba(255,92,0,.10),transparent 62%)}
+.hero .grille{top:70px;right:16px;width:92px;height:66px;opacity:.5;
+  background-image:radial-gradient(circle,#6d6a5e 2.4px,#43423b 2.9px,transparent 3.4px)}
+.sys-tag{top:auto;bottom:128px;right:18px;background:var(--gold);color:#fff;transform:rotate(-2deg);
+  font-size:8.5px;letter-spacing:.26em;padding:2px 6px 2px 9px;box-shadow:0 3px 0 #9c3400}
+.sync{background:linear-gradient(180deg,#f7f5ef,#e7e4db);border:1px solid #a8a496;color:#3d3b33;
+  box-shadow:inset 0 2px 6px rgba(80,77,66,.22),0 1px 0 rgba(255,255,255,.85)}
+.sync::before{color:#159a6c;text-shadow:0 0 7px rgba(21,154,108,.75)}
+.icon-btn{background:linear-gradient(180deg,#fbfaf6,#e3e0d6);border:1px solid #a8a496;
+  box-shadow:0 4px 0 rgba(70,68,58,.55),inset 0 1px 0 #fff}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(70,68,58,.55)}
+.hero h1{color:#171713;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.hero h1 .thin{color:var(--gold);text-shadow:none}
+.hero-dates{color:#6d6a5e}
+.hero-dates::before{color:var(--gold)}
+/* countdown = small black LCD strip only */
+.countdown{background:#0a0b0a;border:1px solid #33352f;border-radius:10px;padding:10px 8px;
+  box-shadow:inset 0 3px 14px rgba(0,0,0,.92),0 1px 0 rgba(255,255,255,.75)}
+.countdown::before{content:none}
+.cd-box{background:transparent;border:0;border-radius:0;padding:4px 2px 2px;box-shadow:none}
+.cd-box+.cd-box{border-left:1px solid #2c2e28}
+.cd-box b{font-size:clamp(22px,6.6vw,30px)}
+.cd-label{color:#6d6a5e;margin-top:10px}
+.pixel-line{display:none}
+.skyline{opacity:.95;filter:none}
+/* ---- WEATHER = cream / light gray panel ---- */
+.weather-card{background:linear-gradient(165deg,#f6f3ea,#eae7dc 60%,#e0ddd1)!important;
+  border:1px solid #aaa69a;color:var(--ink);
+  box-shadow:0 5px 0 rgba(70,68,58,.4),0 20px 42px rgba(45,43,36,.18),inset 0 1px 0 #fff}
+.weather-card::after{opacity:.32;
+  background-image:radial-gradient(circle,rgba(90,87,78,.8) 2.2px,transparent 3px)}
+.weather-card .eyebrow{color:var(--muted)}
+.weather-card .eyebrow::after{border-color:rgba(80,77,68,.45)}
+.weather-card .temp{color:#171713;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.weather-card .temp .deg{color:var(--gold)}
+.weather-card .weather-desc{color:#4c4a41}
+.weather-card .weather-side{color:var(--muted)}
+.weather-card .weather-side b{color:var(--ink)}
+.weather-card .rain{color:var(--red);font-weight:750}
+.weather-card .note{color:var(--muted)!important}
+.weather-card .outfit{background:rgba(255,92,0,.08);border:1px solid rgba(255,92,0,.4);color:#7a3400}
+/* hourly = small green LCD inset strip only */
+.weather-card .hourly{background:#0d2419;border:1px solid #1d4a34;border-radius:10px;
+  padding:12px 6px;border-top:1px solid #1d4a34;
+  box-shadow:inset 0 3px 14px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.7)}
+.weather-card .hourly small{color:#7fc9a4}
+.weather-card .hourly b{color:#5df0a0;text-shadow:0 0 9px rgba(57,224,122,.65)}
+.weather-card .fc-day{background:linear-gradient(180deg,#fbfaf6,#e9e6dc);border:1px solid #b3afa1;
+  box-shadow:0 3px 0 rgba(70,68,58,.35),inset 0 1px 0 #fff;color:var(--ink)}
+.weather-card .fc-day.today{background:#171713;border-color:#171713;color:#f6f3e9;
+  box-shadow:0 3px 0 #000,0 10px 22px rgba(20,20,18,.3)}
+.weather-card .fc-day.today small,.weather-card .fc-day.today .fc-lo{color:#b9b4a4}
+.weather-card .fc-day small,.weather-card .fc-day .fc-lo{color:var(--muted)}
+.weather-card .fc-day .fc-rain{color:var(--red)}
+.weather-card .fc-day.today .fc-rain{color:#ff9a7d}
+.weather-card .skel{background:linear-gradient(90deg,#c9c5b9 25%,#f2f0ea 50%,#c9c5b9 75%);background-size:800px 100%}
+/* ---- dark mode: dark gray panels, not pure black ---- */
+html[data-theme="dark"] .hero{color:var(--ink);border-color:#45453e;
+  background:
+    radial-gradient(circle 3.2px at 13px 13px,#55554e 55%,#2c2c29 60%,transparent 72%),
+    radial-gradient(circle 3.2px at calc(100% - 13px) 13px,#55554e 55%,#2c2c29 60%,transparent 72%),
+    linear-gradient(168deg,#33332f,#262622 55%,#1e1e1c);
+  box-shadow:0 5px 0 #000,0 24px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+html[data-theme="dark"] .hero::before{background:radial-gradient(380px 170px at 94% -40px,rgba(255,92,0,.14),transparent 62%)}
+html[data-theme="dark"] .hero .grille{opacity:.45}
+html[data-theme="dark"] .sync{background:linear-gradient(180deg,#2b2b27,#1e1e1c);border-color:#45453e;color:#d8d3c0;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.7)}
+html[data-theme="dark"] .icon-btn{background:linear-gradient(180deg,#3a3a35,#262622);border-color:#4c4c45;
+  box-shadow:0 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.16)}
+html[data-theme="dark"] .hero h1{color:#f4f1e6;text-shadow:none}
+html[data-theme="dark"] .hero-dates,html[data-theme="dark"] .cd-label{color:#a8a294}
+html[data-theme="dark"] .skyline{opacity:.8}
+html[data-theme="dark"] .weather-card{background:linear-gradient(165deg,#2e2e2a,#232320 60%,#1c1c1a)!important;
+  border-color:#45453e;color:var(--ink);
+  box-shadow:0 5px 0 #000,0 20px 42px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme="dark"] .weather-card .temp{color:#f4f1e6;text-shadow:none}
+html[data-theme="dark"] .weather-card .weather-desc{color:#c6c1ab}
+html[data-theme="dark"] .weather-card .outfit{background:rgba(255,92,0,.12);color:#ffb27d}
+html[data-theme="dark"] .weather-card .fc-day{background:linear-gradient(180deg,#34342f,#242421);
+  border-color:#45453e;box-shadow:0 3px 0 #000,inset 0 1px 0 rgba(255,255,255,.1);color:var(--ink)}
+html[data-theme="dark"] .weather-card .fc-day.today{background:linear-gradient(180deg,#ff8a3d,#ff5c00);border-color:#c24300;color:#fff}
+html[data-theme="dark"] .weather-card .fc-day.today small,html[data-theme="dark"] .weather-card .fc-day.today .fc-lo{color:#ffe7d2}
+html[data-theme="dark"] .weather-card .skel{background:linear-gradient(90deg,#33332f 25%,#45453e 50%,#33332f 75%);background-size:800px 100%}
+@media(max-width:430px){.sys-tag{bottom:118px;right:14px}}
 </style>
 </head>
 <body>
 <main class="app">
+  <div class="ptr-hint" aria-hidden="true"><i>●</i> FUKUOKA UNIT · 下拉重新整理 <i>●</i></div>
   <header class="hero">
+    <div class="grille" aria-hidden="true"></div><div class="sys-tag" aria-hidden="true">SYSTEM</div>
     <div class="hero-inner">
       <div class="topbar">
         <div class="sync" id="syncStatus">本機模式</div>
@@ -329,10 +933,10 @@ html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,25
       <div class="countdown" id="countdown"></div>
       <p class="cd-label" id="countdownLabel"></p><div class="pixel-line"></div>
     </div>
-    <svg class="skyline" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges"><g fill="#f2d492"><rect x="676" y="14" width="28" height="8"/><rect x="668" y="22" width="44" height="24"/><rect x="676" y="46" width="28" height="8"/></g><rect x="0" y="82" width="36" height="38" fill="#d9b878" opacity="0.18"/><rect x="6" y="90" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="18" y="90" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="38" y="62" width="36" height="58" fill="#d9b878" opacity="0.27"/><rect x="44" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="56" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="76" y="90" width="36" height="30" fill="#d9b878" opacity="0.36"/><rect x="114" y="48" width="36" height="72" fill="#d9b878" opacity="0.45"/><rect x="120" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="132" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="152" y="74" width="36" height="46" fill="#d9b878" opacity="0.18"/><rect x="158" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="170" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="190" y="32" width="36" height="88" fill="#d9b878" opacity="0.27"/><rect x="196" y="54" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="208" y="54" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="196" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="208" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="228" y="80" width="36" height="40" fill="#d9b878" opacity="0.36"/><rect x="234" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="246" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="266" y="56" width="36" height="64" fill="#d9b878" opacity="0.45"/><rect x="272" y="78" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="284" y="78" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="304" y="86" width="36" height="34" fill="#d9b878" opacity="0.18"/><rect x="310" y="108" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="322" y="108" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="342" y="42" width="36" height="78" fill="#d9b878" opacity="0.27"/><rect x="348" y="78" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="360" y="78" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="380" y="68" width="36" height="52" fill="#d9b878" opacity="0.36"/><rect x="386" y="90" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="398" y="90" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="418" y="78" width="36" height="42" fill="#d9b878" opacity="0.45"/><rect x="456" y="52" width="36" height="68" fill="#d9b878" opacity="0.18"/><rect x="462" y="60" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="474" y="60" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="462" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="474" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="494" y="84" width="36" height="36" fill="#d9b878" opacity="0.27"/><rect x="532" y="36" width="36" height="84" fill="#d9b878" opacity="0.36"/><rect x="538" y="72" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="550" y="72" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="570" y="72" width="36" height="48" fill="#d9b878" opacity="0.45"/><rect x="576" y="108" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="588" y="108" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="608" y="60" width="36" height="60" fill="#d9b878" opacity="0.18"/><rect x="614" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="626" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="646" y="88" width="36" height="32" fill="#d9b878" opacity="0.27"/><rect x="652" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="664" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="684" y="46" width="36" height="74" fill="#d9b878" opacity="0.36"/><rect x="690" y="54" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="702" y="54" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="690" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="702" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="722" y="76" width="36" height="44" fill="#d9b878" opacity="0.45"/><rect x="728" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="740" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="760" y="64" width="36" height="56" fill="#d9b878" opacity="0.18"/><rect x="766" y="72" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="778" y="72" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="798" y="80" width="36" height="40" fill="#d9b878" opacity="0.27"/><rect x="804" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="816" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><g fill="#c8503f" opacity=".9"><rect x="96" y="58" width="72" height="8"/><rect x="104" y="72" width="56" height="6"/><rect x="108" y="66" width="8" height="54"/><rect x="148" y="66" width="8" height="54"/><rect x="128" y="66" width="8" height="14"/></g><rect x="610" y="14" width="-8" height="7" fill="#0f0d0a" opacity=".65"/><rect x="608" y="23" width="-4" height="7" fill="#0f0d0a" opacity=".65"/><rect x="606" y="32" width="0" height="7" fill="#0f0d0a" opacity=".65"/><rect x="604" y="41" width="4" height="7" fill="#0f0d0a" opacity=".65"/><rect x="602" y="50" width="8" height="7" fill="#0f0d0a" opacity=".65"/><rect x="600" y="59" width="12" height="7" fill="#0f0d0a" opacity=".65"/><rect x="598" y="68" width="16" height="7" fill="#0f0d0a" opacity=".65"/><rect x="600" y="77" width="12" height="7" fill="#0f0d0a" opacity=".65"/><rect x="602" y="86" width="8" height="7" fill="#0f0d0a" opacity=".65"/><rect x="604" y="95" width="4" height="7" fill="#0f0d0a" opacity=".65"/><rect x="606" y="104" width="0" height="7" fill="#0f0d0a" opacity=".65"/><rect x="608" y="113" width="-4" height="7" fill="#0f0d0a" opacity=".65"/><rect x="0" y="112" width="800" height="8" fill="#0f0d0a" opacity=".5"/></svg>
+    <svg class="skyline" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff8a3d"><rect x="676" y="14" width="28" height="8"/><rect x="668" y="22" width="44" height="24"/><rect x="676" y="46" width="28" height="8"/></g><rect x="0" y="82" width="36" height="38" fill="#8a877d" opacity="0.18"/><rect x="6" y="90" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="18" y="90" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="38" y="62" width="36" height="58" fill="#8a877d" opacity="0.27"/><rect x="44" y="84" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="56" y="84" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="76" y="90" width="36" height="30" fill="#8a877d" opacity="0.36"/><rect x="114" y="48" width="36" height="72" fill="#8a877d" opacity="0.45"/><rect x="120" y="84" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="132" y="84" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="152" y="74" width="36" height="46" fill="#8a877d" opacity="0.18"/><rect x="158" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="170" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="190" y="32" width="36" height="88" fill="#8a877d" opacity="0.27"/><rect x="196" y="54" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="208" y="54" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="196" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="208" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="228" y="80" width="36" height="40" fill="#8a877d" opacity="0.36"/><rect x="234" y="102" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="246" y="102" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="266" y="56" width="36" height="64" fill="#8a877d" opacity="0.45"/><rect x="272" y="78" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="284" y="78" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="304" y="86" width="36" height="34" fill="#8a877d" opacity="0.18"/><rect x="310" y="108" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="322" y="108" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="342" y="42" width="36" height="78" fill="#8a877d" opacity="0.27"/><rect x="348" y="78" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="360" y="78" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="380" y="68" width="36" height="52" fill="#8a877d" opacity="0.36"/><rect x="386" y="90" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="398" y="90" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="418" y="78" width="36" height="42" fill="#8a877d" opacity="0.45"/><rect x="456" y="52" width="36" height="68" fill="#8a877d" opacity="0.18"/><rect x="462" y="60" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="474" y="60" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="462" y="102" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="474" y="102" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="494" y="84" width="36" height="36" fill="#8a877d" opacity="0.27"/><rect x="532" y="36" width="36" height="84" fill="#8a877d" opacity="0.36"/><rect x="538" y="72" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="550" y="72" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="570" y="72" width="36" height="48" fill="#8a877d" opacity="0.45"/><rect x="576" y="108" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="588" y="108" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="608" y="60" width="36" height="60" fill="#8a877d" opacity="0.18"/><rect x="614" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="626" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="646" y="88" width="36" height="32" fill="#8a877d" opacity="0.27"/><rect x="652" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="664" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="684" y="46" width="36" height="74" fill="#8a877d" opacity="0.36"/><rect x="690" y="54" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="702" y="54" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="690" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="702" y="96" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="722" y="76" width="36" height="44" fill="#8a877d" opacity="0.45"/><rect x="728" y="84" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="740" y="84" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="760" y="64" width="36" height="56" fill="#8a877d" opacity="0.18"/><rect x="766" y="72" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="778" y="72" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="798" y="80" width="36" height="40" fill="#8a877d" opacity="0.27"/><rect x="804" y="102" width="5" height="5" fill="#ff8a3d" opacity=".85"/><rect x="816" y="102" width="5" height="5" fill="#ff8a3d" opacity=".85"/><g fill="#ff5c00" opacity=".9"><rect x="96" y="58" width="72" height="8"/><rect x="104" y="72" width="56" height="6"/><rect x="108" y="66" width="8" height="54"/><rect x="148" y="66" width="8" height="54"/><rect x="128" y="66" width="8" height="14"/></g><rect x="610" y="14" width="-8" height="7" fill="#3d3b33" opacity=".65"/><rect x="608" y="23" width="-4" height="7" fill="#3d3b33" opacity=".65"/><rect x="606" y="32" width="0" height="7" fill="#3d3b33" opacity=".65"/><rect x="604" y="41" width="4" height="7" fill="#3d3b33" opacity=".65"/><rect x="602" y="50" width="8" height="7" fill="#3d3b33" opacity=".65"/><rect x="600" y="59" width="12" height="7" fill="#3d3b33" opacity=".65"/><rect x="598" y="68" width="16" height="7" fill="#3d3b33" opacity=".65"/><rect x="600" y="77" width="12" height="7" fill="#3d3b33" opacity=".65"/><rect x="602" y="86" width="8" height="7" fill="#3d3b33" opacity=".65"/><rect x="604" y="95" width="4" height="7" fill="#3d3b33" opacity=".65"/><rect x="606" y="104" width="0" height="7" fill="#3d3b33" opacity=".65"/><rect x="608" y="113" width="-4" height="7" fill="#3d3b33" opacity=".65"/><rect x="0" y="112" width="800" height="8" fill="#3d3b33" opacity=".5"/></svg>
   </header>
 
-  <section class="card" aria-label="福岡天氣">
+  <section class="card weather-card" aria-label="福岡天氣">
     <div class="weather-main">
       <div>
         <div class="eyebrow">FUKUOKA · LIVE WEATHER</div>
@@ -345,6 +949,7 @@ html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,25
         <div class="rain">💧 降雨 <span id="weatherRain">--%</span></div>
       </div>
     </div>
+    <div class="note hidden" id="sunLine" style="margin-top:12px"></div>
     <div class="outfit hidden" id="outfitTip"></div>
     <div class="hourly" id="hourly"></div>
     <div class="forecast" id="forecast"></div>
@@ -361,6 +966,14 @@ html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,25
   <section id="tab-itinerary">
     <nav class="days" id="dayPills" aria-label="選擇天數"></nav>
     <div class="searchbar"><input id="searchInput" type="search" placeholder="搜尋行程、地點、備註…"></div>
+    <div class="nearby" aria-label="附近快捷搜尋"><span class="nearby-label">附近</span>
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3">🍜 拉麵</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E3%82%AB%E3%83%95%E3%82%A7">☕ 咖啡</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E3%83%89%E3%83%A9%E3%83%83%E3%82%B0%E3%82%B9%E3%83%88%E3%82%A2">💊 藥妝</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B3%E3%83%B3%E3%83%93%E3%83%8B">🏪 便利商店</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E3%83%88%E3%82%A4%E3%83%AC">🚻 廁所</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=ATM">🏧 ATM</a>
+    </div>
     <div class="section-head">
       <div><h2 id="dayTitle">DAY 1</h2><p>點「導航」從上一站出發；最佳順序會依距離自動排</p></div>
       <div style="display:flex;gap:8px;flex:none">
@@ -369,12 +982,14 @@ html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,25
       </div>
     </div>
     <div class="timeline" id="itineraryList"></div>
-    <div class="share-row"><button class="ghost-btn" id="dupDayBtn">📋 複製這天到其他天</button></div>
+    <div class="share-row"><button class="gold-btn" id="aiPlanBtn">✨ AI 智能排一天</button><button class="ghost-btn" id="dupDayBtn">📋 複製這天到其他天</button></div>
     <div class="section-head"><div><h2>今日地圖</h2><p>福岡全區地圖；點行程卡的導航看路線</p></div></div>
     <div class="card" style="padding:10px"><iframe class="map-frame" title="福岡地圖" loading="lazy" src="https://www.google.com/maps?q=Fukuoka,Japan&output=embed"></iframe>
     <div id="dayMapList" style="padding:8px 8px 4px"></div></div>
     <div class="section-head"><div><h2>旅行日記</h2><p>記下今天的心情、回憶與照片連結</p></div></div>
     <div class="card" id="journalCard"></div>
+    <div class="section-head"><div><h2>照片牆</h2><p>每天日記裡的照片，自動匯集在這裡</p></div></div>
+    <div class="card" id="photoWall"></div>
 
     <div class="section-head">
       <div><h2>想去清單・投票</h2><p>先選你是誰，再幫想去的地方投票</p></div>
@@ -418,15 +1033,18 @@ html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,25
     </div>
 
     <div class="section-head"><div><h2>日文常用句</h2><p>點 🔊 直接唸給店員聽，或複製貼上</p></div></div>
+    <p class="hint" style="margin:0 4px 10px;font-size:13px;opacity:.75">🔇 沒聲音的話：iPhone 請先關閉側邊靜音開關（橘色露出就是靜音），並把音量調大，再點一次 🔊</p>
     <div class="card" id="phraseList"></div>
 
     <div class="section-head"><div><h2>活動紀錄</h2><p id="presenceText">大家的最新動態</p></div></div><div class="card" id="activityList"></div>
-    <div class="section-head"><div><h2>AI 智能助手</h2><p>一鍵複製完整提問，貼給 AI 就能用</p></div></div>
+    <div class="section-head"><div><h2>AI 智能助手</h2><p>直接在 App 裡問，會自動帶入今日行程、天氣與預算</p></div></div>
+    <div class="card" style="padding:16px"><button class="gold-btn" id="aiOpenBtn" style="width:100%;padding:15px;font-size:16px">✦ 開啟 AI 對話</button>
+    <div class="note" style="margin-top:10px;text-align:center">免費 AI，偶爾會忙線；忙線時可改用下方複製提問。</div></div>
     <div class="ai-grid">
-      <button class="ai-btn" data-ai="route"><span class="ai-icon">🧭</span><b>優化今日路線</b><span>依交通與體力重排順序</span></button>
-      <button class="ai-btn" data-ai="food"><span class="ai-icon">🍜</span><b>推薦附近美食</b><span>依今天行程找順路餐廳</span></button>
-      <button class="ai-btn" data-ai="rain"><span class="ai-icon">☔</span><b>雨天備案</b><span>下雨也能玩的室內行程</span></button>
-      <button class="ai-btn" data-ai="shop"><span class="ai-icon">🛍️</span><b>購物清單</b><span>必買伴手禮與藥妝整理</span></button>
+      <button class="ai-btn" data-ai="route"><span class="ai-icon">🧭</span><b>優化今日路線</b><span>在 App 裡直接問 AI</span></button>
+      <button class="ai-btn" data-ai="food"><span class="ai-icon">🍜</span><b>推薦附近美食</b><span>在 App 裡直接問 AI</span></button>
+      <button class="ai-btn" data-ai="rain"><span class="ai-icon">☔</span><b>雨天備案</b><span>在 App 裡直接問 AI</span></button>
+      <button class="ai-btn" data-ai="shop"><span class="ai-icon">🛍️</span><b>購物清單</b><span>在 App 裡直接問 AI</span></button>
     </div>
     <div class="card">
       <div class="grid">
@@ -434,8 +1052,10 @@ html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,25
         <a class="link-card" href="https://www.perplexity.ai/" target="_blank" rel="noopener"><strong>開啟 Perplexity</strong><span>查詢即時資訊與店家評價</span></a>
       </div>
       <div class="share-row">
+        <button class="ghost-btn" data-ai-copy="route">📋 複製 AI 提問（備用）</button>
         <button class="gold-btn" id="shareBtn">📤 分享行程摘要</button>
         <button class="ghost-btn" id="copySummaryBtn">複製摘要文字</button>
+        <button class="ghost-btn" id="printBtn">🖨️ 列印／存 PDF</button>
       </div>
     </div>
   </section>
@@ -457,6 +1077,16 @@ html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,25
       </div>
       <div class="note" id="convNote"></div>
     </div>
+    <div class="section-head"><div><h2>交通卡餘額</h2><p>SUGOCA／nimoca／Suica 都可記，多人同步</p></div></div>
+    <div class="card" id="icCard"></div>
+    <div class="section-head"><div><h2>免稅試算</h2><p>含稅價換算免稅價與台幣，結帳前先算清楚</p></div></div>
+    <div class="card">
+      <div class="form-row">
+        <div><label>含稅價格（¥）</label><input id="taxFreeJpy" type="number" inputmode="numeric" min="0" placeholder="11000"></div>
+        <div><label>稅率</label><select id="taxFreeRate"><option value="0.10" selected>10% 一般商品</option><option value="0.08">8% 食品等</option></select></div>
+      </div>
+      <div class="note" id="taxFreeOut" style="margin-top:14px;font-size:15px">輸入含稅價格，這裡會顯示免稅價、省下多少與台幣換算。免稅通常需單店滿 ¥5,000（未稅）並出示護照。</div>
+    </div>
     <div class="section-head"><div><h2>分類花費</h2><p>錢都花去哪裡，一眼看懂</p></div></div>
     <div class="card" id="categoryList"></div>
     <div class="section-head"><div><h2>結算</h2><p>正數代表應收回，負數代表應付出</p></div></div>
@@ -475,6 +1105,28 @@ html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,25
   <button class="nav-btn" data-tab="expenses"><span>👛</span>記帳</button>
 </nav>
 
+<button class="ai-fab" id="aiFab" aria-label="開啟 AI 助手"><b>✦</b> AI 助手</button>
+<div class="ai-wrap" id="aiWrap" role="dialog" aria-modal="true" aria-label="AI 智能助手">
+  <div class="ai-panel">
+    <div class="ai-head"><h2>✦ AI 智能助手</h2><button class="ghost-btn" id="aiCloseBtn">關閉</button></div>
+    <div class="ai-chips">
+      <button class="chip" data-ai-chip="route">🧭 優化今日路線</button>
+      <button class="chip" data-ai-chip="food">🍜 附近美食</button>
+      <button class="chip" data-ai-chip="rain">☔ 雨天備案</button>
+      <button class="chip" data-ai-chip="shop">🛍️ 購物清單</button>
+      <button class="chip" data-ai-chip="translate">🌐 翻譯這句</button>
+    </div>
+    <div class="ai-msgs" id="aiMessages"></div>
+    <form class="ai-form" id="aiForm">
+      <textarea id="aiInput" rows="1" placeholder="問 AI：今天下午下雨可以改去哪？"></textarea>
+      <button class="ai-send" id="aiSendBtn" type="submit" aria-label="送出">↑</button>
+    </form>
+    <div class="ai-foot">
+      <button type="button" id="aiCopyBtn">📋 複製提問到 ChatGPT（備用）</button>
+      <button type="button" id="aiClearBtn">清除對話</button>
+    </div>
+  </div>
+</div>
 <div class="modal-wrap" id="modalWrap" role="dialog" aria-modal="true">
   <div class="modal" id="modalContent"></div>
 </div>
@@ -527,6 +1179,7 @@ const defaultState = {
     {id:uid(),title:"機票／住宿",note:"範例：把航班、飯店名稱、訂位代號貼在這裡。",link:""}
   ],
   expenses: [],
+  icCards: {},
   wishlist: [
     {id:uid(),title:"太宰府天滿宮",note:"福岡經典景點",votes:[],estCost:1500},
     {id:uid(),title:"糸島",note:"看海、咖啡店與夕陽",votes:[],estCost:4000},
@@ -543,17 +1196,44 @@ const defaultState = {
 function normalizeState(raw){
   const base = structuredClone(defaultState);
   if(!raw || typeof raw !== "object") return base;
+  const objs = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : null;
+  const cleanIntro = x => {
+    x.intro = typeof x.intro === "string" ? x.intro.slice(0,1200) : "";
+    x.tips = typeof x.tips === "string" ? x.tips.slice(0,600) : "";
+    x.introSource = typeof x.introSource === "string" ? x.introSource.slice(0,60) : "";
+    x.image = /^https?:\/\//i.test(String(x.image||"")) ? String(x.image) : "";
+    x.highlights = Array.isArray(x.highlights) ? x.highlights.filter(h=>typeof h==="string").slice(0,5) : [];
+    return x;
+  };
+  const items = objs(raw.items), tickets = objs(raw.tickets),
+        expenses = objs(raw.expenses), wishlist = objs(raw.wishlist), packing = objs(raw.packing);
   return {
     ...base, ...raw,
-    settings: {...base.settings, ...(raw.settings || {})},
-    items: Array.isArray(raw.items) ? raw.items : base.items,
-    tickets: Array.isArray(raw.tickets) ? raw.tickets : base.tickets,
-    expenses: Array.isArray(raw.expenses) ? raw.expenses : [],
-    wishlist: Array.isArray(raw.wishlist) ? raw.wishlist : base.wishlist,
-    packing: Array.isArray(raw.packing) && raw.packing.length ? raw.packing : base.packing,
-    journal: (raw.journal && typeof raw.journal === "object") ? raw.journal : {},
-    activity: Array.isArray(raw.activity) ? raw.activity.slice(0,60) : [],
-    presence: (raw.presence && typeof raw.presence === "object") ? raw.presence : {}
+    settings: (() => { const st = {...base.settings, ...(raw.settings && typeof raw.settings === "object" ? raw.settings : {})};
+      const okDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v||"")) && !isNaN(Date.parse(v));
+      if(!okDate(st.startDate)) st.startDate = base.settings.startDate;
+      if(!okDate(st.endDate)) st.endDate = base.settings.endDate;
+      if(st.endDate < st.startDate) [st.startDate, st.endDate] = [st.endDate, st.startDate];
+      if(!(Number(st.manualRate) > 0)) st.manualRate = base.settings.manualRate;
+      st.budgetJPY = Math.max(0, Number(st.budgetJPY) || 0);
+      st.title = String(st.title || base.settings.title).slice(0, 60);
+      if(!Array.isArray(st.members)) st.members = base.settings.members;
+      return st; })(),
+    items: items ? items.map(i => cleanIntro({...i, id:i.id||uid(), day:Math.max(1,Number(i.day)||1),
+      time:typeof i.time==="string"?i.time:"", title:String(i.title||"未命名行程")})) : base.items,
+    tickets: tickets ? tickets.map(x => ({...x, id:x.id||uid(), title:String(x.title||"未命名憑證")})) : base.tickets,
+    expenses: expenses ? expenses.map(x => ({...x, id:x.id||uid(),
+      amount:Math.max(0,Number(x.amount)||0), splitAmong:Array.isArray(x.splitAmong)?[...new Set(x.splitAmong)]:[]})) : [],
+    wishlist: wishlist ? wishlist.map(w => cleanIntro({...w, id:w.id||uid(), title:String(w.title||"未命名地點"),
+      votes:Array.isArray(w.votes)?w.votes:[], comments:Array.isArray(w.comments)?w.comments:[],
+      reactions:(w.reactions && typeof w.reactions==="object")?w.reactions:{}})) : base.wishlist,
+    /* 空陣列是使用者刻意刪光，必須保留，不可還原預設清單 */
+    packing: packing ? packing.map(x => ({...x, id:x.id||uid(), name:String(x.name||"項目"), done:!!x.done})) : base.packing,
+    journal: (raw.journal && typeof raw.journal === "object" && !Array.isArray(raw.journal)) ? raw.journal : {},
+    activity: Array.isArray(raw.activity) ? raw.activity.filter(a=>a&&typeof a==="object").slice(0,60) : [],
+    presence: (raw.presence && typeof raw.presence === "object") ? raw.presence : {},
+    icCards: (raw.icCards && typeof raw.icCards === "object" && !Array.isArray(raw.icCards))
+      ? Object.fromEntries(Object.entries(raw.icCards).map(([k,v])=>[k,Math.max(0,Number(v)||0)])) : {}
   };
 }
 function loadState(){
@@ -593,6 +1273,8 @@ function ensureMembers(){
   ms = ms.map((m,i) => typeof m === "string"
     ? {id:"m"+(i+1), name:m, color:MEMBER_COLORS[i%6], avatar:AVATARS[i%AVATARS.length].id}
     : {id:m.id || ("m"+(i+1)), name:m.name || ("成員"+(i+1)), color:m.color || MEMBER_COLORS[i%6], avatar:m.avatar || AVATARS[i%AVATARS.length].id});
+  const seenIds = new Set();
+  ms.forEach((m,i) => { if(seenIds.has(m.id)) m.id = "m" + (i+1) + "_" + uid().slice(0,4); seenIds.add(m.id); });
   if(!ms.length) ms = [{id:"m1",name:"我",color:MEMBER_COLORS[0]}];
   state.settings.members = ms.slice(0,6);
   const byName = Object.fromEntries(ms.map(m => [m.name, m.id]));
@@ -654,7 +1336,8 @@ const expenseCats = {food:"🍜 餐飲",transport:"🚇 交通",shopping:"🛍�
 const expenseCatColors = {food:"#c8503f",transport:"#2f6fb2",shopping:"#8a5fb0",hotel:"#2e7d4f",ticket:"#d97b2f",other:"#8d8474"};
 
 function saveState(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ toast("本機儲存空間不足，請刪掉一些舊照片連結"); }
   if(firebaseReady && firebaseDoc && !applyingRemote){
     clearTimeout(saveTimer);
     $("#syncStatus").textContent = "同步中…";
@@ -716,10 +1399,15 @@ function renderCountdown(){
   const d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60;
   box.innerHTML = [[d,"DAYS 天"],[h,"HOURS 時"],[m,"MINS 分"]]
     .map(([v,u]) => `<div class="cd-box"><b>${v}</b><span>${u}</span></div>`).join("");
-  label.textContent = `距離出發還有 ${d} 天，行李和行程慢慢準備就好 🧳`;
+  const milestones = [[90,"訂機票與住宿"],[60,"排大方向行程"],[30,"訂熱門餐廳與票券"],[14,"填 Visit Japan Web"],[7,"開始打包行李"],[3,"換日圓、開通 eSIM"],[1,"明天出發，早點睡"]];
+  const nextMs = milestones.find(([n]) => d > n);
+  label.textContent = `距離出發還有 ${d} 天` + (nextMs
+    ? ` · 下個節點：出發前 ${nextMs[0]} 天「${nextMs[1]}」（還有 ${d - nextMs[0]} 天）`
+    : "，行李和行程慢慢準備就好 🧳");
 }
 setInterval(renderCountdown, 60000);
 function renderDays(){
+  currentDay = Math.min(numDays(), Math.max(1, currentDay || 1));
   $("#dayPills").innerHTML = Array.from({length:numDays()}, (_,i) => {
     const day = i + 1, d = dayDate(day);
     return `<button class="day ${day===currentDay?"active":""}" data-day="${day}"><small>DAY</small><strong>${day}</strong><span>${d ? `${d.getMonth()+1}/${d.getDate()} 週${WEEK[d.getDay()]}` : ""}</span></button>`;
@@ -728,8 +1416,10 @@ function renderDays(){
   $("#dayTitle").textContent = `DAY ${currentDay}${d ? ` · ${d.getMonth()+1}/${d.getDate()}（週${WEEK[d.getDay()]}）` : ""}`;
 }
 function itemCoords(item){
-  if(Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lng)) && item.lat !== "" && item.lat != null)
-    return [Number(item.lat), Number(item.lng)];
+  const la = Number(item.lat), lo = Number(item.lng);
+  if(item.lat !== "" && item.lat != null && item.lng !== "" && item.lng != null
+     && Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180)
+    return [la, lo];
   for(const [re,lat,lng] of SPOT_COORDS) if(re.test(item.title || "")) return [lat,lng];
   return null;
 }
@@ -745,7 +1435,7 @@ function renderItinerary(){
   let items = dayItems(currentDay);
   const q = searchQuery.trim().toLowerCase();
   if(q) items = state.items.filter(i =>
-    (i.title + " " + (i.note || "")).toLowerCase().includes(q))
+    ((i.title || "") + " " + (i.note || "")).toLowerCase().includes(q))
     .sort((a,b) => a.day - b.day || String(a.time).localeCompare(String(b.time)));
   if(!items.length){
     $("#itineraryList").innerHTML = `<div class="card empty">${pixelEmpty(q ? "找不到符合的行程，換個關鍵字試試。" : "這一天還沒有行程。<br>點右下角 ＋ 新增第一站。")}</div>`; renderDayExtras(items);
@@ -765,9 +1455,11 @@ function renderItinerary(){
           <div class="item-main">
             <div class="item-title">${categoryIcons[item.category] || "✨"} ${esc(item.title)}</div>
             ${item.note ? `<div class="note">${esc(item.note)}</div>` : ""}
+            ${introHtml(item)}
             <div class="item-links">
               <a class="pill-link route" href="${dirUrl}" target="_blank" rel="noopener">${prev ? "🧭 從上一站導航" : "🧭 地圖導航"}</a>
               <a class="pill-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.title + " 福岡")}" target="_blank" rel="noopener">📍 查看地點</a>
+              ${item.intro ? "" : `<button class="pill-link" data-intro-item="${item.id}">✨ 抓介紹</button>`}
             </div>
           </div>
           <div class="actions">
@@ -793,6 +1485,8 @@ function renderDayExtras(items){
 }
 function renderJournal(){
   const el = $("#journalCard"); if(!el) return;
+  const ae = document.activeElement;
+  if(ae && (ae.id === "journalNote" || ae.id === "journalPhotos")) return; /* 正在打字時不重繪，避免游標跳掉 */
   const j = (state.journal && state.journal[currentDay]) || {mood:"",note:"",photos:""};
   const moods = ["😍 超開心","😊 開心","😐 普通","😴 好累","🤯 爆炸"];
   const photoUrls = String(j.photos||"").split(/\s+/).map(safeUrl).filter(Boolean);
@@ -808,7 +1502,7 @@ function renderJournal(){
     state.journal = state.journal || {};
     state.journal[currentDay] = {...(state.journal[currentDay]||{}),
       note:$("#journalNote").value, photos:$("#journalPhotos").value};
-    saveState();
+    saveState(); renderPhotoWall();
   }, 600); };
   $("#journalNote").addEventListener("input", saveJournal);
   $("#journalPhotos").addEventListener("input", saveJournal);
@@ -888,10 +1582,12 @@ function renderWishlist(){
         <div class="item-title">📍 ${esc(place.title)}</div>
         <span class="tag">${wishCats[place.category]||wishCats.spot}</span><span class="tag pri-${place.priority||"mid"}">${wishPri[place.priority]||wishPri.mid}</span>
         ${place.note ? `<div class="note">${esc(place.note)}</div>` : ""}
+        ${introHtml(place)}
         <div class="vote-count">${votes.length} 票${names ? " · " + names : ""}${place.estCost ? ` · 預估 ${moneyJPY(place.estCost)}（約 ${moneyTWD(place.estCost*exchangeRate)}）` : ""}</div>
         <div class="item-links">
           <a class="pill-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.title + " 福岡")}" target="_blank" rel="noopener">🗺️ 地圖搜尋</a>
           <button class="pill-link" data-comment="${place.id}">💬 留言</button>
+          ${place.intro ? "" : `<button class="pill-link" data-intro-wish="${place.id}">✨ 抓介紹</button>`}
         </div>
         <div class="react-row">${reactBtns}</div>
         ${comments}
@@ -953,7 +1649,7 @@ function calculateBalances(){
   const balances = Object.fromEntries(state.settings.members.map(m => [m.id, 0]));
   state.expenses.forEach(e => {
     const amount = Number(e.amount) || 0;
-    const split = (e.splitAmong || []).filter(id => id in balances);
+    const split = [...new Set(e.splitAmong || [])].filter(id => id in balances);
     if(!split.length) return;
     if(e.payerId in balances) balances[e.payerId] += amount;
     split.forEach(id => balances[id] -= amount / split.length);
@@ -1046,15 +1742,76 @@ function renderPhrases(){
       <button class="ghost-btn" data-copy="${esc(jp)}">複製</button>
     </div></div>`).join("");
 }
-function speakJapanese(text){
+/* ---- 日文語音播放（iOS Safari 穩健版）----
+   iOS 怪癖：1) getVoices() 第一次常回傳空陣列，要等 voiceschanged
+             2) cancel() 後立刻 speak() 會被吞掉，要稍微延遲
+             3) 靜音開關開啟時完全沒聲音（無法用程式偵測，只能提示使用者）
+             4) 播放中可能被系統 pause，需要 resume() */
+let cachedVoices = [];
+function loadVoices(){
+  try{ cachedVoices = speechSynthesis.getVoices() || []; }catch(e){ cachedVoices = []; }
+  return cachedVoices;
+}
+if("speechSynthesis" in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+  /* 第一次觸碰畫面時預熱語音引擎，之後點 🔊 反應更快 */
+  document.addEventListener("pointerdown", function warm(){
+    loadVoices();
+    try{ speechSynthesis.resume(); }catch(e){}
+    document.removeEventListener("pointerdown", warm);
+  }, {passive:true});
+}
+function pickJapaneseVoice(){
+  const voices = cachedVoices.length ? cachedVoices : loadVoices();
+  const ja = voices.filter(v => v.lang && v.lang.replace("_","-").toLowerCase().startsWith("ja"));
+  if(!ja.length) return null;
+  return ja.find(v => /kyoko|o-ren|otoya|hattori/i.test(v.name))       /* iOS 內建日文聲優優先 */
+      || ja.find(v => v.lang.replace("_","-").toLowerCase() === "ja-jp")
+      || ja[0];
+}
+let speakRetryTimer = null, resumeTimer = null;
+function speakJapanese(text, isRetry){
+  if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
+    toast("這個瀏覽器不支援語音播放，請改用複製貼上"); return;
+  }
   try{
-    speechSynthesis.cancel();
+    const voice = pickJapaneseVoice();
+    if(!voice && !cachedVoices.length && !isRetry){
+      /* 語音清單還沒載入完：等 voiceschanged 或 400ms 後重試一次 */
+      toast("語音載入中，馬上就好…");
+      let done = false;
+      const retry = () => { if(!done){ done = true; speakJapanese(text, true); } };
+      speechSynthesis.onvoiceschanged = () => { loadVoices(); retry(); };
+      clearTimeout(speakRetryTimer);
+      speakRetryTimer = setTimeout(retry, 400);
+      return;
+    }
+    if(!voice) toast("找不到日文語音，先用系統預設聲音試試；沒聲音請關閉靜音開關");
+    /* 在 click handler 內建立 utterance，符合 iOS 使用者手勢要求 */
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ja-JP"; u.rate = 0.85;
-    const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("ja"));
+    u.lang = "ja-JP"; u.rate = 0.9; u.pitch = 1; u.volume = 1;
     if(voice) u.voice = voice;
-    speechSynthesis.speak(u);
-  }catch(e){ toast("這個瀏覽器不支援語音播放"); }
+    u.onend = u.onerror = ev => {
+      clearInterval(resumeTimer);
+      if(ev && ev.type === "error" && ev.error !== "interrupted" && ev.error !== "canceled")
+        toast("播放失敗，請關閉靜音開關、調大音量後再試一次");
+    };
+    const wasBusy = speechSynthesis.speaking || speechSynthesis.pending;
+    if(wasBusy) speechSynthesis.cancel();
+    const start = () => {
+      try{ speechSynthesis.resume(); }catch(e){}
+      speechSynthesis.speak(u);
+      /* 防止播放中被系統暫停（Chrome/iOS 已知問題） */
+      clearInterval(resumeTimer);
+      resumeTimer = setInterval(() => {
+        if(!speechSynthesis.speaking){ clearInterval(resumeTimer); return; }
+        try{ speechSynthesis.resume(); }catch(e){}
+      }, 1000);
+    };
+    /* cancel 後延遲一點再 speak，避免 iOS 把這句吞掉 */
+    if(wasBusy) setTimeout(start, 80); else start();
+  }catch(e){ toast("播放失敗，請關閉靜音開關後再試一次"); }
 }
 function renderDashboard(){
   const el = $("#dashboard"); if(!el) return;
@@ -1104,20 +1861,35 @@ function renderAll(){
   const y = window.scrollY;
   renderHeader(); renderDashboard(); renderDays(); renderItinerary(); renderWishlist();
   renderTickets(); renderPacking(); renderExpenses(); renderPhrases(); renderActivity();
+  renderIc(); updateTaxFree(); renderPhotoWall();
   if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
 }
 
-function openModal(html){
+let scrollLocks = 0;
+function lockScroll(){
+  if(scrollLocks++ > 0) return;
   modalScrollY = window.scrollY;
+  document.body.style.cssText += `;position:fixed;top:${-modalScrollY}px;left:0;right:0;overflow:hidden`;
+}
+function unlockScroll(){
+  if(--scrollLocks > 0) return;
+  scrollLocks = 0;
+  document.body.style.position = ""; document.body.style.top = "";
+  document.body.style.left = ""; document.body.style.right = ""; document.body.style.overflow = "";
+  window.scrollTo(0, modalScrollY);
+}
+function openModal(html){
+  const wasOpen = $("#modalWrap").classList.contains("open");
   $("#modalContent").innerHTML = html; $("#modalWrap").classList.add("open");
-  document.body.style.overflow = "hidden";
+  if(!wasOpen) lockScroll();
+  $("#modalContent").scrollTop = 0;
   const first = $("#modalContent").querySelector("input,textarea,select");
   if(first && matchMedia("(pointer:fine)").matches) first.focus({preventScroll:true});
 }
 function closeModal(){
+  if(!$("#modalWrap").classList.contains("open")) return;
   $("#modalWrap").classList.remove("open"); $("#modalContent").innerHTML = "";
-  document.body.style.overflow = "";
-  window.scrollTo(0, modalScrollY);
+  unlockScroll();
 }
 const modalActions = () => `<div class="modal-actions"><button type="button" class="cancel" data-close>取消</button><button type="submit" class="save">儲存</button></div>`;
 
@@ -1132,7 +1904,8 @@ function openItemForm(id){
       ${Object.entries({spot:"景點",food:"美食",transport:"交通",shopping:"購物",hotel:"住宿",ticket:"票券",other:"其他"})
         .map(([v,l]) => `<option value="${v}" ${item.category===v?"selected":""}>${categoryIcons[v]} ${l}</option>`).join("")}
     </select>
-    <label>標題</label><input name="title" required value="${esc(item.title)}" placeholder="例如：太宰府天滿宮">
+    <label>標題</label><input name="title" required value="${esc(item.title)}" placeholder="例如：太宰府天滿宮" autocomplete="off">
+    ${spotFieldHtml()}
     <label>備註</label><textarea name="note" placeholder="交通、訂位、想吃的東西…">${esc(item.note || "")}</textarea>
     <div class="form-row">
       <div><label>緯度 lat（選填）</label><input name="lat" type="number" step="any" value="${esc(item.lat ?? "")}" placeholder="33.5897"></div>
@@ -1140,11 +1913,17 @@ function openItemForm(id){
     </div>
     <p class="muted" style="font-size:13px">填座標後「最佳順序」會更準；知名景點不填也會自動辨識。</p>
     ${modalActions()}</form>`);
-  $("#itemForm").addEventListener("submit", ev => {
+  const getSpot = bindSpotIntro("#itemForm", item);
+  $("#itemForm").addEventListener("submit", async ev => {
     ev.preventDefault();
+    await Promise.race([getSpot.wait(), new Promise(r => setTimeout(r, 26000))]);
     const d = Object.fromEntries(new FormData(ev.target));
-    const payload = {id:id||uid(), day:Number(d.day), time:d.time, category:d.category,
-      title:d.title.trim(), note:d.note.trim(),
+    if((d.lat === "") !== (d.lng === "")){ toast("緯度和經度要一起填，或都留空"); return; }
+    const sameDay = state.items.filter(e => e.day === Number(d.day) && e.id !== id);
+    const payload = {...item, id:id||uid(), day:Number(d.day), time:d.time, category:d.category,
+      title:d.title.trim(), note:d.note.trim(), ...getSpot(),
+      order: (id && item.day === Number(d.day) && item.order != null) ? item.order
+        : Math.max(-1, ...sameDay.map(e => e.order ?? -1)) + 1,
       lat:d.lat === "" ? "" : Number(d.lat), lng:d.lng === "" ? "" : Number(d.lng)};
     state.items = id ? state.items.map(e => e.id===id ? payload : e) : [...state.items, payload];
     currentDay = payload.day;
@@ -1154,17 +1933,20 @@ function openItemForm(id){
 function openWishForm(id){
   const place = state.wishlist.find(e => e.id === id) || {title:"",note:"",votes:[],estCost:"",category:"spot",priority:"mid"};
   openModal(`<form id="wishForm"><h2>${id ? "編輯想去地點" : "新增想去地點"}</h2>
-    <label>地點／店名</label><input name="title" required value="${esc(place.title)}" placeholder="例如：糸島">
+    <label>地點／店名</label><input name="title" required value="${esc(place.title)}" placeholder="例如：糸島" autocomplete="off">
+    ${spotFieldHtml()}
     <div class="form-row"><div><label>分類</label><select name="category">${Object.entries(wishCats).map(([v,l])=>`<option value="${v}" ${(place.category||"spot")===v?"selected":""}>${l}</option>`).join("")}</select></div>
     <div><label>優先級</label><select name="priority">${Object.entries(wishPri).map(([v,l])=>`<option value="${v}" ${(place.priority||"mid")===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
     <label>預估花費（日圓，選填）</label><input name="estCost" type="number" min="0" step="100" value="${esc(place.estCost ?? "")}" placeholder="3000">
     <label>備註</label><textarea name="note" placeholder="為什麼想去、營業時間…">${esc(place.note || "")}</textarea>
     ${modalActions()}</form>`);
-  $("#wishForm").addEventListener("submit", ev => {
+  const getSpot = bindSpotIntro("#wishForm", place);
+  $("#wishForm").addEventListener("submit", async ev => {
     ev.preventDefault();
+    await Promise.race([getSpot.wait(), new Promise(r => setTimeout(r, 26000))]);
     const d = Object.fromEntries(new FormData(ev.target));
-    const payload = {...place, id:id||uid(), title:d.title.trim(), note:d.note.trim(),
-      estCost:d.estCost === "" ? "" : Number(d.estCost), votes:place.votes || [],
+    const payload = {...place, id:id||uid(), title:d.title.trim(), note:d.note.trim(), ...getSpot(),
+      estCost:d.estCost === "" ? "" : Math.max(0, Number(d.estCost) || 0), votes:place.votes || [],
       category:d.category, priority:d.priority, comments:place.comments||[], reactions:place.reactions||{}};
     state.wishlist = id ? state.wishlist.map(e => e.id===id ? payload : e) : [...state.wishlist, payload];
     logActivity((id?"編輯":"新增")+"了想去地點「"+payload.title+"」"); saveState(); renderAll(); closeModal(); toast("想去清單已儲存");
@@ -1182,7 +1964,7 @@ function openTicketForm(id){
   $("#ticketForm").addEventListener("submit", ev => {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(ev.target));
-    const payload = {id:id||uid(), title:d.title.trim(), note:d.note.trim(), link:safeUrl(d.link), datetime:d.datetime||"", receipt:safeUrl(d.receipt)};
+    const payload = {...t, id:id||uid(), title:d.title.trim(), note:d.note.trim(), link:safeUrl(d.link), datetime:d.datetime||"", receipt:safeUrl(d.receipt)};
     state.tickets = id ? state.tickets.map(e => e.id===id ? payload : e) : [...state.tickets, payload];
     logActivity((id?"編輯":"新增")+"了憑證「"+payload.title+"」"); saveState(); renderAll(); closeModal(); toast("憑證已儲存");
   });
@@ -1226,7 +2008,7 @@ function openExpenseForm(id){
     const form = new FormData(ev.target);
     const splitAmong = form.getAll("splitAmong");
     if(!splitAmong.length){ toast("至少選一位分帳成員"); return; }
-    const payload = {id:id||uid(), title:String(form.get("title")).trim(),
+    const payload = {...e, id:id||uid(), title:String(form.get("title")).trim(),
       amount:Number(form.get("amount"))||0, category:String(form.get("category")||"other"),
       payerId:String(form.get("payerId")), splitAmong, note:String(form.get("note")||"").trim(),
       receipt:safeUrl(form.get("receipt"))};
@@ -1331,6 +2113,8 @@ function openSettings(){
     state.settings.startDate = start; state.settings.endDate = end;
     state.settings.budgetJPY = Math.max(0, Number(form.get("budgetJPY")) || 0);
     state.settings.manualRate = Number(form.get("manualRate")) || 0.21;
+    const names = state.settings.members.map((m,i) => String(form.get(`member_${i}`) || m.name).trim());
+    if(new Set(names).size !== names.length){ toast("成員名字不能重複，換一個吧"); return; }
     state.settings.members = state.settings.members.map((m,i) => ({
       ...m,
       name:String(form.get(`member_${i}`) || m.name).trim().slice(0,12) || m.name,
@@ -1345,13 +2129,17 @@ function openSettings(){
   });
 }
 async function copyText(text, msg){
-  try{ await navigator.clipboard.writeText(text); }
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }
   catch(e){
     const ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); ta.remove();
+    ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ ok = document.execCommand("copy"); }catch(err){ ok = false; }
+    ta.remove();
   }
-  toast(msg || "已複製");
+  toast(ok ? (msg || "已複製") : "複製失敗，請長按文字手動複製");
+  return ok;
 }
 function tripSummary(){
   const lines = [`✈️ ${state.settings.title}`, `📅 ${$("#tripDates").textContent}`, ""];
@@ -1414,7 +2202,7 @@ async function loadWeather(){
   const url = "https://api.open-meteo.com/v1/forecast?latitude=33.5902&longitude=130.4017"
     + "&current=temperature_2m,weather_code"
     + "&hourly=temperature_2m,precipitation_probability"
-    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
     + "&timezone=Asia%2FTokyo&forecast_days=7";
   try{
     const res = await fetch(url);
@@ -1422,17 +2210,22 @@ async function loadWeather(){
     const data = await res.json();
     const [icon, desc] = weatherInfo(data.current.weather_code);
     const temp = Math.round(data.current.temperature_2m);
-    const high = Math.round(data.daily.temperature_2m_max[0]);
-    const low = Math.round(data.daily.temperature_2m_min[0]);
-    const rain = data.daily.precipitation_probability_max[0] ?? "--";
+    const high = Math.round(data.daily?.temperature_2m_max?.[0] ?? temp);
+    const low = Math.round(data.daily?.temperature_2m_min?.[0] ?? temp);
+    const rain = data.daily?.precipitation_probability_max?.[0] ?? "--";
     weatherNow = {temp, desc, high, low, rain};
     const tempEl = $("#weatherTemp");
     tempEl.classList.remove("skel");
-    tempEl.textContent = `${icon} ${temp}°`;
+    tempEl.innerHTML = `${icon} ${temp}<span class="deg">°</span>`;
     $("#weatherDesc").textContent = `福岡目前${desc}`;
     $("#weatherHigh").textContent = `${high}°`;
     $("#weatherLow").textContent = `${low}°`;
     $("#weatherRain").textContent = `${rain}%`;
+    const sun = $("#sunLine");
+    if(data.daily.sunrise?.[0] && data.daily.sunset?.[0]){
+      sun.textContent = `🌅 日出 ${data.daily.sunrise[0].slice(11,16)} · 🌇 日落 ${data.daily.sunset[0].slice(11,16)}（福岡當地時間）`;
+      sun.classList.remove("hidden");
+    }
     const outfit = $("#outfitTip");
     outfit.textContent = outfitSuggestion(temp, Number(rain) || 0);
     outfit.classList.remove("hidden"); renderDashboard();
@@ -1442,7 +2235,7 @@ async function loadWeather(){
     $("#hourly").innerHTML = picks.map(i => `<div><small>${data.hourly.time[i].slice(11,16)}</small>
       <b>${Math.round(data.hourly.temperature_2m[i])}°</b>
       <small>💧${data.hourly.precipitation_probability[i] ?? "--"}%</small></div>`).join("");
-    $("#forecast").innerHTML = data.daily.time.map((dateStr, i) => {
+    $("#forecast").innerHTML = (data.daily?.time || []).map((dateStr, i) => {
       const d = new Date(dateStr + "T00:00:00");
       const [fcIcon] = weatherInfo(data.daily.weather_code[i]);
       return `<div class="fc-day ${i===0?"today":""}">
@@ -1468,7 +2261,7 @@ async function loadExchangeRate(){
   }catch(e){
     exchangeRate = Number(state.settings.manualRate) || 0.21; rateIsLive = false;
   }
-  renderExpenses(); renderWishlist();
+  renderExpenses(); renderWishlist(); updateTaxFree();
 }
 function loadScript(src){
   return new Promise((resolve,reject) => {
@@ -1528,6 +2321,7 @@ function confirmDelete(msg, action){
 function applyTheme(theme){
   document.documentElement.dataset.theme = theme;
   $("#themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#121110" : "#141210");
   localStorage.setItem("fukuoka-theme", theme);
 }
 applyTheme(localStorage.getItem("fukuoka-theme") ||
@@ -1603,7 +2397,14 @@ document.addEventListener("click", ev => {
   }
   if(target.dataset.speak) speakJapanese(target.dataset.speak);
   if(target.dataset.copy) copyText(target.dataset.copy, "日文已複製");
-  if(target.dataset.ai) copyText(aiPrompt(target.dataset.ai), "AI 提問已複製，貼給 ChatGPT 就能用");
+  if(target.dataset.ai) openAiChat(aiPrompt(target.dataset.ai),
+    {route:"🧭 優化今日路線",food:"🍜 推薦附近美食",rain:"☔ 雨天備案",shop:"🛍️ 購物清單"}[target.dataset.ai],
+    target.dataset.ai);
+  if(target.dataset.aiCopy) copyText(aiPrompt(target.dataset.aiCopy), "AI 提問已複製，貼給 ChatGPT 就能用");
+  if(target.dataset.introItem) fetchIntroFor("items", target.dataset.introItem, target);
+  if(target.dataset.introWish) fetchIntroFor("wishlist", target.dataset.introWish, target);
+  if(target.dataset.icAdd){ const [mid,amt] = target.dataset.icAdd.split(":"); adjustIc(mid, Number(amt)); }
+  if(target.dataset.icSet) setIcPrompt(target.dataset.icSet);
   if(target.hasAttribute("data-close")) closeModal();
 });
 $("#settingsBtn").addEventListener("click", openSettings);
@@ -1634,8 +2435,9 @@ convTwd.addEventListener("input", () => {
   convJpy.value = Number.isFinite(v) && exchangeRate ? Math.round(v / exchangeRate) : "";
 });
 $("#convSwap").addEventListener("click", () => {
-  const a = convJpy.value; convJpy.value = convTwd.value; convTwd.value = a;
-  convJpy.dispatchEvent(new Event("input"));
+  /* 把台幣欄的數字當成新的日圓金額再換算（舊版直接交換兩欄會算錯） */
+  if(convTwd.value !== ""){ convJpy.value = convTwd.value; convJpy.dispatchEvent(new Event("input")); }
+  convJpy.focus(); convJpy.select();
 });
 
 $("#dupDayBtn").addEventListener("click", () => {
@@ -1669,13 +2471,534 @@ $("#installDismiss").addEventListener("click", () => {
   $("#installCard").classList.add("hidden");
 });
 if(localStorage.getItem("fukuoka-install-dismissed")) $("#installCard").classList.add("hidden");
-document.addEventListener("keydown", ev => { if(ev.key === "Escape") closeModal(); });
+document.addEventListener("keydown", ev => { if(ev.key === "Escape"){ closeAiChat(); closeModal(); } });
+let lastPresenceAt = 0;
 function touchPresence(){
   if(!myName) return;
+  if(Date.now() - lastPresenceAt < 5*60*1000) return;
+  lastPresenceAt = Date.now();
   state.presence = {...(state.presence||{}), [myName]: new Date().toISOString()};
   saveState();
 }
 document.addEventListener("visibilitychange", () => { if(!document.hidden) touchPresence(); });
+
+
+/* ================= v4：AI 對話 / 景點介紹 / 智能排程 / 實用工具 =================
+   AI 多供應商串接（皆免費免金鑰）：Puter.js → LLM7 → Pollinations，任一成功即回答，全失敗才顯示備援。 */
+function fetchTimeout(url, opts, ms){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms || 25000);
+  return fetch(url, {...(opts || {}), signal: ctrl.signal}).finally(() => clearTimeout(timer));
+}
+const aiRateLimited = s => /free limit|rate limit|too many requests/i.test(String(s || ""));
+async function aiAsk(messages, timeoutMs){
+  const ms = timeoutMs || 25000;
+  const errors = [];
+  /* 供應商 1：Puter.js 免費 AI（免金鑰、瀏覽器內直接跑，2026-12-15 實測 SDK 可載入） */
+  try{
+    if(!window.puter) await Promise.race([loadScript("https://js.puter.com/v2/"),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("puter-load-timeout")),12000))]);
+    if(window.puter?.ai?.chat){
+      const resp = await Promise.race([
+        window.puter.ai.chat(messages.map(m=>({role:m.role,content:String(m.content)}))),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error("puter-timeout")),ms))]);
+      const c = resp?.message?.content || resp?.text || (typeof resp==="string"?resp:"");
+      const text = Array.isArray(c) ? c.map(x=>x.text||"").join("") : String(c||"");
+      if(text.trim()) return text.trim();
+      throw new Error("puter-empty");
+    }
+    throw new Error("puter-unavailable");
+  }catch(e){ errors.push("puter:"+e.message); }
+  /* 供應商 2：LLM7 免費額度（CORS *，額度依 IP） */
+  try{
+    const res = await fetchTimeout("https://api.llm7.io/v1/chat/completions", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({model:"default", messages})
+    }, ms);
+    const text = await res.text();
+    if(!res.ok) throw new Error("llm7-"+res.status);
+    const j = JSON.parse(text);
+    const c = j.choices?.[0]?.message?.content;
+    if(c && String(c).trim()) return String(c).trim();
+    throw new Error("llm7-empty");
+  }catch(e){ errors.push("llm7:"+e.message); }
+  /* 供應商 3：Pollinations（2026-12-15 實測模型對應異常回 400，修復後自動可用） */
+  try{
+    const last = [...messages].reverse().find(m => m.role === "user");
+    const raw = String(last?.content || "");
+    const prompt = raw.length <= 1600 ? raw : raw.slice(0, 900) + "\n…\n" + raw.slice(-700);
+    const res = await fetchTimeout("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai-fast", {}, Math.min(ms,20000));
+    const text = await res.text();
+    if(!res.ok || aiRateLimited(text) || !text.trim() || text.trim().startsWith("{")) throw new Error("pollinations-"+res.status);
+    return text.trim();
+  }catch(e){ errors.push("pollinations:"+e.message); }
+  const err = new Error("ai-unavailable"); err.detail = errors.join(" / "); throw err;
+}
+function aiContextShort(){
+  const items = dayItems(currentDay);
+  const d = dayDate(currentDay);
+  const total = state.expenses.reduce((s,e) => s + (Number(e.amount)||0), 0);
+  const budget = Number(state.settings.budgetJPY) || 0;
+  return `福岡自由行 ${state.settings.startDate}~${state.settings.endDate}，${state.settings.members.map(m=>m.name).join("、")}同行。`
+    + `正在看 DAY ${currentDay}${d ? `（${d.getMonth()+1}/${d.getDate()} 週${WEEK[d.getDay()]}）` : ""}：`
+    + (items.length ? items.map(i => `${i.time} ${i.title}`).join("、") : "尚無安排") + "。"
+    + (weatherNow ? `福岡天氣 ${weatherNow.temp}°C ${weatherNow.desc}，降雨 ${weatherNow.rain}%。` : "")
+    + (budget ? `預算 ${moneyJPY(budget)} 已花 ${moneyJPY(total)} 剩 ${moneyJPY(budget-total)}。` : `已花 ${moneyJPY(total)}。`)
+    + `想去清單：${state.wishlist.slice(0,8).map(w=>w.title).join("、") || "無"}。`;
+}
+const AI_SYSTEM = "你是福岡自由行的旅遊助手，用繁體中文回答，簡潔實用、給具體店名地點與交通時間，不要編造不存在的店；不確定就說不確定。";
+
+/* ---------- AI 對話面板 ---------- */
+let aiHistory = [], aiBusy = false, aiLastFullPrompt = "";
+function aiMsgHtml(m){
+  const body = esc(m.content).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  if(m.role === "user") return `<div class="ai-msg user">${body}</div>`;
+  if(m.error) return `<div class="ai-msg err">${body}<div class="mini-btns">
+    <button class="ghost-btn" data-ai-retry>🔄 再試一次</button>
+    <button class="ghost-btn" data-ai-copy-last>📋 複製提問改貼 ChatGPT</button></div></div>`;
+  return `<div class="ai-msg bot">${body}</div>`;
+}
+function renderAiMessages(typing){
+  const box = $("#aiMessages"); if(!box) return;
+  const welcome = aiHistory.length ? "" :
+    `<div class="ai-msg bot">嗨！我是你的福岡 AI 助手 ✦\n我已經知道你 DAY ${currentDay} 的行程、天氣和預算，直接問我，或點上面的快捷按鈕。</div>`;
+  box.innerHTML = welcome + aiHistory.map(aiMsgHtml).join("")
+    + (typing ? `<div class="ai-msg bot"><span class="typing"><i></i><i></i><i></i></span> AI 思考中…</div>` : "");
+  box.scrollTop = box.scrollHeight;
+  box.querySelectorAll("[data-ai-retry]").forEach(b => b.addEventListener("click", () => {
+    aiHistory = aiHistory.filter(m => !m.error);
+    if(aiLastFullPrompt) sendAi(aiLastFullPrompt, null, true);
+  }));
+  box.querySelectorAll("[data-ai-copy-last]").forEach(b => b.addEventListener("click", () =>
+    copyText(aiLastFullPrompt || aiPrompt("route"), "提問已複製，貼給 ChatGPT 就能用")));
+}
+async function sendAi(fullText, displayText, isRetry){
+  if(aiBusy || !String(fullText || "").trim()) return;
+  aiBusy = true; aiLastFullPrompt = fullText;
+  $("#aiSendBtn").disabled = true;
+  if(!isRetry) aiHistory.push({role:"user", content: displayText || fullText, full: fullText});
+  renderAiMessages(true);
+  try{
+    const messages = [{role:"system", content: AI_SYSTEM + "\n" + aiContextShort()},
+      ...aiHistory.filter(m => !m.error).slice(-8).map(m => ({role:m.role, content: m.full || m.content}))];
+    const reply = await aiAsk(messages, 25000);
+    aiHistory.push({role:"assistant", content: reply});
+  }catch(e){
+    aiHistory.push({role:"assistant", error:true,
+      content:"AI 現在忙線或網路不穩（免費服務偶爾會這樣）😅\n可以等 30 秒再試一次，或複製提問貼給 ChatGPT。"});
+  }
+  aiBusy = false; $("#aiSendBtn").disabled = false;
+  renderAiMessages(false);
+}
+function openAiChat(autoPrompt, displayText){
+  const wrap = $("#aiWrap");
+  if(!wrap.classList.contains("open")){ wrap.classList.add("open"); lockScroll(); }
+  renderAiMessages(false);
+  if(autoPrompt) sendAi(autoPrompt, displayText);
+}
+function closeAiChat(){
+  const wrap = $("#aiWrap");
+  if(!wrap || !wrap.classList.contains("open")) return;
+  wrap.classList.remove("open"); unlockScroll();
+}
+const AI_CHIP_LABELS = {route:"🧭 優化今日路線", food:"🍜 附近美食", rain:"☔ 雨天備案", shop:"🛍️ 購物清單"};
+function aiChip(kind){
+  if(kind === "translate"){
+    openAiChat();
+    const input = $("#aiInput");
+    input.value = "請把這句翻成自然的日文，並附羅馬拼音：";
+    input.focus();
+    return;
+  }
+  openAiChat(aiPrompt(kind), AI_CHIP_LABELS[kind]);
+}
+
+/* ---------- 景點介紹：維基百科 zh→ja→en + AI 補亮點 ---------- */
+function introHtml(x){
+  if(!x || (!x.intro && !x.image)) return "";
+  const img = safeUrl(x.image);
+  return `<details class="spot-details"><summary>📖 景點介紹${x.introSource ? `（${esc(x.introSource)}）` : ""}</summary>
+    ${img ? `<img loading="lazy" src="${esc(img)}" alt="${esc(x.title || "")}">` : ""}
+    <div class="spot-body">${x.intro ? esc(x.intro) : ""}
+    ${(x.highlights || []).length ? `<ul>${x.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+    ${x.tips ? `<div class="note">💡 ${esc(x.tips)}</div>` : ""}</div></details>`;
+}
+async function wikiSummary(lang, title){
+  const res = await fetchTimeout(
+    `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, {}, 8000);
+  if(!res.ok) return null;
+  const j = await res.json();
+  if(!j.extract || j.type === "disambiguation") return null;
+  return {intro: String(j.extract).slice(0, 700),
+    image: j.thumbnail?.source || j.originalimage?.source || "",
+    sourceTitle: j.title || title};
+}
+async function fetchWiki(title){
+  const variants = [...new Set([title, title.split(/[→・|/]/)[0].trim()].filter(s => s.length >= 2))];
+  for(const lang of ["zh", "ja", "en"]){
+    for(const v of variants){
+      try{
+        const hit = await wikiSummary(lang, v);
+        if(hit) return {...hit, introSource: {zh:"中文維基百科", ja:"日文維基百科", en:"英文維基百科"}[lang]};
+      }catch(e){ /* 換下一個 */ }
+    }
+    /* 直接查不到時用搜尋 API，但結果必須與查詢互相包含，避免抓到不相關條目 */
+    try{
+      const q = variants[0];
+      const res = await fetchTimeout(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search`
+        + `&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`, {}, 8000);
+      if(!res.ok) continue;
+      const j = await res.json();
+      const cand = (j.query?.search || []).map(s => s.title)
+        .find(name => name.includes(q) || q.includes(name));
+      if(cand){
+        const hit = await wikiSummary(lang, cand);
+        if(hit) return {...hit, introSource: {zh:"中文維基百科", ja:"日文維基百科", en:"英文維基百科"}[lang]};
+      }
+    }catch(e){ /* 換下一個語言 */ }
+  }
+  return null;
+}
+function extractJson(text){
+  const m = String(text || "").match(/\{[\s\S]*\}/);
+  if(!m) return null;
+  try{ return JSON.parse(m[0]); }catch(e){ return null; }
+}
+async function fetchSpotIntro(title){
+  const wiki = await fetchWiki(title);
+  if(wiki){
+    let highlights = [], tips = "";
+    try{
+      const reply = await aiAsk([{role:"user", content:
+        `景點「${title}」（福岡）介紹：${wiki.intro.slice(0, 400)}\n`
+        + `請只回 JSON：{"highlights":["亮點1","亮點2","亮點3"],"tips":"一句實用小提醒"}，繁體中文，每點 30 字內。`}], 18000);
+      const j = extractJson(reply);
+      if(j){ highlights = (j.highlights || []).filter(h => typeof h === "string").slice(0, 3); tips = String(j.tips || ""); }
+    }catch(e){ /* AI 忙線就用介紹前幾句當亮點 */ }
+    if(!highlights.length)
+      highlights = wiki.intro.split("。").map(s => s.trim()).filter(s => s.length > 8).slice(0, 3);
+    return {intro: wiki.intro, image: wiki.image, highlights, tips, introSource: wiki.introSource};
+  }
+  /* 維基查不到（多半是店家）→ AI 生成 */
+  const reply = await aiAsk([{role:"user", content:
+    `請介紹福岡的「${title}」，只回 JSON：{"intro":"80字內介紹","highlights":["亮點1","亮點2","亮點3"],"tips":"一句實用小提醒"}，繁體中文。不確定細節就寫一般性描述，不要編造營業時間與價格。`}], 22000);
+  const j = extractJson(reply);
+  if(!j || !j.intro) throw new Error("intro-failed");
+  return {intro: String(j.intro).slice(0, 700), image: "",
+    highlights: (j.highlights || []).filter(h => typeof h === "string").slice(0, 3),
+    tips: String(j.tips || ""), introSource: "AI 生成"};
+}
+function spotFieldHtml(){
+  return `<div class="share-row" style="margin-top:12px">
+      <button type="button" class="ghost-btn" id="spotBtn">✨ 自動抓景點介紹</button>
+      <span class="note" style="align-self:center">輸入名稱後自動抓維基百科＋AI 亮點</span></div>
+    <div class="spot-preview" id="spotPreview"></div>`;
+}
+function bindSpotIntro(formSel, existing){
+  let cur = {intro: existing.intro || "", highlights: existing.highlights || [],
+    image: existing.image || "", tips: existing.tips || "", introSource: existing.introSource || ""};
+  const preview = $("#spotPreview"), btn = $("#spotBtn");
+  const titleInput = document.querySelector(formSel + ' input[name="title"]');
+  let fetching = false, debounce = null, lastFetched = "", fetchPromise = null;
+  function renderPreview(loading){
+    if(!preview) return;
+    if(loading){ preview.innerHTML = `<div class="spot-loading">🔍 正在抓介紹…（維基百科＋AI 亮點，約 5–20 秒）</div>`; return; }
+    if(!cur.intro && !cur.image){ preview.innerHTML = ""; return; }
+    preview.innerHTML = `<div class="spot-card">
+      ${safeUrl(cur.image) ? `<img loading="lazy" src="${esc(cur.image)}" alt="">` : ""}
+      <div class="spot-body">${esc(cur.intro)}
+      ${cur.highlights.length ? `<ul>${cur.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+      ${cur.tips ? `<div class="note">💡 ${esc(cur.tips)}</div>` : ""}
+      <div class="spot-src">來源：${esc(cur.introSource || "自動抓取")} · 儲存後同步給大家
+      <button type="button" class="ghost-btn" data-spot-clear style="margin-left:8px;padding:4px 10px">移除介紹</button></div>
+      </div></div>`;
+    const clear = preview.querySelector("[data-spot-clear]");
+    if(clear) clear.addEventListener("click", () => {
+      cur = {intro:"", highlights:[], image:"", tips:"", introSource:""}; lastFetched = ""; renderPreview(false);
+    });
+  }
+  async function doFetch(force){
+    const title = (titleInput?.value || "").trim();
+    if(title.length < 2 || fetching) return;
+    if(!force && (title === lastFetched || (title === (existing.title || "") && cur.intro))) return;
+    fetching = true; lastFetched = title;
+    if(btn) btn.disabled = true;
+    renderPreview(true);
+    fetchPromise = (async () => {
+      try{
+        cur = await fetchSpotIntro(title);
+        renderPreview(false);
+      }catch(e){
+        if(preview.isConnected)
+          preview.innerHTML = `<div class="spot-loading">抓不到介紹（AI 忙線或查無此地），不影響儲存；可以晚點在卡片上按「✨ 抓介紹」再試。</div>`;
+      }
+    })();
+    await fetchPromise;
+    fetching = false;
+    if(btn) btn.disabled = false;
+  }
+  if(btn) btn.addEventListener("click", () => doFetch(true));
+  if(titleInput) titleInput.addEventListener("input", () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => doFetch(false), 1100);
+  });
+  renderPreview(false);
+  const getter = () => cur;
+  getter.wait = () => fetchPromise || Promise.resolve();
+  return getter;
+}
+async function fetchIntroFor(collection, id, btn){
+  const target = state[collection].find(x => x.id === id);
+  if(!target || btn.disabled) return;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "抓取中…";
+  try{
+    Object.assign(target, await fetchSpotIntro(target.title));
+    logActivity(`幫「${target.title}」抓了景點介紹`);
+    saveState(); renderAll(); toast("介紹已加入 📖");
+  }catch(e){
+    btn.disabled = false; btn.textContent = old;
+    toast("抓不到介紹，晚點再試（AI 忙線）");
+  }
+}
+
+/* ---------- AI 智能排一天 ---------- */
+let pendingPlan = null;
+function openAiPlanner(){
+  openModal(`<form id="planForm"><h2>✨ AI 智能排一天</h2>
+    <p class="muted">依想去清單投票、天氣與現有行程，AI 排出一天的順序。先預覽，你確認才會加入。</p>
+    <div class="form-row">
+      <div><label>排哪一天</label><select name="day">${Array.from({length:numDays()},(_,i)=>
+        `<option value="${i+1}" ${i+1===currentDay?"selected":""}>DAY ${i+1}</option>`).join("")}</select></div>
+      <div><label>步調</label><select name="pace">
+        <option value="輕鬆">輕鬆（4 站內）</option><option value="充實" selected>充實（5–6 站）</option>
+        <option value="特種兵">特種兵（塞滿）</option></select></div>
+    </div>
+    <label>出發時間</label><input name="start" type="time" value="09:30">
+    <div id="planPreview"></div>
+    <div class="modal-actions"><button type="button" class="cancel" data-close>取消</button>
+    <button type="submit" class="save" id="planGenBtn">讓 AI 排排看</button></div></form>`);
+  $("#planForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(ev.target));
+    const day = Number(d.day), preview = $("#planPreview"), genBtn = $("#planGenBtn");
+    genBtn.disabled = true; genBtn.textContent = "AI 排程中…";
+    preview.innerHTML = `<div class="spot-loading" style="margin-top:16px"><span class="typing"><i></i><i></i><i></i></span> AI 正在看投票與天氣排順序…</div>`;
+    const wishes = [...state.wishlist].sort((a,b) => (b.votes?.length||0)-(a.votes?.length||0))
+      .map(w => `${w.title}（${w.votes?.length||0} 票${w.estCost ? "，約¥"+w.estCost : ""}）`).join("、") || "無";
+    const existing = dayItems(day).map(i => `${i.time} ${i.title}`).join("、") || "尚無安排";
+    const prompt = `${aiContextShort()}\n請幫我排 DAY ${day} 的行程：${d.start} 出發，步調「${d.pace}」。`
+      + `優先從想去清單挑高票地點：${wishes}。這天已有：${existing}（不要重複排已有的，可在空檔插入）。`
+      + `考慮交通順路、三餐與天氣。只回 JSON 陣列，不要其他文字：`
+      + `[{"time":"09:30","title":"地點名","category":"spot|food|transport|shopping|other","note":"一句提醒"}]`;
+    try{
+      const reply = await aiAsk([{role:"system", content: AI_SYSTEM}, {role:"user", content: prompt}], 25000);
+      const m = reply.match(/\[[\s\S]*\]/);
+      const arr = m ? JSON.parse(m[0]) : null;
+      const cats = ["spot","food","transport","shopping","hotel","ticket","other"];
+      const items = (Array.isArray(arr) ? arr : [])
+        .filter(x => x && x.title)
+        .map(x => ({time: /^\d{1,2}:\d{2}$/.test(x.time || "") ? x.time.padStart(5,"0") : "10:00",
+          title: String(x.title).slice(0, 60),
+          category: cats.includes(x.category) ? x.category : "spot",
+          note: String(x.note || "").slice(0, 120)}))
+        .sort((a,b) => a.time.localeCompare(b.time));
+      if(!items.length) throw new Error("plan-empty");
+      pendingPlan = {day, items};
+      preview.innerHTML = `<label>預覽（取消勾選就不加入）</label>` + items.map((x,i) =>
+        `<div class="plan-item"><input type="checkbox" data-plan-idx="${i}" checked>
+         <div><b>${esc(x.time)} ${categoryIcons[x.category] || "✨"} ${esc(x.title)}</b>
+         ${x.note ? `<div class="note">${esc(x.note)}</div>` : ""}</div></div>`).join("")
+        + `<div class="modal-actions"><button type="button" class="save" id="planConfirmBtn">✅ 確認加入 DAY ${day}</button></div>`;
+      $("#planConfirmBtn").addEventListener("click", () => {
+        const picked = [...preview.querySelectorAll("[data-plan-idx]:checked")]
+          .map(c => pendingPlan.items[Number(c.dataset.planIdx)]);
+        if(!picked.length){ toast("至少勾選一站"); return; }
+        let order = Math.max(-1, ...state.items.filter(i => i.day === pendingPlan.day).map(i => i.order ?? -1)) + 1;
+        picked.forEach(x => {
+          const wish = state.wishlist.find(w => w.title === x.title);
+          state.items.push({id: uid(), day: pendingPlan.day, order: order++, ...x,
+            intro: wish?.intro || "", highlights: wish?.highlights || [],
+            image: wish?.image || "", tips: wish?.tips || "", introSource: wish?.introSource || ""});
+        });
+        currentDay = pendingPlan.day;
+        logActivity(`用 AI 智能排程加入了 DAY ${pendingPlan.day} 的 ${picked.length} 站`);
+        pendingPlan = null;
+        saveState(); renderAll(); closeModal(); toast(`已加入 ${picked.length} 站到 DAY ${currentDay} ✨`);
+      });
+    }catch(e){
+      preview.innerHTML = `<div class="spot-loading" style="margin-top:16px">AI 忙線，排不出來 😅
+        <div style="margin-top:10px"><button type="button" class="ghost-btn" id="planCopyBtn">📋 複製提問改貼 ChatGPT</button></div></div>`;
+      const cb = $("#planCopyBtn");
+      if(cb) cb.addEventListener("click", () => copyText(prompt, "提問已複製"));
+    }
+    genBtn.disabled = false; genBtn.textContent = "重新排一次";
+  });
+}
+
+/* ---------- 交通卡餘額（同步） ---------- */
+function renderIc(){
+  const el = $("#icCard"); if(!el) return;
+  state.icCards = state.icCards || {};
+  el.innerHTML = state.settings.members.map(m => {
+    const bal = Number(state.icCards[m.id]) || 0;
+    return `<div class="ic-row">
+      <span style="font-weight:800;min-width:86px">${avatarHtml(m,26)}${esc(m.name)}</span>
+      <span class="ic-bal ${bal < 500 ? "ic-low" : ""}">${moneyJPY(bal)}</span>
+      ${bal < 500 ? `<span class="tag pri-high">餘額偏低</span>` : ""}
+      <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="ic-btn" data-ic-add="${m.id}:1000">＋¥1,000</button>
+        <button class="ic-btn" data-ic-add="${m.id}:3000">＋¥3,000</button>
+        <button class="ic-btn" data-ic-add="${m.id}:-260">🚇 −¥260</button>
+        <button class="ic-btn" data-ic-set="${m.id}">設定</button>
+      </span></div>`;
+  }).join("") + `<div class="note" style="margin-top:10px">地鐵博多↔天神約 ¥210、博多↔福岡機場 ¥260（估計），實際以閘門顯示為準。</div>`;
+}
+function adjustIc(memberId, delta){
+  state.icCards = state.icCards || {};
+  state.icCards[memberId] = Math.max(0, (Number(state.icCards[memberId]) || 0) + delta);
+  saveState(); renderIc();
+  if(state.icCards[memberId] < 500) toast(`${memberName(memberId)} 的交通卡餘額剩 ${moneyJPY(state.icCards[memberId])}，記得加值`);
+}
+function setIcPrompt(memberId){
+  const v = prompt(`${memberName(memberId)} 的交通卡目前餘額（¥）？`, String(state.icCards?.[memberId] || 0));
+  if(v === null) return;
+  const n = Number(String(v).replace(/[^\d]/g, ""));
+  if(!Number.isFinite(n)){ toast("請輸入數字"); return; }
+  state.icCards = state.icCards || {};
+  state.icCards[memberId] = Math.max(0, n);
+  saveState(); renderIc(); toast("餘額已更新");
+}
+
+/* ---------- 免稅試算 ---------- */
+function updateTaxFree(){
+  const input = $("#taxFreeJpy"), out = $("#taxFreeOut");
+  if(!input || !out) return;
+  const incl = Number(input.value) || 0;
+  const rate = Number($("#taxFreeRate")?.value) || 0.10;
+  if(!(incl > 0)){
+    out.textContent = "輸入含稅價格，這裡會顯示免稅價、省下多少與台幣換算。免稅通常需單店滿 ¥5,000（未稅）並出示護照。";
+    return;
+  }
+  const excl = Math.round(incl / (1 + rate)), saved = incl - excl;
+  out.innerHTML = `免稅價 <b style="font-size:19px">${moneyJPY(excl)}</b>（約 ${moneyTWD(excl * exchangeRate)}）`
+    + `<br>省下 <b style="color:var(--green)">${moneyJPY(saved)}</b>（約 ${moneyTWD(saved * exchangeRate)}）`
+    + ` · 含稅價約 ${moneyTWD(incl * exchangeRate)}`
+    + (excl < 5000 ? `<br><span style="color:var(--red)">未稅未滿 ¥5,000，通常還不能免稅，再湊一點。</span>` : `<br>已達 ¥5,000 免稅門檻 ✅ 記得帶護照。`);
+}
+
+/* ---------- 照片牆 ---------- */
+function renderPhotoWall(){
+  const el = $("#photoWall"); if(!el) return;
+  const photos = [];
+  Object.entries(state.journal || {}).sort((a,b) => Number(a[0]) - Number(b[0])).forEach(([day, j]) => {
+    String(j?.photos || "").split(/\s+/).map(safeUrl).filter(Boolean)
+      .forEach(u => photos.push({day, u}));
+  });
+  el.innerHTML = photos.length
+    ? `<div class="photo-wall">${photos.map(p =>
+        `<figure><a href="${esc(p.u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(p.u)}" alt="DAY ${esc(p.day)} 照片"></a><figcaption>DAY ${esc(p.day)}</figcaption></figure>`).join("")}</div>`
+    : `<div class="empty">${pixelEmpty("還沒有照片。在每天的旅行日記貼上照片連結，就會匯集到這裡。")}</div>`;
+}
+
+/* ---------- v4 事件綁定 ---------- */
+$("#aiFab").addEventListener("click", () => openAiChat());
+const aiOpenBtn = $("#aiOpenBtn");
+if(aiOpenBtn) aiOpenBtn.addEventListener("click", () => openAiChat());
+$("#aiCloseBtn").addEventListener("click", closeAiChat);
+$("#aiWrap").addEventListener("click", ev => { if(ev.target === $("#aiWrap")) closeAiChat(); });
+document.querySelectorAll("[data-ai-chip]").forEach(b =>
+  b.addEventListener("click", () => aiChip(b.dataset.aiChip)));
+$("#aiForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const input = $("#aiInput"), text = input.value.trim();
+  if(!text) return;
+  input.value = "";
+  sendAi(text);
+});
+$("#aiInput").addEventListener("keydown", ev => {
+  if(ev.key === "Enter" && !ev.shiftKey && !ev.isComposing){
+    ev.preventDefault(); $("#aiForm").requestSubmit();
+  }
+});
+$("#aiCopyBtn").addEventListener("click", () =>
+  copyText(aiLastFullPrompt || aiPrompt("route"), "提問已複製，貼給 ChatGPT 就能用"));
+$("#aiClearBtn").addEventListener("click", () => { aiHistory = []; renderAiMessages(false); });
+$("#aiPlanBtn").addEventListener("click", openAiPlanner);
+$("#taxFreeJpy").addEventListener("input", updateTaxFree);
+$("#taxFreeRate").addEventListener("change", updateTaxFree);
+
+
+
+/* ===== v5 enhancements: undo / haptics / shortcuts / print / pull-refresh ===== */
+(function(){
+  const buzz = ms => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
+  document.addEventListener("pointerdown", ev => {
+    if(ev.pointerType === "touch" && ev.target.closest("button")) buzz(8);
+  }, {passive:true});
+
+  // Undo delete: wrap confirmDelete with snapshot restore
+  const toastEl = $("#toast");
+  let undoTimer = null;
+  window.__toastUndo = function(msg, restore){
+    clearTimeout(undoTimer);
+    toastEl.innerHTML = "";
+    const span = document.createElement("span"); span.textContent = msg;
+    const btn = document.createElement("button"); btn.className = "undo-btn"; btn.textContent = "復原";
+    btn.addEventListener("click", () => {
+      clearTimeout(undoTimer); toastEl.classList.remove("show");
+      restore(); saveState(); renderAll(); toast("已復原"); buzz(15);
+    });
+    toastEl.append(span, btn);
+    toastEl.classList.add("show");
+    undoTimer = setTimeout(() => toastEl.classList.remove("show"), 6000);
+  };
+  confirmDelete = function(msg, action){
+    if(!confirm(msg)) return;
+    const snapshot = JSON.stringify({
+      items: state.items, wishlist: state.wishlist, tickets: state.tickets,
+      expenses: state.expenses, packing: state.packing
+    });
+    action(); saveState(); renderAll(); buzz(20);
+    window.__toastUndo("已刪除", () => {
+      const snap = JSON.parse(snapshot);
+      state.items = snap.items; state.wishlist = snap.wishlist;
+      state.tickets = snap.tickets; state.expenses = snap.expenses;
+      if(snap.packing) state.packing = snap.packing;
+    });
+  };
+
+  // Print / PDF
+  const printBtn = $("#printBtn");
+  if(printBtn) printBtn.addEventListener("click", () => { switchTab("itinerary"); setTimeout(() => window.print(), 120); });
+
+  // Keyboard shortcuts (desktop): 1-5 tabs, n new, / search, ? help
+  const tabKeys = ["itinerary","tickets","packing","info","expenses"];
+  document.addEventListener("keydown", ev => {
+    const t = ev.target;
+    if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    if(ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if(ev.key >= "1" && ev.key <= "5") switchTab(tabKeys[Number(ev.key) - 1]);
+    else if(ev.key === "n" || ev.key === "N"){ const f = $("#fab"); if(f && !f.classList.contains("hidden")) f.click(); }
+    else if(ev.key === "/"){ ev.preventDefault(); switchTab("itinerary"); const si = $("#searchInput"); if(si) si.focus({preventScroll:true}); }
+    else if(ev.key === "?") toast("快捷鍵：1–5 切換分頁 · N 新增 · / 搜尋 · Esc 關閉");
+  });
+
+  // Pull-to-refresh (touch, at top, pull down > 90px)
+  let ptrY = null, ptrArmed = false;
+  document.addEventListener("touchstart", ev => {
+    ptrY = (window.scrollY <= 0 && ev.touches.length === 1) ? ev.touches[0].clientY : null;
+    ptrArmed = false;
+  }, {passive:true});
+  document.addEventListener("touchmove", ev => {
+    if(ptrY === null) return;
+    const dy = ev.touches[0].clientY - ptrY;
+    if(dy > 90 && !ptrArmed){ ptrArmed = true; buzz(12); toast("放開重新整理"); }
+  }, {passive:true});
+  document.addEventListener("touchend", () => {
+    if(ptrArmed) location.reload();
+    ptrY = null; ptrArmed = false;
+  }, {passive:true});
+})();
 
 renderAll();
 if(!myName) setTimeout(() => openIdentity(true), 600);
