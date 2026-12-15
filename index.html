@@ -1047,7 +1047,7 @@ html[data-theme="dark"]{--red:#ff8a7a;--green:#7fd8a4;--blue:#8fc3f0;--gold:#e8c
   </section>
 
   <section id="tab-packing" class="hidden">
-    <div class="section-head"><div><h2>行李清單</h2><p>每個人自己的清單分開勾，共用物品放「共用」</p></div><button class="small-btn" data-add="pack">＋ 新增</button></div>
+    <div class="section-head"><div><h2>行李清單</h2><p>每個人自己的清單，新成員加入會自動套用基本清單</p></div><button class="small-btn" data-add="pack">＋ 新增</button></div>
     <div class="voter-row" id="packOwnerRow"></div>
     <div class="card">
       <div class="pack-progress">
@@ -1203,11 +1203,17 @@ const SPOT_COORDS = [
   [/門司港/, 33.9447, 130.9625], [/海之中道/, 33.6636, 130.3620],
   [/lalaport|ららぽーと/i, 33.5686, 130.4388], [/運河城|キャナル/, 33.5897, 130.4113]
 ];
+const DEFAULT_PACK_TEMPLATE = [
+  ["護照","證件"],["Visit Japan Web QR 截圖","證件"],["日圓現金","錢包"],["信用卡（海外回饋）","錢包"],
+  ["手機充電線","3C"],["行動電源","3C"],["eSIM／漫遊開通","3C"],["轉接頭（日本 A 型）","3C"],
+  ["換洗衣物","衣物"],["薄外套","衣物"],["好走的鞋","衣物"],["摺疊傘","日常"],
+  ["牙刷牙膏","盥洗"],["保養品分裝","盥洗"],["常備藥","日常"],["購物袋／行李秤","日常"]
+].map(([name,cat]) => ({name, cat}));
 const defaultState = {
   settings: {
     title: "FUKUOKA TRIP", startDate: "2027-05-15", endDate: "2027-05-21",
     manualRate: 0.21, budgetJPY: 150000,
-    members: [{id:"m1",name:"我"},{id:"m2",name:"女友"},{id:"m3",name:"朋友"}]
+    members: [{id:"m1",name:"我",packSeeded:true},{id:"m2",name:"女友",packSeeded:true},{id:"m3",name:"朋友",packSeeded:true}]
   },
   items: [
     {id:uid(),day:1,time:"10:00",category:"transport",title:"抵達福岡機場 → 博多駅",note:"搭地鐵空港線約 5 分鐘到博多，先寄放行李。",lat:33.5897,lng:130.4207},
@@ -1228,12 +1234,9 @@ const defaultState = {
     {id:uid(),title:"糸島",note:"看海、咖啡店與夕陽",votes:[],estCost:4000},
     {id:uid(),title:"中洲屋台",note:"晚上吃拉麵與串燒",votes:[],estCost:3000}
   ],
-  packing: [
-    ["護照","證件"],["Visit Japan Web QR 截圖","證件"],["日圓現金","錢包"],["信用卡（海外回饋）","錢包"],
-    ["手機充電線","3C"],["行動電源","3C"],["eSIM／漫遊開通","3C"],["轉接頭（日本 A 型）","3C"],
-    ["換洗衣物","衣物"],["薄外套","衣物"],["好走的鞋","衣物"],["摺疊傘","日常"],
-    ["牙刷牙膏","盥洗"],["保養品分裝","盥洗"],["常備藥","日常"],["購物袋／行李秤","日常"]
-  ].map(([name,cat]) => ({id:uid(), name, cat, done:false}))
+  packTemplate: DEFAULT_PACK_TEMPLATE,
+  packing: ["m1","m2","m3"].flatMap(ownerId =>
+    DEFAULT_PACK_TEMPLATE.map(({name,cat}) => ({id:uid(), name, cat, done:false, ownerId})))
 };
 
 const clone = v => { try{ return structuredClone(v); }catch(e){ return JSON.parse(JSON.stringify(v)); } };
@@ -1294,6 +1297,10 @@ function normalizeState(raw){
         ? Object.fromEntries(Object.entries(w.reactions).filter(([,v])=>Array.isArray(v)).map(([k,v])=>[k,[...new Set(v.map(String))]])) : {}})) : base.wishlist,
     /* 空陣列是使用者刻意刪光，必須保留，不可還原預設清單 */
     packing: packing ? packing.map(x => ({...x, id:safeId(x.id), name:String(x.name||"項目").slice(0,80), cat:String(x.cat||"").slice(0,20), done:!!x.done, ownerId:typeof x.ownerId==="string"&&x.ownerId?x.ownerId.slice(0,64):"shared"})) : base.packing,
+    packTemplate: Array.isArray(raw.packTemplate)
+      ? raw.packTemplate.filter(x => x && typeof x === "object" && String(x.name||"").trim())
+          .map(x => ({name:String(x.name).trim().slice(0,80), cat:String(x.cat||"").slice(0,20)}))
+      : null,
     journal: (raw.journal && typeof raw.journal === "object" && !Array.isArray(raw.journal))
       ? Object.fromEntries(Object.entries(raw.journal).filter(([k,v])=>/^(?:[1-9]|1[0-4])$/.test(k)&&v&&typeof v==="object")
           .map(([k,v])=>[k,{mood:String(v.mood||"").slice(0,20),note:String(v.note||"").slice(0,5000),photos:String(v.photos||"").slice(0,2000)}])) : {},
@@ -1335,12 +1342,13 @@ const AVATARS = [
  {id:"daruma",name:"達摩",bg:"#fbe0d8",pal:{a:"#c8503f",b:"#f7e8d0",c:"#333"},px:["..aaaaaa..",".aaaaaaaa.","aabbbbbbaa","abcaaaacba","aabbbbbbaa","aaabbbbaaa","aaaaaaaaaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa.."]}
 ];
 const MEMBER_COLORS = ["#b98a3e","#c8503f","#2f6fb2","#2e7d4f","#8a5fb0","#d97b2f"];
+let packMigrationChanged = false;
 function ensureMembers(){
   let ms = Array.isArray(state.settings.members) ? state.settings.members.filter(m => m && (typeof m === "string" || typeof m === "object")) : [];
   ms = ms.map((m,i) => typeof m === "string"
     ? {id:"m"+(i+1), name:m.trim() || ("成員"+(i+1)), color:MEMBER_COLORS[i%6], avatar:AVATARS[i%AVATARS.length].id}
     : {id:safeId(m.id), name:String(m.name||"").trim() || ("成員"+(i+1)), color:/^#[0-9a-f]{6}$/i.test(m.color||"")?m.color:MEMBER_COLORS[i%6],
-       avatar:AVATARS.some(a=>a.id===m.avatar)?m.avatar:AVATARS[i%AVATARS.length].id});
+       avatar:AVATARS.some(a=>a.id===m.avatar)?m.avatar:AVATARS[i%AVATARS.length].id, packSeeded:!!m.packSeeded});
   const seenIds = new Set();
   ms.forEach((m,i) => { if(seenIds.has(m.id)) m.id = "m" + (i+1) + "_" + uid().slice(0,4); seenIds.add(m.id); });
   if(!ms.length) ms = [{id:"m1",name:"我",color:MEMBER_COLORS[0]}];
@@ -1363,6 +1371,32 @@ function ensureMembers(){
   const ic = {}; Object.entries(state.icCards||{}).forEach(([k,v]) => { const id = fixId(k); if(isMember(id)) ic[id] = Math.max(0,Number(v)||0); });
   state.icCards = ic;
   state.items.forEach((it,i) => { if(it.order == null) it.order = i; });
+  /* 行李：舊「共用」清單轉成新成員自動套用的基本模板，並複製給每位現有成員後刪除共用 */
+  const memberIds = ms.map(m => m.id);
+  const sharedItems = state.packing.filter(p => !p.ownerId || p.ownerId === "shared");
+  const orphanItems = state.packing.filter(p => p.ownerId && p.ownerId !== "shared" && !memberIds.includes(p.ownerId));
+  let template = Array.isArray(state.packTemplate)
+    ? state.packTemplate.filter(x => x && String(x.name||"").trim())
+        .map(x => ({name:String(x.name).trim(), cat:String(x.cat||"")}))
+    : [];
+  const templateNames = new Set(template.map(x => x.name));
+  sharedItems.forEach(p => {
+    if(!templateNames.has(p.name)){ template.push({name:p.name, cat:p.cat || ""}); templateNames.add(p.name); }
+  });
+  if(JSON.stringify(state.packTemplate) !== JSON.stringify(template)) packMigrationChanged = true;
+  state.packTemplate = template;
+  if(sharedItems.length || orphanItems.length){
+    state.packing = state.packing.filter(p => memberIds.includes(p.ownerId));
+    ms.forEach(m => applyPackTemplate(m));
+    packMigrationChanged = true;
+  }else{
+    ms.forEach(m => {
+      if(m.packSeeded) return;
+      if(state.packing.some(p => p.ownerId === m.id)) m.packSeeded = true;
+      else applyPackTemplate(m);
+      packMigrationChanged = true;
+    });
+  }
 }
 ensureMembers();
 let myName = lsGet("fukuoka-myName") || "";
@@ -1431,6 +1465,10 @@ function applyRemote(remote){
     }
     lsSet(STORAGE_KEY, JSON.stringify(state));
     renderAll();
+    if(packMigrationChanged){
+      packMigrationChanged = false;
+      setTimeout(() => saveState(), 0);
+    }
   }finally{ applyingRemote = false; }
 }
 window.addEventListener("pagehide", () => {
@@ -1752,14 +1790,26 @@ function renderTickets(){
 }
 let currentPackOwner = null;
 const PACK_PRESET = [["護照","證件"],["Visit Japan Web QR 截圖","證件"],["日圓現金","錢包"],["信用卡（海外回饋）","錢包"],["手機充電線","3C"],["行動電源","3C"],["eSIM／漫遊開通","3C"],["換洗衣物","衣物"],["薄外套","衣物"],["好走的鞋","衣物"],["摺疊傘","日常"],["牙刷牙膏","盥洗"],["保養品分裝","盥洗"],["常備藥","日常"]];
-function packOwnerOf(p){ return (p.ownerId==="shared" || state.settings.members.some(m=>m.id===p.ownerId)) ? p.ownerId : "shared"; }
+function applyPackTemplate(member){
+  if(!member) return;
+  const existing = new Set(state.packing.filter(p => p.ownerId === member.id).map(p => p.name));
+  const hash = s => { let h = 0; for(const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+  (Array.isArray(state.packTemplate) ? state.packTemplate : []).forEach(item => {
+    if(existing.has(item.name)) return;
+    state.packing.push({id:`pk_${member.id}_${hash(item.name)}`.slice(0,64),
+      name:item.name, cat:item.cat || "", done:false, ownerId:member.id});
+    existing.add(item.name);
+  });
+  member.packSeeded = true;
+}
+function packOwnerOf(p){ return state.settings.members.some(m=>m.id===p.ownerId) ? p.ownerId : null; }
 function renderPacking(){
-  if(!currentPackOwner || (currentPackOwner!=="shared" && !state.settings.members.some(m=>m.id===currentPackOwner)))
-    currentPackOwner = (me()||{}).id || "shared";
-  const owners = [{id:"shared",name:"共用",shared:true}, ...state.settings.members];
+  if(!currentPackOwner || !state.settings.members.some(m=>m.id===currentPackOwner))
+    currentPackOwner = (me()||state.settings.members[0]||{}).id;
+  const owners = state.settings.members;
   const stat = id => { const l=state.packing.filter(p=>packOwnerOf(p)===id); return {done:l.filter(p=>p.done).length,total:l.length}; };
   $("#packOwnerRow").innerHTML = owners.map(o => { const st=stat(o.id);
-    return `<button class="chip ${o.id===currentPackOwner?"active":""}" data-pack-owner="${o.id}">${o.shared?"🧳":avatarHtml(o,24)}${esc(o.name)} ${st.done}/${st.total}</button>`; }).join("");
+    return `<button class="chip ${o.id===currentPackOwner?"active":""}" data-pack-owner="${o.id}">${avatarHtml(o,24)}${esc(o.name)} ${st.done}/${st.total}</button>`; }).join("");
   document.querySelectorAll("[data-pack-owner]").forEach(b=>b.addEventListener("click",()=>{ currentPackOwner=b.dataset.packOwner; renderPacking(); }));
   const mine = state.packing.filter(p=>packOwnerOf(p)===currentPackOwner);
   const total=mine.length, done=mine.filter(p=>p.done).length;
@@ -1767,9 +1817,9 @@ function renderPacking(){
   const pct = total ? Math.round(done/total*100) : 0;
   $("#packRing").style.setProperty("--p", pct);
   $("#packPct").textContent = pct + "%";
-  const ownerName = currentPackOwner==="shared" ? "共用清單" : memberName(currentPackOwner)+" 的清單";
+  const ownerName = memberName(currentPackOwner)+" 的清單";
   $("#packSummary").textContent = total ? `${ownerName}：已打包 ${done} / ${total} 項（全體 ${allDone}/${allTotal}）` : `${ownerName}是空的`;
-  $("#packHint").textContent = pct===100&&total ? "這份清單全部打包完成 ✈️" : "每個人勾自己的，不會互相干擾；共用物品放共用清單。";
+  $("#packHint").textContent = pct===100&&total ? "這份清單全部打包完成 ✈️" : "每個人勾自己的；新成員加入會自動套用基本清單，再自己加個人物品。";
   $("#packList").innerHTML = (mine.length ? mine.map(p => `
     <div class="pack-item ${p.done?"done":""}">
       <button class="pack-check" data-pack-toggle="${p.id}" aria-label="勾選">${p.done ? "✓" : ""}</button>
@@ -1779,20 +1829,12 @@ function renderPacking(){
     </div>`).join("") : `<div class="empty"><span class="big">🧳</span>這份清單還沒有項目。</div>`)
     + `<div class="share-row" style="margin-top:12px">
         <button class="ghost-btn" id="packPresetBtn">📋 加入預設清單到這份</button>
-        ${currentPackOwner!=="shared"&&state.packing.some(p=>packOwnerOf(p)==="shared")?`<button class="ghost-btn" id="packCopySharedBtn">複製共用清單過來</button>`:""}
       </div>`;
   const presetBtn=$("#packPresetBtn");
   if(presetBtn) presetBtn.addEventListener("click",()=>{
     const existing=new Set(mine.map(p=>p.name));
     PACK_PRESET.filter(([n])=>!existing.has(n)).forEach(([name,cat])=>state.packing.push({id:uid(),name,cat,done:false,ownerId:currentPackOwner}));
     saveState(); renderPacking(); toast("預設清單已加入");
-  });
-  const copyBtn=$("#packCopySharedBtn");
-  if(copyBtn) copyBtn.addEventListener("click",()=>{
-    const existing=new Set(mine.map(p=>p.name));
-    state.packing.filter(p=>packOwnerOf(p)==="shared"&&!existing.has(p.name))
-      .forEach(p=>state.packing.push({id:uid(),name:p.name,cat:p.cat,done:false,ownerId:currentPackOwner}));
-    saveState(); renderPacking(); toast("已複製共用清單");
   });
 }
 function calculateBalances(){
@@ -2132,7 +2174,6 @@ function openTicketForm(id){
 function openPackForm(){
   openModal(`<form id="packForm"><h2>新增行李項目</h2>
     <label>誰的清單</label><select name="ownerId">
-      <option value="shared" ${currentPackOwner==="shared"?"selected":""}>🧳 共用</option>
       ${state.settings.members.map(m=>`<option value="${m.id}" ${currentPackOwner===m.id?"selected":""}>${esc(m.name)}</option>`).join("")}
     </select>
     <label>項目名稱</label><input name="name" required placeholder="例如：泳衣">
@@ -2144,7 +2185,8 @@ function openPackForm(){
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(ev.target));
     if(!String(d.name||"").trim()){ toast("項目不能空白"); return; }
-    state.packing.push({id:uid(), name:d.name.trim(), cat:d.cat, done:false, ownerId:d.ownerId||"shared"}); currentPackOwner=d.ownerId||"shared";
+    const ownerId = state.settings.members.some(m=>m.id===d.ownerId) ? d.ownerId : state.settings.members[0].id;
+    state.packing.push({id:uid(), name:d.name.trim(), cat:d.cat, done:false, ownerId}); currentPackOwner=ownerId;
     saveState(); renderPacking(); closeModal(); toast("已加入行李清單");
   });
 }
@@ -2215,6 +2257,7 @@ function openIdentity(firstTime){
       if(state.settings.members.length >= 6){ toast("成員最多 6 位，請先在設定移除一位"); return; }
       member = {id:uid(), name, avatar, color:MEMBER_COLORS[state.settings.members.length%6]};
       state.settings.members.push(member);
+      applyPackTemplate(member);
     }
     myName = name; myId = member.id; currentVoter = member.id;
     lsSet("fukuoka-myName", myName);
@@ -2259,9 +2302,11 @@ function openSettings(){
     const name = prompt("新成員的名字？");
     if(!name || !name.trim()) return;
     if(state.settings.members.some(m=>m.name===name.trim())){ toast("已經有這個名字了"); return; }
-    state.settings.members.push({id:uid(), name:name.trim().slice(0,12),
+    const newMember = {id:uid(), name:name.trim().slice(0,12),
       avatar:AVATARS[state.settings.members.length%AVATARS.length].id,
-      color:MEMBER_COLORS[state.settings.members.length%6]});
+      color:MEMBER_COLORS[state.settings.members.length%6]};
+    state.settings.members.push(newMember);
+    applyPackTemplate(newMember);
     logActivity("新增了成員「"+name.trim()+"」");
     saveState(); renderAll(); openSettings();
   });
@@ -2269,12 +2314,12 @@ function openSettings(){
     $("#memberAvatar_"+b.dataset.memberAvatar).classList.toggle("hidden")));
   document.querySelectorAll("[data-member-remove]").forEach(b => b.addEventListener("click", () => {
     const m = state.settings.members[Number(b.dataset.memberRemove)];
-    if(!confirm(`確定移除「${m.name}」嗎？他的投票會被清除，記帳會改由第一位成員代付。`)) return;
+    if(!confirm(`確定移除「${m.name}」嗎？他的投票與行李清單會被清除，記帳會改由第一位成員代付。`)) return;
     const fallback = state.settings.members.find(x=>x.id!==m.id);
     state.wishlist.forEach(w => { w.votes = (w.votes||[]).filter(id=>id!==m.id);
       Object.keys(w.reactions||{}).forEach(k => w.reactions[k] = (w.reactions[k]||[]).filter(id=>id!==m.id)); });
     if(state.icCards) delete state.icCards[m.id];
-    state.packing.forEach(p=>{ if(p.ownerId===m.id) p.ownerId="shared"; });
+    state.packing = state.packing.filter(p => p.ownerId !== m.id);
     state.expenses.forEach(e => { if(e.payerId===m.id) e.payerId=fallback.id;
       e.splitAmong = (e.splitAmong||[]).filter(id=>id!==m.id); if(!e.splitAmong.length) e.splitAmong=[fallback.id]; });
     state.settings.members = state.settings.members.filter(x=>x.id!==m.id);
