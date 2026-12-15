@@ -25,14 +25,14 @@ html[data-theme="dark"]{
   --dark:#f2ead9;--shadow:0 18px 44px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Microsoft JhengHei",sans-serif;
   background:
     radial-gradient(1100px 520px at 85% -120px,rgba(217,184,120,.35),transparent 60%),
     radial-gradient(800px 460px at -10% 12%,rgba(185,138,62,.14),transparent 55%),
     linear-gradient(180deg,var(--bg),var(--bg2));
-  min-height:100vh;transition:background .4s,color .4s}
-button,input,select,textarea{font:inherit}
+  min-height:100dvh;transition:background .4s,color .4s}
+button,input,select,textarea{font:inherit}input,select,textarea{font-size:16px}body{touch-action:manipulation;overflow-wrap:break-word}
 button{cursor:pointer;transition:transform .15s ease,opacity .15s ease}
 button:active{transform:scale(.96)}
 a{color:var(--gold)}
@@ -223,7 +223,7 @@ html[data-theme="dark"] .nav-btn.active{background:linear-gradient(160deg,var(--
 .modal-wrap{position:fixed;inset:0;background:rgba(20,17,12,.5);backdrop-filter:blur(6px);display:none;
   align-items:flex-end;justify-content:center;z-index:50}
 .modal-wrap.open{display:flex}
-.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--card-solid);color:var(--ink);
+.modal{width:min(760px,100%);max-height:92dvh;overscroll-behavior:contain;overflow:auto;background:var(--card-solid);color:var(--ink);
   border-radius:32px 32px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom));animation:rise .35s ease both}
 .modal h2{margin:0 0 6px;font-size:23px;font-weight:850}
 label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:16px 0 7px;letter-spacing:.03em}
@@ -253,6 +253,64 @@ textarea{min-height:92px;resize:vertical}
   .timeline::before{left:65px}
   .tl-time{width:50px;font-size:13px}
 }
+
+/* ===== v3 premium pixel editorial ===== */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.app{position:relative;z-index:2}
+h1,h2,.item-title,.total,.temp{font-family:Georgia,"Songti TC","Noto Serif TC",serif}
+.hero{border:1px solid rgba(217,184,120,.35)}
+.hero h1{text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.pixel-line{height:8px;margin:16px 0 0;background:
+ repeating-linear-gradient(90deg,var(--gold2) 0 8px,transparent 8px 16px,var(--gold) 16px 24px,transparent 24px 32px);opacity:.5;image-rendering:pixelated}
+.card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.55)}
+html[data-theme="dark"] .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06)}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.dash-box{border:1px solid var(--line);background:var(--card-solid);border-radius:22px;padding:15px;min-width:0}
+.dash-box small{display:block;color:var(--muted);font-size:11px;letter-spacing:.16em;font-weight:800;margin-bottom:6px}
+.dash-box b{font-size:17px;line-height:1.4;display:block;word-break:break-word}
+.dash-box span{color:var(--muted);font-size:13px;line-height:1.55}
+.map-frame{width:100%;height:300px;border:0;border-radius:22px;display:block;background:var(--line)}
+.travel-est{display:flex;align-items:center;gap:8px;margin:2px 0 2px 88px;color:var(--muted);font-size:12.5px;font-weight:700}
+.travel-est::before{content:"";width:26px;border-top:2px dotted var(--gold2)}
+.tag{display:inline-block;font-size:11px;font-weight:850;letter-spacing:.06em;border-radius:999px;padding:4px 9px;margin:8px 6px 0 0;background:rgba(217,184,120,.2);color:var(--gold)}
+.tag.pri-high{background:rgba(200,80,63,.16);color:var(--red)}
+.tag.pri-mid{background:rgba(217,184,120,.22);color:var(--gold)}
+.tag.pri-low{background:rgba(47,111,178,.14);color:var(--blue)}
+.journal-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;margin-top:12px}
+.journal-photos a{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:var(--line)}
+.journal-photos img{width:100%;height:100%;object-fit:cover;display:block}
+.mood-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.emergency{border:1.5px solid rgba(200,80,63,.45);background:linear-gradient(150deg,rgba(200,80,63,.10),transparent)}
+.drag-handle{cursor:grab;color:var(--muted);font-size:18px;padding:4px 2px;touch-action:none;user-select:none}
+.tl-item.dragging{opacity:.45}
+.tl-item.drag-over .tl-card{outline:2px dashed var(--gold);outline-offset:2px}
+.pixel-empty{display:block;margin:0 auto 10px;image-rendering:pixelated}
+.install-card{display:flex;gap:14px;align-items:center}
+.member-row{display:flex;gap:8px;margin-bottom:8px}.member-row input{flex:1}
+@media(max-width:520px){.travel-est{margin-left:76px}.dash-grid{grid-template-columns:1fr 1fr}.map-frame{height:240px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.avatar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:850;font-size:14px;vertical-align:-9px;margin-right:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.chip .avatar{width:24px;height:24px;font-size:12px;margin-right:5px;vertical-align:-7px}
+.comment{border-top:1px solid var(--line);padding:9px 0 2px;font-size:14px;line-height:1.55}
+.comment small{color:var(--muted)}
+.react-row{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.react-btn{border:1px solid var(--line);background:var(--card-solid);border-radius:999px;padding:6px 11px;font-weight:750;font-size:13px;color:var(--ink)}
+.react-btn.on{background:rgba(217,184,120,.3);border-color:var(--gold2)}
+.log-row{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55}
+.log-row:last-child{border-bottom:0}.log-row small{color:var(--muted);display:block}
+
+.avatar svg{display:block;width:100%;height:100%}
+.avatar{overflow:hidden;padding:0}
+.avatar-picker{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:10px 0}
+.avatar-opt{border:2px solid transparent;background:var(--bg);border-radius:16px;padding:4px;aspect-ratio:1}
+.avatar-opt svg{width:100%;height:100%;display:block;border-radius:12px}
+.avatar-opt.sel{border-color:var(--gold);box-shadow:0 8px 20px rgba(185,138,62,.35);transform:scale(1.05)}
+.confetti{position:fixed;top:-12px;z-index:90;pointer-events:none;image-rendering:pixelated}
+@keyframes confettiFall{to{transform:translateY(105dvh) rotate(560deg);opacity:.9}}
+.mascot{animation:floaty 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -269,18 +327,9 @@ textarea{min-height:92px;resize:vertical}
       <h1><span class="thin">JAPAN · KYUSHU</span><span id="tripTitle">FUKUOKA TRIP</span></h1>
       <p class="hero-dates" id="tripDates">2027.05</p>
       <div class="countdown" id="countdown"></div>
-      <p class="cd-label" id="countdownLabel"></p>
+      <p class="cd-label" id="countdownLabel"></p><div class="pixel-line"></div>
     </div>
-    <svg class="skyline" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#d9b878" stop-opacity=".55"/><stop offset="1" stop-color="#d9b878" stop-opacity=".08"/>
-      </linearGradient></defs>
-      <circle cx="688" cy="30" r="17" fill="#e9cf9a" opacity=".9"/>
-      <path fill="url(#skyFade)" d="M0,120 L0,86 L46,86 L46,64 L84,64 L84,92 L128,92 L128,52 L150,52 L150,40 L162,40 L162,52 L186,52 L186,96 L238,96 L238,70 L286,70 L286,88 L330,88 L330,58 L372,58 L372,94 L420,94 L420,74 L470,74 L470,90 L512,90 L512,62 L556,62 L556,98 L604,98 L604,78 L648,78 L648,92 L700,92 L700,66 L744,66 L744,88 L800,88 L800,120 Z"/>
-      <path fill="#0f0d0a" opacity=".55" d="M596,120 L606,34 L610,14 L614,34 L624,120 L616,120 L610,52 L604,120 Z"/>
-      <rect x="607" y="8" width="6" height="8" rx="2" fill="#e9cf9a"/>
-      <path fill="#0f0d0a" opacity=".35" d="M0,120 L0,104 L90,104 L90,92 L180,92 L180,108 L300,108 L300,96 L430,96 L430,110 L560,110 L560,98 L690,98 L690,108 L800,108 L800,120 Z"/>
-    </svg>
+    <svg class="skyline" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges"><g fill="#f2d492"><rect x="676" y="14" width="28" height="8"/><rect x="668" y="22" width="44" height="24"/><rect x="676" y="46" width="28" height="8"/></g><rect x="0" y="82" width="36" height="38" fill="#d9b878" opacity="0.18"/><rect x="6" y="90" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="18" y="90" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="38" y="62" width="36" height="58" fill="#d9b878" opacity="0.27"/><rect x="44" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="56" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="76" y="90" width="36" height="30" fill="#d9b878" opacity="0.36"/><rect x="114" y="48" width="36" height="72" fill="#d9b878" opacity="0.45"/><rect x="120" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="132" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="152" y="74" width="36" height="46" fill="#d9b878" opacity="0.18"/><rect x="158" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="170" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="190" y="32" width="36" height="88" fill="#d9b878" opacity="0.27"/><rect x="196" y="54" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="208" y="54" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="196" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="208" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="228" y="80" width="36" height="40" fill="#d9b878" opacity="0.36"/><rect x="234" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="246" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="266" y="56" width="36" height="64" fill="#d9b878" opacity="0.45"/><rect x="272" y="78" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="284" y="78" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="304" y="86" width="36" height="34" fill="#d9b878" opacity="0.18"/><rect x="310" y="108" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="322" y="108" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="342" y="42" width="36" height="78" fill="#d9b878" opacity="0.27"/><rect x="348" y="78" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="360" y="78" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="380" y="68" width="36" height="52" fill="#d9b878" opacity="0.36"/><rect x="386" y="90" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="398" y="90" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="418" y="78" width="36" height="42" fill="#d9b878" opacity="0.45"/><rect x="456" y="52" width="36" height="68" fill="#d9b878" opacity="0.18"/><rect x="462" y="60" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="474" y="60" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="462" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="474" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="494" y="84" width="36" height="36" fill="#d9b878" opacity="0.27"/><rect x="532" y="36" width="36" height="84" fill="#d9b878" opacity="0.36"/><rect x="538" y="72" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="550" y="72" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="570" y="72" width="36" height="48" fill="#d9b878" opacity="0.45"/><rect x="576" y="108" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="588" y="108" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="608" y="60" width="36" height="60" fill="#d9b878" opacity="0.18"/><rect x="614" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="626" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="646" y="88" width="36" height="32" fill="#d9b878" opacity="0.27"/><rect x="652" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="664" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="684" y="46" width="36" height="74" fill="#d9b878" opacity="0.36"/><rect x="690" y="54" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="702" y="54" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="690" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="702" y="96" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="722" y="76" width="36" height="44" fill="#d9b878" opacity="0.45"/><rect x="728" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="740" y="84" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="760" y="64" width="36" height="56" fill="#d9b878" opacity="0.18"/><rect x="766" y="72" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="778" y="72" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="798" y="80" width="36" height="40" fill="#d9b878" opacity="0.27"/><rect x="804" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><rect x="816" y="102" width="5" height="5" fill="#f2d492" opacity=".85"/><g fill="#c8503f" opacity=".9"><rect x="96" y="58" width="72" height="8"/><rect x="104" y="72" width="56" height="6"/><rect x="108" y="66" width="8" height="54"/><rect x="148" y="66" width="8" height="54"/><rect x="128" y="66" width="8" height="14"/></g><rect x="610" y="14" width="-8" height="7" fill="#0f0d0a" opacity=".65"/><rect x="608" y="23" width="-4" height="7" fill="#0f0d0a" opacity=".65"/><rect x="606" y="32" width="0" height="7" fill="#0f0d0a" opacity=".65"/><rect x="604" y="41" width="4" height="7" fill="#0f0d0a" opacity=".65"/><rect x="602" y="50" width="8" height="7" fill="#0f0d0a" opacity=".65"/><rect x="600" y="59" width="12" height="7" fill="#0f0d0a" opacity=".65"/><rect x="598" y="68" width="16" height="7" fill="#0f0d0a" opacity=".65"/><rect x="600" y="77" width="12" height="7" fill="#0f0d0a" opacity=".65"/><rect x="602" y="86" width="8" height="7" fill="#0f0d0a" opacity=".65"/><rect x="604" y="95" width="4" height="7" fill="#0f0d0a" opacity=".65"/><rect x="606" y="104" width="0" height="7" fill="#0f0d0a" opacity=".65"/><rect x="608" y="113" width="-4" height="7" fill="#0f0d0a" opacity=".65"/><rect x="0" y="112" width="800" height="8" fill="#0f0d0a" opacity=".5"/></svg>
   </header>
 
   <section class="card" aria-label="福岡天氣">
@@ -301,6 +350,14 @@ textarea{min-height:92px;resize:vertical}
     <div class="forecast" id="forecast"></div>
   </section>
 
+  <section class="card" id="dashboard" aria-label="旅程總覽"></section>
+  <section class="card install-card" id="installCard">
+    <div style="font-size:34px">📲</div>
+    <div class="item-main"><div class="item-title">加到主畫面，像 App 一樣用</div>
+    <div class="note">Safari 分享 →「加入主畫面」。出發前先開啟一次並截圖憑證，沒網路時也能看本機資料。</div></div>
+    <button class="ghost-btn" id="installDismiss">知道了</button>
+  </section>
+
   <section id="tab-itinerary">
     <nav class="days" id="dayPills" aria-label="選擇天數"></nav>
     <div class="searchbar"><input id="searchInput" type="search" placeholder="搜尋行程、地點、備註…"></div>
@@ -312,12 +369,18 @@ textarea{min-height:92px;resize:vertical}
       </div>
     </div>
     <div class="timeline" id="itineraryList"></div>
+    <div class="share-row"><button class="ghost-btn" id="dupDayBtn">📋 複製這天到其他天</button></div>
+    <div class="section-head"><div><h2>今日地圖</h2><p>福岡全區地圖；點行程卡的導航看路線</p></div></div>
+    <div class="card" style="padding:10px"><iframe class="map-frame" title="福岡地圖" loading="lazy" src="https://www.google.com/maps?q=Fukuoka,Japan&output=embed"></iframe>
+    <div id="dayMapList" style="padding:8px 8px 4px"></div></div>
+    <div class="section-head"><div><h2>旅行日記</h2><p>記下今天的心情、回憶與照片連結</p></div></div>
+    <div class="card" id="journalCard"></div>
 
     <div class="section-head">
       <div><h2>想去清單・投票</h2><p>先選你是誰，再幫想去的地方投票</p></div>
       <button class="small-btn" data-add="wish">＋ 地點</button>
     </div>
-    <div class="voter-row" id="voterRow"></div>
+    <div class="voter-row" id="voterRow"></div><div class="voter-row" id="wishFilter"></div>
     <div id="wishList"></div>
   </section>
 
@@ -341,6 +404,9 @@ textarea{min-height:92px;resize:vertical}
   </section>
 
   <section id="tab-info" class="hidden">
+    <div class="card emergency"><div class="eyebrow" style="color:var(--red)">🚨 EMERGENCY 緊急卡</div>
+      <div class="note" style="font-size:15px">警察 <a href="tel:110"><b>110</b></a> · 救護／火警 <a href="tel:119"><b>119</b></a> · 訪日外國人醫療熱線 <a href="tel:05038162787"><b>050-3816-2787</b></a><br>
+      給司機看：<b>ここへ行ってください。</b>（請載我到這裡）<button class="ghost-btn" data-copy="ここへ行ってください。" style="margin-left:8px">複製</button></div></div>
     <div class="section-head"><div><h2>實用資訊</h2><p>入境、緊急聯絡與常用工具</p></div></div>
     <div class="grid">
       <a class="link-card" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener"><span class="lc-icon">🛂</span><strong>Visit Japan Web</strong><span>入境審查與海關申報 QR Code</span></a>
@@ -354,6 +420,7 @@ textarea{min-height:92px;resize:vertical}
     <div class="section-head"><div><h2>日文常用句</h2><p>點 🔊 直接唸給店員聽，或複製貼上</p></div></div>
     <div class="card" id="phraseList"></div>
 
+    <div class="section-head"><div><h2>活動紀錄</h2><p id="presenceText">大家的最新動態</p></div></div><div class="card" id="activityList"></div>
     <div class="section-head"><div><h2>AI 智能助手</h2><p>一鍵複製完整提問，貼給 AI 就能用</p></div></div>
     <div class="ai-grid">
       <button class="ai-btn" data-ai="route"><span class="ai-icon">🧭</span><b>優化今日路線</b><span>依交通與體力重排順序</span></button>
@@ -393,7 +460,7 @@ textarea{min-height:92px;resize:vertical}
     <div class="section-head"><div><h2>分類花費</h2><p>錢都花去哪裡，一眼看懂</p></div></div>
     <div class="card" id="categoryList"></div>
     <div class="section-head"><div><h2>結算</h2><p>正數代表應收回，負數代表應付出</p></div></div>
-    <div class="card" id="balanceList"></div>
+    <div class="card" id="balanceList"></div><div class="share-row"><button class="gold-btn" id="settleShareBtn">📤 分享結算文字</button></div>
     <div class="section-head"><div><h2>支出明細</h2></div></div>
     <div id="expenseList"></div>
   </section>
@@ -483,7 +550,10 @@ function normalizeState(raw){
     tickets: Array.isArray(raw.tickets) ? raw.tickets : base.tickets,
     expenses: Array.isArray(raw.expenses) ? raw.expenses : [],
     wishlist: Array.isArray(raw.wishlist) ? raw.wishlist : base.wishlist,
-    packing: Array.isArray(raw.packing) && raw.packing.length ? raw.packing : base.packing
+    packing: Array.isArray(raw.packing) && raw.packing.length ? raw.packing : base.packing,
+    journal: (raw.journal && typeof raw.journal === "object") ? raw.journal : {},
+    activity: Array.isArray(raw.activity) ? raw.activity.slice(0,60) : [],
+    presence: (raw.presence && typeof raw.presence === "object") ? raw.presence : {}
   };
 }
 function loadState(){
@@ -491,8 +561,85 @@ function loadState(){
   catch(e){ return structuredClone(defaultState); }
 }
 let state = loadState();
+const AVATARS = [
+ {id:"cat",name:"貓咪",bg:"#f7e3c3",pal:{a:"#e8a34e",b:"#fff6e8",c:"#333"},px:["aa......aa","aaa....aaa","aaaaaaaaaa","abaaaaaaba","aaaaaaaaaa","aacaaaacaa","aaaabbaaaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa.."]},
+ {id:"dog",name:"狗狗",bg:"#e8dcc8",pal:{a:"#b07a45",b:"#f3e2c7",c:"#333"},px:["aa......aa","aaa....aaa",".aaaaaaaa.",".abaaaaba.",".aaaaaaaa.",".aacaaaca.","..aabbaa..","..aaaaaa..","...aaaa...",".........."]},
+ {id:"rabbit",name:"兔兔",bg:"#fbe4ec",pal:{a:"#ffffff",b:"#f4a9c0",c:"#333"},px:[".aa....aa.",".aba..aba.",".aa....aa.",".aaaaaaaa.","aaaaaaaaaa","aacaaaacaa","aaaabbaaaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa.."]},
+ {id:"bear",name:"小熊",bg:"#e6d7c3",pal:{a:"#9a6b43",b:"#e8cfa8",c:"#333"},px:["aa......aa","abaa..aaba","aaaaaaaaaa","aaaaaaaaaa","aacaaaacaa","aaabbbbaaa","aaabcbbaaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa.."]},
+ {id:"panda",name:"熊貓",bg:"#e3e8e2",pal:{a:"#ffffff",b:"#333",c:"#333"},px:["bb......bb","bbbaaaabbb","aaaaaaaaaa","abbbaaabbb","abcaaaacba","aaaaaaaaaa","aaaabbaaaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa.."]},
+ {id:"frog",name:"青蛙",bg:"#dff0d8",pal:{a:"#6fbf5a",b:"#eef7df",c:"#333"},px:[".aa....aa.","acaa..aaca","aaaaaaaaaa","aaaaaaaaaa","aaaaaaaaaa","aabbbbbbaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa..",".........."]},
+ {id:"penguin",name:"企鵝",bg:"#dbe9f5",pal:{a:"#33414f",b:"#ffffff",c:"#f2a03d"},px:["...aaaa...","..aaaaaa..",".aaaaaaaa.",".abaaaaba.",".aaaaaaaa.",".aabbbbaa.",".abbbbbba.",".abbbbbba.","..aaaaaa..",".cc....cc."]},
+ {id:"fox",name:"狐狸",bg:"#fbe3cf",pal:{a:"#e07b39",b:"#fff3e4",c:"#333"},px:["aa......aa","aaa....aaa","aaaaaaaaaa","abaaaaaaba","aaaaaaaaaa","aacaaaacaa","aabbbbbbaa",".abbbbbba.","..abbbba..","...abba..."]},
+ {id:"pig",name:"小豬",bg:"#fbdfe6",pal:{a:"#f4a9bc",b:"#e87f9c",c:"#333"},px:["aa......aa","aaa....aaa","aaaaaaaaaa","aaaaaaaaaa","aacaaaacaa","aaabbbbaaa","aaabcbbaaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa.."]},
+ {id:"chick",name:"小雞",bg:"#fdf0c0",pal:{a:"#f7c948",b:"#f2994a",c:"#333"},px:["....aa....","...aaaa...","..aaaaaa..",".aaaaaaaa.","aacaaaacaa","aaaabbaaaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa..","...b..b..."]},
+ {id:"whale",name:"鯨魚",bg:"#d7ecf7",pal:{a:"#5b9bd5",b:"#eaf5fc",c:"#333"},px:["....bb....","...b..b...","..aaaaaa..",".aaaaaaaa.","aaaaaaaaaa","aacaaaaaaa","aabbbbbbba",".abbbbbba.","..aaaaaa..",".........."]},
+ {id:"octopus",name:"章魚",bg:"#f3ddf0",pal:{a:"#c77bb5",b:"#f6c6e8",c:"#333"},px:["...aaaa...","..aaaaaa..",".aaaaaaaa.","aacaaaacaa","aaaaaaaaaa","aaaabbaaaa","aaaaaaaaaa","aa.aa.aa.a","aa.aa.aa.a",".........."]},
+ {id:"ramen",name:"拉麵",bg:"#f7e8d0",pal:{a:"#c8503f",b:"#f7c948",c:"#7a4a21"},px:["..b.b.b...",".bbbbbbbb.","b.b.b.b.b.","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa..","...aaaa...","..cccccc..","..........",".........."]},
+ {id:"onigiri",name:"飯糰",bg:"#e8eedd",pal:{a:"#ffffff",b:"#2e4a3a",c:"#333"},px:["....aa....","...aaaa...","..aaaaaa..",".aacaaaca.","aaaaaaaaaa","aaabbbbaaa","aaabbbbaaa","aaabbbbaaa",".abbbba...",".........."]},
+ {id:"torii",name:"鳥居",bg:"#fbe0d8",pal:{a:"#c8503f",b:"#8f3527",c:"#f7c948"},px:["aaaaaaaaaa",".aaaaaaaa.","...aaaa...","bb.aaaa.bb","aa.aaaa.aa","aa..aa..aa","aa..aa..aa","aa..aa..aa","aa..aa..aa",".........."]},
+ {id:"plane",name:"飛機",bg:"#dcecf7",pal:{a:"#ffffff",b:"#5b9bd5",c:"#c8503f"},px:[".....aa...","....aaaa..","....abaa..",".aaaaaaaaa","aaaaaaaaaa","....aaaa..","...aa.aa..","..aa...aa.","..........",".........."]},
+ {id:"camera",name:"相機",bg:"#e4e0f2",pal:{a:"#4a4a5a",b:"#b9c6e8",c:"#f7c948"},px:["...aaaa...",".aaaaaaaa.","aaaaaaaaaa","aaabbbbaaa","aabbbbbbaa","aabbcbbbaa","aabbbbbbaa","aaabbbbaaa","aaaaaaaaaa",".........."]},
+ {id:"star",name:"星星",bg:"#fdf3c9",pal:{a:"#f7c948",b:"#fff3b0",c:"#333"},px:["....aa....","....aa....","...aaaa...","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa..",".aaaaaaaa.","aa.aaaa.aa","aa......aa",".........."]},
+ {id:"moon",name:"月亮",bg:"#dde3f5",pal:{a:"#f2d492",b:"#33414f",c:"#fff"},px:["....aaaa..","..aaaaaa..",".aaaa.....",".aaa......","aaa.......","aaa.......",".aaa......",".aaaa.....","..aaaaaa..","....aaaa.."]},
+ {id:"strawberry",name:"草莓",bg:"#fde3e3",pal:{a:"#e04f5f",b:"#5aa95c",c:"#fff"},px:["...bbbb...","..bbbbbb..",".aaaaaaaa.","aacaaaacaa","aaaaaaaaaa","aaacaaacaa",".aaaaaaaa.","..aaaaaa..","...aaaa...","....aa...."]},
+ {id:"sushi",name:"壽司",bg:"#e2f0e6",pal:{a:"#ffffff",b:"#f2997a",c:"#2e4a3a"},px:["..bbbbbb..",".bbbbbbbb.","bbbbbbbbbb","aaaaaaaaaa","aaaaaaaaaa","acaaaaaaca","aaaaaaaaaa",".aaaaaaaa.","..cccccc..",".........."]},
+ {id:"shiba",name:"柴犬",bg:"#f7e3c3",pal:{a:"#d98e4a",b:"#fff6e8",c:"#333"},px:["aa......aa","aaa....aaa","aaaaaaaaaa","abaaaaaaba","aacaaaacaa","aabbbbbbaa","aabbcbbbaa",".abbbbbba.","..aaaaaa..",".........."]},
+ {id:"koala",name:"無尾熊",bg:"#e3e6ea",pal:{a:"#9aa5b1",b:"#d7dde5",c:"#333"},px:["bbb....bbb","baab..baab","aaaaaaaaaa","aaaaaaaaaa","aacaaaacaa","aaaabbaaaa","aaaabbaaaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa.."]},
+ {id:"daruma",name:"達摩",bg:"#fbe0d8",pal:{a:"#c8503f",b:"#f7e8d0",c:"#333"},px:["..aaaaaa..",".aaaaaaaa.","aabbbbbbaa","abcaaaacba","aabbbbbbaa","aaabbbbaaa","aaaaaaaaaa","aaaaaaaaaa",".aaaaaaaa.","..aaaaaa.."]}
+];
+const MEMBER_COLORS = ["#b98a3e","#c8503f","#2f6fb2","#2e7d4f","#8a5fb0","#d97b2f"];
+function ensureMembers(){
+  let ms = Array.isArray(state.settings.members) ? state.settings.members : [];
+  ms = ms.map((m,i) => typeof m === "string"
+    ? {id:"m"+(i+1), name:m, color:MEMBER_COLORS[i%6], avatar:AVATARS[i%AVATARS.length].id}
+    : {id:m.id || ("m"+(i+1)), name:m.name || ("成員"+(i+1)), color:m.color || MEMBER_COLORS[i%6], avatar:m.avatar || AVATARS[i%AVATARS.length].id});
+  if(!ms.length) ms = [{id:"m1",name:"我",color:MEMBER_COLORS[0]}];
+  state.settings.members = ms.slice(0,6);
+  const byName = Object.fromEntries(ms.map(m => [m.name, m.id]));
+  const fixId = v => ms.some(m => m.id===v) ? v : (byName[v] || v);
+  state.wishlist.forEach(w => { w.votes = [...new Set((w.votes||[]).map(fixId).filter(id => ms.some(m=>m.id===id)))];
+    w.category = w.category || "spot"; w.priority = w.priority || "mid";
+    w.comments = Array.isArray(w.comments) ? w.comments : []; w.reactions = w.reactions || {}; });
+  state.expenses.forEach(e => { e.payerId = fixId(e.payerId); e.splitAmong = (e.splitAmong||[]).map(fixId); });
+  state.items.forEach((it,i) => { if(it.order == null) it.order = i; });
+}
+ensureMembers();
+let myName = localStorage.getItem("fukuoka-myName") || "";
+let myId = localStorage.getItem("fukuoka-myId") || "";
+function me(){ return state.settings.members.find(m => m.id === myId) || state.settings.members.find(m => m.name === myName) || null; }
+function logActivity(text){
+  state.activity = [{id:uid(), who:myName || "某位旅伴", text, at:new Date().toISOString()}, ...(state.activity||[])].slice(0,60);
+  if(myName) state.presence = {...(state.presence||{}), [myName]: new Date().toISOString()};
+}
+
+function avatarSvg(av){
+  if(!av) av = AVATARS[0];
+  let rects = `<rect width="10" height="10" fill="${av.bg}"/>`;
+  av.px.forEach((row,y)=>{ [...row].forEach((ch,x)=>{ if(av.pal[ch]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${av.pal[ch]}"/>`; }); });
+  return `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="${esc(av.name)}">${rects}</svg>`;
+}
+function avatarHtml(m, size){
+  if(!m) return "";
+  const av = AVATARS.find(a=>a.id===m.avatar) || AVATARS[[...String(m.name||"")].reduce((s,c)=>s+c.charCodeAt(0),0)%AVATARS.length];
+  const px = size || 30;
+  return `<span class="avatar" style="width:${px}px;height:${px}px" title="${esc(m.name)}">${avatarSvg(av)}</span>`;
+}
+function confettiBurst(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors=["#d9b878","#c8503f","#5b9bd5","#6fbf5a","#f4a9bc"];
+  for(let i=0;i<70;i++){
+    const el=document.createElement("div"); el.className="confetti";
+    const sz=6+Math.random()*7;
+    el.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;background:${colors[i%5]};animation:confettiFall ${1.6+Math.random()*1.4}s ${Math.random()*.35}s ease-in forwards`;
+    document.body.appendChild(el); setTimeout(()=>el.remove(),3800);
+  }
+}
+
+const memberAvatar = id => avatarHtml(state.settings.members.find(m=>m.id===id));
 let currentDay = 1, currentTab = "itinerary", searchQuery = "";
-let currentVoter = state.settings.members[0]?.id || "m1";
+let currentVoter = (me() || state.settings.members[0])?.id || "m1";
+let wishFilterCat = "all";
+const tabScroll = {}; let modalScrollY = 0;
 let exchangeRate = Number(state.settings.manualRate) || 0.21;
 let rateIsLive = false, weatherNow = null;
 let firebaseDoc = null, firebaseReady = false, applyingRemote = false, saveTimer = null;
@@ -531,6 +678,24 @@ function dayDate(day){
   d.setDate(d.getDate() + day - 1); return d;
 }
 const WEEK = ["日","一","二","三","四","五","六"];
+function numDays(){
+  const a = state.settings.startDate, b = state.settings.endDate;
+  if(a && b){ const d = Math.round((new Date(b+"T00:00:00") - new Date(a+"T00:00:00"))/864e5) + 1;
+    if(Number.isFinite(d)) return Math.min(14, Math.max(1, d)); }
+  return 7;
+}
+const safeUrl = u => /^https?:\/\//i.test(String(u||"").trim()) ? String(u).trim() : "";
+function haversineKm(a,b){ const R=6371, rad=x=>x*Math.PI/180;
+  const dLa=rad(b[0]-a[0]), dLo=rad(b[1]-a[1]);
+  const h=Math.sin(dLa/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h)); }
+function travelEstimate(prev,item){
+  const a=itemCoords(prev), b=itemCoords(item); if(!a||!b) return "";
+  const km=haversineKm(a,b); if(km<0.05) return "🚶 就在附近，步行約 1 分鐘（估計）";
+  const walk=Math.round(km/4.5*60), transit=Math.max(5,Math.round(km/22*60)+6);
+  return `🧭 直線約 ${km<10?km.toFixed(1):Math.round(km)} km · 步行約 ${walk} 分 / 大眾運輸約 ${transit} 分（估計）`;
+}
+const pixelEmpty = (label) => `<svg class="pixel-empty" width="72" height="54" viewBox="0 0 24 18" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="20" height="3" fill="#c8503f"/><rect x="4" y="8" width="16" height="2" fill="#c8503f"/><rect x="5" y="6" width="3" height="12" fill="#a03d30"/><rect x="16" y="6" width="3" height="12" fill="#a03d30"/><rect x="10" y="6" width="4" height="5" fill="#b98a3e"/><rect x="0" y="17" width="24" height="1" fill="#d9b878"/></svg>${label}`;
 function renderHeader(){
   $("#tripTitle").textContent = state.settings.title || "FUKUOKA TRIP";
   const fmt = v => v ? v.replaceAll("-",".") : "";
@@ -555,7 +720,7 @@ function renderCountdown(){
 }
 setInterval(renderCountdown, 60000);
 function renderDays(){
-  $("#dayPills").innerHTML = Array.from({length:7}, (_,i) => {
+  $("#dayPills").innerHTML = Array.from({length:numDays()}, (_,i) => {
     const day = i + 1, d = dayDate(day);
     return `<button class="day ${day===currentDay?"active":""}" data-day="${day}"><small>DAY</small><strong>${day}</strong><span>${d ? `${d.getMonth()+1}/${d.getDate()} 週${WEEK[d.getDay()]}` : ""}</span></button>`;
   }).join("");
@@ -574,7 +739,7 @@ const mapsQuery = item => {
 };
 function dayItems(day){
   return state.items.filter(i => i.day === day)
-    .sort((a,b) => String(a.time).localeCompare(String(b.time)));
+    .sort((a,b) => (a.order ?? 0) - (b.order ?? 0) || String(a.time).localeCompare(String(b.time)));
 }
 function renderItinerary(){
   let items = dayItems(currentDay);
@@ -583,7 +748,7 @@ function renderItinerary(){
     (i.title + " " + (i.note || "")).toLowerCase().includes(q))
     .sort((a,b) => a.day - b.day || String(a.time).localeCompare(String(b.time)));
   if(!items.length){
-    $("#itineraryList").innerHTML = `<div class="card empty"><span class="big">${q ? "🔍" : "🗺️"}</span>${q ? "找不到符合的行程，換個關鍵字試試。" : "這一天還沒有行程。<br>點右下角 ＋ 新增第一站。"}</div>`;
+    $("#itineraryList").innerHTML = `<div class="card empty">${pixelEmpty(q ? "找不到符合的行程，換個關鍵字試試。" : "這一天還沒有行程。<br>點右下角 ＋ 新增第一站。")}</div>`; renderDayExtras(items);
     return;
   }
   $("#itineraryList").innerHTML = items.map((item, idx) => {
@@ -591,7 +756,8 @@ function renderItinerary(){
     const dirUrl = prev
       ? `https://www.google.com/maps/dir/?api=1&origin=${mapsQuery(prev)}&destination=${mapsQuery(item)}&travelmode=transit`
       : `https://www.google.com/maps/search/?api=1&query=${mapsQuery(item)}`;
-    return `<div class="tl-item">
+    const est = prev ? travelEstimate(prev,item) : "";
+    return `${est ? `<div class="travel-est">${est}</div>` : ""}<div class="tl-item" draggable="${q?"false":"true"}" data-drag-item="${item.id}">
       <div class="tl-time">${esc(item.time || "--:--")}${q ? `<br><small style="color:var(--muted)">DAY ${item.day}</small>` : ""}</div>
       <div class="tl-dot"><i style="background:${categoryColors[item.category] || categoryColors.other}"></i></div>
       <article class="card tl-card">
@@ -605,6 +771,9 @@ function renderItinerary(){
             </div>
           </div>
           <div class="actions">
+            ${q ? "" : `<span class="drag-handle" title="拖曳排序">⠿</span>
+            <button class="mini" data-move-item="${item.id}" data-dir="-1" aria-label="上移">↑</button>
+            <button class="mini" data-move-item="${item.id}" data-dir="1" aria-label="下移">↓</button>`}
             <button class="mini" data-edit-item="${item.id}" aria-label="編輯">✎</button>
             <button class="mini delete" data-delete-item="${item.id}" aria-label="刪除">×</button>
           </div>
@@ -612,6 +781,63 @@ function renderItinerary(){
       </article>
     </div>`;
   }).join("");
+  renderDayExtras(dayItems(currentDay));
+  bindDrag();
+}
+function renderDayExtras(items){
+  const list = $("#dayMapList"); if(!list) return;
+  list.innerHTML = items.length ? items.map(i =>
+    `<a class="pill-link" style="margin:0 6px 8px 0" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${mapsQuery(i)}">${esc(i.time||"")} ${esc(i.title)}</a>`).join("")
+    : `<div class="note">這天還沒有地點，新增行程後會出現在這裡。</div>`;
+  renderJournal();
+}
+function renderJournal(){
+  const el = $("#journalCard"); if(!el) return;
+  const j = (state.journal && state.journal[currentDay]) || {mood:"",note:"",photos:""};
+  const moods = ["😍 超開心","😊 開心","😐 普通","😴 好累","🤯 爆炸"];
+  const photoUrls = String(j.photos||"").split(/\s+/).map(safeUrl).filter(Boolean);
+  el.innerHTML = `
+    <div class="eyebrow">DAY ${currentDay} JOURNAL</div>
+    <div class="mood-row">${moods.map(m => `<button class="chip ${j.mood===m?"active":""}" data-mood="${esc(m)}">${m}</button>`).join("")}</div>
+    <textarea id="journalNote" placeholder="今天最難忘的是…（自動儲存、同步給大家）">${esc(j.note||"")}</textarea>
+    <label>照片連結（每行一個圖片網址，選填）</label>
+    <textarea id="journalPhotos" style="min-height:56px" placeholder="https://…/photo.jpg">${esc(j.photos||"")}</textarea>
+    ${photoUrls.length ? `<div class="journal-photos">${photoUrls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(u)}" alt="旅行照片"></a>`).join("")}</div>` : ""}`;
+  let jt;
+  const saveJournal = () => { clearTimeout(jt); jt = setTimeout(() => {
+    state.journal = state.journal || {};
+    state.journal[currentDay] = {...(state.journal[currentDay]||{}),
+      note:$("#journalNote").value, photos:$("#journalPhotos").value};
+    saveState();
+  }, 600); };
+  $("#journalNote").addEventListener("input", saveJournal);
+  $("#journalPhotos").addEventListener("input", saveJournal);
+}
+function bindDrag(){
+  let dragId = null;
+  document.querySelectorAll("[data-drag-item]").forEach(el => {
+    el.addEventListener("dragstart", () => { dragId = el.dataset.dragItem; el.classList.add("dragging"); });
+    el.addEventListener("dragend", () => el.classList.remove("dragging"));
+    el.addEventListener("dragover", ev => { ev.preventDefault(); el.classList.add("drag-over"); });
+    el.addEventListener("dragleave", () => el.classList.remove("drag-over"));
+    el.addEventListener("drop", ev => { ev.preventDefault(); el.classList.remove("drag-over");
+      if(dragId && dragId !== el.dataset.dragItem) reorderItem(dragId, el.dataset.dragItem); });
+  });
+}
+function reorderItem(id, targetId){
+  const items = dayItems(currentDay);
+  const from = items.findIndex(i=>i.id===id), to = items.findIndex(i=>i.id===targetId);
+  if(from<0||to<0) return;
+  const times = items.map(i=>i.time);
+  const [moved] = items.splice(from,1); items.splice(to,0,moved);
+  items.forEach((it,i)=>{ it.order=i; it.time=times[i]; });
+  logActivity(`調整了 DAY ${currentDay} 行程順序`); saveState(); renderItinerary(); toast("順序已更新");
+}
+function moveItem(id, dir){
+  const items = dayItems(currentDay);
+  const idx = items.findIndex(i=>i.id===id), j = idx + dir;
+  if(idx<0 || j<0 || j>=items.length) return;
+  reorderItem(id, items[j].id);
 }
 function optimizeDay(){
   const items = dayItems(currentDay);
@@ -631,26 +857,44 @@ function optimizeDay(){
   }
   const slots = items.map(i => i.time).sort();
   const finalOrder = [...ordered, ...rest];
-  finalOrder.forEach((item,i) => { item.time = slots[i] || item.time; });
+  finalOrder.forEach((item,i) => { item.time = slots[i] || item.time; item.order = i; }); logActivity(`用最佳順序排了 DAY ${currentDay}`);
   saveState(); renderItinerary();
   toast("✨ 已依距離排好順序，時間格保留原本的");
 }
+const wishCats = {spot:"📍 景點",food:"🍜 美食",shopping:"🛍️ 購物",nature:"🌿 自然",other:"✨ 其他"};
+const wishPri = {high:"🔥 必去",mid:"⭐ 想去",low:"💭 有空再去"};
 function renderWishlist(){
-  if(!state.settings.members.some(m => m.id === currentVoter)) currentVoter = state.settings.members[0]?.id || "";
+  if(!state.settings.members.some(m => m.id === currentVoter)) currentVoter = (me()||state.settings.members[0])?.id || "";
   $("#voterRow").innerHTML = state.settings.members.map(m =>
-    `<button class="chip ${m.id===currentVoter?"active":""}" data-voter="${m.id}">${esc(m.name)}</button>`).join("");
-  const sorted = [...state.wishlist].sort((a,b) => (b.votes?.length||0) - (a.votes?.length||0));
+    `<button class="chip ${m.id===currentVoter?"active":""}" data-voter="${m.id}">${avatarHtml(m,24)}${esc(m.name)}${m.id===(me()||{}).id?"（我）":""}</button>`).join("");
+  $("#wishFilter").innerHTML = [["all","全部"],...Object.entries(wishCats)].map(([v,l]) =>
+    `<button class="chip ${wishFilterCat===v?"active":""}" data-wish-filter="${v}">${l}</button>`).join("");
+  const priScore = {high:3,mid:2,low:1};
+  const sorted = [...state.wishlist]
+    .filter(w => wishFilterCat==="all" || (w.category||"spot")===wishFilterCat)
+    .sort((a,b) => (b.votes?.length||0)-(a.votes?.length||0) || (priScore[b.priority]||2)-(priScore[a.priority]||2));
   $("#wishList").innerHTML = sorted.length ? sorted.map(place => {
     const votes = place.votes || [], voted = votes.includes(currentVoter);
-    const names = votes.map(memberName).join("、");
+    const names = votes.map(id => memberAvatar(id)+esc(memberName(id))).join(" ");
+    const reactions = place.reactions || {};
+    const reactBtns = ["❤️","😍","🍜","📸","🔥"].map(r => {
+      const who = reactions[r] || [];
+      return `<button class="react-btn ${who.includes(currentVoter)?"on":""}" data-react="${place.id}" data-emoji="${r}">${r}${who.length?" "+who.length:""}</button>`;
+    }).join("");
+    const comments = (place.comments||[]).map(c =>
+      `<div class="comment">${avatarHtml(state.settings.members.find(m=>m.id===c.byId)||{name:c.by},22)}<b>${esc(c.by||memberName(c.byId))}</b> ${esc(c.text)} <small>${c.at?new Date(c.at).toLocaleDateString("zh-TW"):""}</small></div>`).join("");
     return `<article class="card"><div class="vote-line">
       <div class="item-main">
         <div class="item-title">📍 ${esc(place.title)}</div>
+        <span class="tag">${wishCats[place.category]||wishCats.spot}</span><span class="tag pri-${place.priority||"mid"}">${wishPri[place.priority]||wishPri.mid}</span>
         ${place.note ? `<div class="note">${esc(place.note)}</div>` : ""}
-        <div class="vote-count">${"❤️".repeat(Math.min(votes.length,5))} ${votes.length} 票${names ? " · " + esc(names) : ""}${place.estCost ? ` · 預估 ${moneyJPY(place.estCost)}（約 ${moneyTWD(place.estCost*exchangeRate)}）` : ""}</div>
+        <div class="vote-count">${votes.length} 票${names ? " · " + names : ""}${place.estCost ? ` · 預估 ${moneyJPY(place.estCost)}（約 ${moneyTWD(place.estCost*exchangeRate)}）` : ""}</div>
         <div class="item-links">
           <a class="pill-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.title + " 福岡")}" target="_blank" rel="noopener">🗺️ 地圖搜尋</a>
+          <button class="pill-link" data-comment="${place.id}">💬 留言</button>
         </div>
+        <div class="react-row">${reactBtns}</div>
+        ${comments}
       </div>
       <button class="vote-btn ${voted?"voted":""}" data-vote="${place.id}">${voted ? "已投票" : "投票"}</button>
       <div class="actions">
@@ -658,16 +902,29 @@ function renderWishlist(){
         <button class="mini delete" data-delete-wish="${place.id}" aria-label="刪除">×</button>
       </div>
     </div></article>`;
-  }).join("") : `<div class="card empty"><span class="big">💭</span>還沒有想去的地點，先新增一個吧。</div>`;
+  }).join("") : `<div class="card empty">${pixelEmpty("這個分類還沒有地點，先新增一個吧。")}</div>`;
+}
+function ticketCountdown(t){
+  if(!t.datetime) return "";
+  const diff = new Date(t.datetime) - new Date();
+  if(Number.isNaN(diff)) return "";
+  if(diff < 0) return `<span class="tag">已結束／已使用</span>`;
+  const d = Math.floor(diff/864e5), h = Math.floor(diff/36e5)%24;
+  return `<span class="tag pri-${diff<864e5?"high":"mid"}">⏰ 還有 ${d} 天 ${h} 小時</span>`;
 }
 function renderTickets(){
-  $("#ticketList").innerHTML = state.tickets.length ? state.tickets.map(t => `
+  const sorted = [...state.tickets].sort((a,b)=>String(a.datetime||"9999").localeCompare(String(b.datetime||"9999")));
+  $("#ticketList").innerHTML = sorted.length ? sorted.map(t => `
     <article class="card"><div style="display:flex;gap:14px;align-items:flex-start">
       <div style="font-size:30px">🎫</div>
       <div class="item-main">
         <div class="item-title">${esc(t.title)}</div>
+        ${t.datetime ? `<div class="note">📅 ${esc(t.datetime.replace("T"," "))}</div>` : ""}${ticketCountdown(t)}
         ${t.note ? `<div class="note">${esc(t.note)}</div>` : ""}
-        ${t.link ? `<div class="item-links"><a class="pill-link route" href="${esc(t.link)}" target="_blank" rel="noopener">開啟連結 ↗</a></div>` : ""}
+        <div class="item-links">
+        ${safeUrl(t.link) ? `<a class="pill-link route" href="${esc(safeUrl(t.link))}" target="_blank" rel="noopener">開啟連結 ↗</a>` : ""}
+        ${safeUrl(t.receipt) ? `<a class="pill-link" href="${esc(safeUrl(t.receipt))}" target="_blank" rel="noopener">🧾 收據／照片</a>` : ""}
+        </div>
       </div>
       <div class="actions">
         <button class="mini" data-edit-ticket="${t.id}" aria-label="編輯">✎</button>
@@ -730,7 +987,8 @@ function renderExpenses(){
     $("#budgetBox").innerHTML = `
       <div class="bar ${remain<0?"over":""}"><i style="width:${pct}%"></i></div>
       <div class="muted" style="font-size:14px">總預算 ${moneyJPY(budget)}（約 ${moneyTWD(budget*exchangeRate)}）· 已用 ${pct.toFixed(0)}% ·
-      ${remain >= 0 ? `還剩 <b style="color:var(--green)">${moneyJPY(remain)}</b>` : `超支 <b style="color:var(--red)">${moneyJPY(-remain)}</b>`}</div>`;
+      ${remain >= 0 ? `還剩 <b style="color:var(--green)">${moneyJPY(remain)}</b>` : `超支 <b style="color:var(--red)">${moneyJPY(-remain)}</b>`}
+      <br>每人每天約 ${moneyJPY(budget/Math.max(1,state.settings.members.length)/numDays())}（約 ${moneyTWD(budget/Math.max(1,state.settings.members.length)/numDays()*exchangeRate)}）</div>`;
   } else $("#budgetBox").innerHTML = `<div class="note">在設定裡填總預算，就會顯示剩餘進度條。</div>`;
   const byCat = {};
   state.expenses.forEach(e => { const c = e.category || "other"; byCat[c] = (byCat[c]||0) + (Number(e.amount)||0); });
@@ -746,7 +1004,7 @@ function renderExpenses(){
       const v = balances[m.id] || 0;
       const cls = v > 0.5 ? "positive" : v < -0.5 ? "negative" : "";
       const sign = v > 0 ? "+" : "";
-      return `<div class="balance-row"><span style="font-weight:750">${esc(m.name)}</span><span class="${cls}" style="text-align:right">${sign}${moneyJPY(v)}<br><small>${sign}${moneyTWD(v*exchangeRate)}</small></span></div>`;
+      return `<div class="balance-row"><span style="font-weight:750">${avatarHtml(m,26)}${esc(m.name)}</span><span class="${cls}" style="text-align:right">${sign}${moneyJPY(v)}<br><small>${sign}${moneyTWD(v*exchangeRate)}</small></span></div>`;
     }).join("")}
     ${lines.length ? `<div class="note" style="margin-top:14px"><b>建議結算</b><br>${lines.map(esc).join("<br>")}</div>`
       : `<div class="note" style="margin-top:14px">目前沒有需要結算的金額。</div>`}`;
@@ -754,7 +1012,8 @@ function renderExpenses(){
     <article class="card"><div class="expense-row" style="border:0;padding:0">
       <div>
         <div class="item-title">${(expenseCats[e.category||"other"]||"✨").split(" ")[0]} ${esc(e.title)}</div>
-        <div class="note">${esc(memberName(e.payerId))} 先付 · 分給 ${(e.splitAmong||[]).map(id => esc(memberName(id))).join("、")}</div>
+        <div class="note">${memberAvatar(e.payerId)}${esc(memberName(e.payerId))} 先付 · 分給 ${(e.splitAmong||[]).map(id => memberAvatar(id)+esc(memberName(id))).join(" ")}</div>
+        ${safeUrl(e.receipt) ? `<div class="item-links"><a class="pill-link" href="${esc(safeUrl(e.receipt))}" target="_blank" rel="noopener">🧾 收據照片</a></div>` : ""}
         ${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}
       </div>
       <div style="text-align:right;flex:none">
@@ -797,20 +1056,76 @@ function speakJapanese(text){
     speechSynthesis.speak(u);
   }catch(e){ toast("這個瀏覽器不支援語音播放"); }
 }
+function renderDashboard(){
+  const el = $("#dashboard"); if(!el) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  let dayIdx = 1, label = "旅程總覽";
+  const start = state.settings.startDate ? new Date(state.settings.startDate+"T00:00:00") : null;
+  if(start && !Number.isNaN(start.getTime())){
+    const diff = Math.floor((today-start)/864e5)+1;
+    if(diff>=1 && diff<=numDays()){ dayIdx=diff; label=`今天是 DAY ${diff}`; }
+    else if(diff<1){ dayIdx=1; label="出發前總覽"; }
+    else { dayIdx=numDays(); label="旅程回顧"; }
+  }
+  const items = dayItems(dayIdx);
+  const nowTime = new Date().toTimeString().slice(0,5);
+  const next = items.find(i => (i.time||"") >= nowTime) || items[0];
+  const total = state.expenses.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
+  const budget = Number(state.settings.budgetJPY)||0;
+  const packDone = state.packing.filter(x=>x.done).length;
+  const topWish = [...state.wishlist].sort((a,b)=>(b.votes?.length||0)-(a.votes?.length||0))[0];
+  const membersHtml = state.settings.members.map(m=>`<span title="${esc(m.name)}">${avatarHtml(m,34)}</span>`).join("");
+  el.innerHTML = `
+    <div class="eyebrow">TRIP OVERVIEW · ${esc(label)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 14px">
+      <div class="item-title" style="font-size:21px">${me()?avatarHtml(me(),34)+esc(myName)+"，準備出發！":"歡迎來到福岡之旅"}</div>
+      <div style="flex:none">${membersHtml}</div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-box"><small>⏭️ 下一站</small><b>${next?esc(next.time+" "+next.title):"尚未安排"}</b><span>DAY ${dayIdx} 共 ${items.length} 站</span></div>
+      <div class="dash-box"><small>🌤️ 福岡天氣</small><b>${weatherNow?weatherNow.temp+"° "+esc(weatherNow.desc):"讀取中…"}</b><span>${weatherNow?`最高 ${weatherNow.high}° / 最低 ${weatherNow.low}° · 降雨 ${weatherNow.rain}%`:""}</span></div>
+      <div class="dash-box"><small>👛 已花費</small><b>${moneyJPY(total)}</b><span>約 ${moneyTWD(total*exchangeRate)}${budget?` · 預算剩 ${moneyJPY(budget-total)}`:""}</span></div>
+      <div class="dash-box"><small>🧳 行李 / ❤️ 人氣地點</small><b>${packDone}/${state.packing.length} 已打包</b><span>${topWish?esc(topWish.title)+"（"+(topWish.votes?.length||0)+" 票）":"還沒有投票"}</span></div>
+    </div>`;
+}
+function renderActivity(){
+  const el = $("#activityList"); if(!el) return;
+  const presence = Object.entries(state.presence||{}).sort((a,b)=>String(b[1]).localeCompare(String(a[1])));
+  const pt = $("#presenceText");
+  if(pt) pt.textContent = presence.length
+    ? `最近活動：${presence[0][0]} · ${new Date(presence[0][1]).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}`
+    : "大家的最新動態";
+  el.innerHTML = (state.activity||[]).length ? state.activity.slice(0,20).map(a => {
+    const m = state.settings.members.find(x=>x.name===a.who) || {name:a.who};
+    return `<div class="log-row"><div>${avatarHtml(m,30)}</div><div><b>${esc(a.who)}</b> ${esc(a.text)}<small>${a.at?new Date(a.at).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):""}</small></div></div>`;
+  }).join("") : `<div class="empty">${pixelEmpty("還沒有活動紀錄，新增行程後會出現在這裡。")}</div>`;
+}
 function renderAll(){
-  renderHeader(); renderDays(); renderItinerary(); renderWishlist();
-  renderTickets(); renderPacking(); renderExpenses(); renderPhrases();
+  const y = window.scrollY;
+  renderHeader(); renderDashboard(); renderDays(); renderItinerary(); renderWishlist();
+  renderTickets(); renderPacking(); renderExpenses(); renderPhrases(); renderActivity();
+  if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
 }
 
-function openModal(html){ $("#modalContent").innerHTML = html; $("#modalWrap").classList.add("open"); }
-function closeModal(){ $("#modalWrap").classList.remove("open"); $("#modalContent").innerHTML = ""; }
+function openModal(html){
+  modalScrollY = window.scrollY;
+  $("#modalContent").innerHTML = html; $("#modalWrap").classList.add("open");
+  document.body.style.overflow = "hidden";
+  const first = $("#modalContent").querySelector("input,textarea,select");
+  if(first && matchMedia("(pointer:fine)").matches) first.focus({preventScroll:true});
+}
+function closeModal(){
+  $("#modalWrap").classList.remove("open"); $("#modalContent").innerHTML = "";
+  document.body.style.overflow = "";
+  window.scrollTo(0, modalScrollY);
+}
 const modalActions = () => `<div class="modal-actions"><button type="button" class="cancel" data-close>取消</button><button type="submit" class="save">儲存</button></div>`;
 
 function openItemForm(id){
   const item = state.items.find(e => e.id === id) || {day:currentDay,time:"10:00",category:"spot",title:"",note:"",lat:"",lng:""};
   openModal(`<form id="itemForm"><h2>${id ? "編輯行程" : "新增行程"}</h2>
     <div class="form-row">
-      <div><label>天數</label><select name="day">${Array.from({length:7},(_,i)=>`<option value="${i+1}" ${item.day===i+1?"selected":""}>DAY ${i+1}</option>`).join("")}</select></div>
+      <div><label>天數</label><select name="day">${Array.from({length:numDays()},(_,i)=>`<option value="${i+1}" ${item.day===i+1?"selected":""}>DAY ${i+1}</option>`).join("")}</select></div>
       <div><label>時間</label><input name="time" type="time" value="${esc(item.time || "10:00")}"></div>
     </div>
     <label>分類</label><select name="category">
@@ -833,13 +1148,15 @@ function openItemForm(id){
       lat:d.lat === "" ? "" : Number(d.lat), lng:d.lng === "" ? "" : Number(d.lng)};
     state.items = id ? state.items.map(e => e.id===id ? payload : e) : [...state.items, payload];
     currentDay = payload.day;
-    saveState(); renderAll(); closeModal(); toast("行程已儲存");
+    logActivity((id?"編輯":"新增")+"了行程「"+payload.title+"」"); saveState(); renderAll(); closeModal(); toast("行程已儲存");
   });
 }
 function openWishForm(id){
-  const place = state.wishlist.find(e => e.id === id) || {title:"",note:"",votes:[],estCost:""};
+  const place = state.wishlist.find(e => e.id === id) || {title:"",note:"",votes:[],estCost:"",category:"spot",priority:"mid"};
   openModal(`<form id="wishForm"><h2>${id ? "編輯想去地點" : "新增想去地點"}</h2>
     <label>地點／店名</label><input name="title" required value="${esc(place.title)}" placeholder="例如：糸島">
+    <div class="form-row"><div><label>分類</label><select name="category">${Object.entries(wishCats).map(([v,l])=>`<option value="${v}" ${(place.category||"spot")===v?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div><label>優先級</label><select name="priority">${Object.entries(wishPri).map(([v,l])=>`<option value="${v}" ${(place.priority||"mid")===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
     <label>預估花費（日圓，選填）</label><input name="estCost" type="number" min="0" step="100" value="${esc(place.estCost ?? "")}" placeholder="3000">
     <label>備註</label><textarea name="note" placeholder="為什麼想去、營業時間…">${esc(place.note || "")}</textarea>
     ${modalActions()}</form>`);
@@ -847,24 +1164,27 @@ function openWishForm(id){
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(ev.target));
     const payload = {...place, id:id||uid(), title:d.title.trim(), note:d.note.trim(),
-      estCost:d.estCost === "" ? "" : Number(d.estCost), votes:place.votes || []};
+      estCost:d.estCost === "" ? "" : Number(d.estCost), votes:place.votes || [],
+      category:d.category, priority:d.priority, comments:place.comments||[], reactions:place.reactions||{}};
     state.wishlist = id ? state.wishlist.map(e => e.id===id ? payload : e) : [...state.wishlist, payload];
-    saveState(); renderAll(); closeModal(); toast("想去清單已儲存");
+    logActivity((id?"編輯":"新增")+"了想去地點「"+payload.title+"」"); saveState(); renderAll(); closeModal(); toast("想去清單已儲存");
   });
 }
 function openTicketForm(id){
-  const t = state.tickets.find(e => e.id === id) || {title:"",note:"",link:""};
+  const t = state.tickets.find(e => e.id === id) || {title:"",note:"",link:"",datetime:"",receipt:""};
   openModal(`<form id="ticketForm"><h2>${id ? "編輯憑證" : "新增憑證"}</h2>
     <label>標題</label><input name="title" required value="${esc(t.title)}" placeholder="例如：飯店訂房">
     <label>內容</label><textarea name="note" placeholder="訂位代號、時間、地址…">${esc(t.note || "")}</textarea>
+    <label>日期時間（選填，會顯示倒數提醒）</label><input name="datetime" type="datetime-local" value="${esc(t.datetime || "")}">
     <label>連結（選填）</label><input name="link" type="url" value="${esc(t.link || "")}" placeholder="https://">
+    <label>收據／照片連結（選填）</label><input name="receipt" type="url" value="${esc(t.receipt || "")}" placeholder="https://">
     ${modalActions()}</form>`);
   $("#ticketForm").addEventListener("submit", ev => {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(ev.target));
-    const payload = {id:id||uid(), title:d.title.trim(), note:d.note.trim(), link:d.link.trim()};
+    const payload = {id:id||uid(), title:d.title.trim(), note:d.note.trim(), link:safeUrl(d.link), datetime:d.datetime||"", receipt:safeUrl(d.receipt)};
     state.tickets = id ? state.tickets.map(e => e.id===id ? payload : e) : [...state.tickets, payload];
-    saveState(); renderAll(); closeModal(); toast("憑證已儲存");
+    logActivity((id?"編輯":"新增")+"了憑證「"+payload.title+"」"); saveState(); renderAll(); closeModal(); toast("憑證已儲存");
   });
 }
 function openPackForm(){
@@ -883,7 +1203,7 @@ function openPackForm(){
 }
 function openExpenseForm(id){
   const e = state.expenses.find(x => x.id === id) || {title:"",amount:"",category:"food",
-    payerId:state.settings.members[0]?.id, splitAmong:state.settings.members.map(m=>m.id), note:""};
+    payerId:(me()||state.settings.members[0])?.id, splitAmong:state.settings.members.map(m=>m.id), note:"", receipt:""};
   openModal(`<form id="expenseForm"><h2>${id ? "編輯支出" : "新增支出"}</h2>
     <label>項目</label><input name="title" required value="${esc(e.title)}" placeholder="例如：中洲屋台晚餐">
     <div class="form-row">
@@ -898,6 +1218,7 @@ function openExpenseForm(id){
     <label>分給誰</label><div class="checks">
       ${state.settings.members.map(m => `<label class="check"><input type="checkbox" name="splitAmong" value="${m.id}" ${(e.splitAmong||[]).includes(m.id)?"checked":""}>${esc(m.name)}</label>`).join("")}
     </div>
+    <label>收據照片連結（選填）</label><input name="receipt" type="url" value="${esc(e.receipt||"")}" placeholder="https://">
     <label>備註</label><textarea name="note" placeholder="選填">${esc(e.note || "")}</textarea>
     ${modalActions()}</form>`);
   $("#expenseForm").addEventListener("submit", ev => {
@@ -907,13 +1228,61 @@ function openExpenseForm(id){
     if(!splitAmong.length){ toast("至少選一位分帳成員"); return; }
     const payload = {id:id||uid(), title:String(form.get("title")).trim(),
       amount:Number(form.get("amount"))||0, category:String(form.get("category")||"other"),
-      payerId:String(form.get("payerId")), splitAmong, note:String(form.get("note")||"").trim()};
+      payerId:String(form.get("payerId")), splitAmong, note:String(form.get("note")||"").trim(),
+      receipt:safeUrl(form.get("receipt"))};
+    if(!(payload.amount>0)){ toast("金額要大於 0"); return; }
     state.expenses = id ? state.expenses.map(x => x.id===id ? payload : x) : [...state.expenses, payload];
-    saveState(); renderAll(); closeModal(); toast("支出已儲存");
+    logActivity("記了一筆「"+payload.title+"」"+moneyJPY(payload.amount)); saveState(); renderAll(); closeModal(); toast("支出已儲存");
+  });
+}
+function avatarPickerHtml(selectedId, inputName){
+  return `<div class="avatar-picker">${AVATARS.map(a =>
+    `<button type="button" class="avatar-opt ${a.id===selectedId?"sel":""}" data-avatar-pick="${a.id}" data-avatar-input="${inputName}" title="${esc(a.name)}" aria-label="${esc(a.name)}">${avatarSvg(a)}</button>`).join("")}</div>
+    <input type="hidden" name="${inputName}" value="${esc(selectedId||AVATARS[0].id)}">`;
+}
+function openIdentity(firstTime){
+  const cur = me();
+  openModal(`<form id="identityForm"><h2>${firstTime ? "你是誰？" : "我的名字與頭像"}</h2>
+    <p class="muted">輸入你的名字，選一個可愛頭像。投票和記帳會自動用你的身分，大家都看得到。</p>
+    <label>你的名字</label><input name="myName" required maxlength="12" value="${esc(myName)}" placeholder="例如：永宗">
+    <label>選頭像</label>${avatarPickerHtml(cur?.avatar, "myAvatar")}
+    <div class="modal-actions">
+      ${firstTime ? `<button type="button" class="cancel" data-close>先逛逛</button>` : `<button type="button" class="cancel" data-close>取消</button>`}
+      <button type="submit" class="save">就是我！</button>
+    </div></form>`);
+  $("#identityForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const form = new FormData(ev.target);
+    const name = String(form.get("myName")||"").trim();
+    if(!name){ toast("先輸入名字喔"); return; }
+    const avatar = String(form.get("myAvatar")||AVATARS[0].id);
+    let member = state.settings.members.find(m => m.id === myId)
+      || state.settings.members.find(m => m.name === name)
+      || state.settings.members.find(m => m.name === myName);
+    if(member){ member.name = name; member.avatar = avatar; }
+    else{
+      if(state.settings.members.length >= 6){ toast("成員最多 6 位，請先在設定移除一位"); return; }
+      member = {id:uid(), name, avatar, color:MEMBER_COLORS[state.settings.members.length%6]};
+      state.settings.members.push(member);
+    }
+    myName = name; myId = member.id; currentVoter = member.id;
+    localStorage.setItem("fukuoka-myName", myName);
+    localStorage.setItem("fukuoka-myId", myId);
+    logActivity("加入了旅程 👋");
+    saveState(); renderAll(); closeModal(); confettiBurst();
+    toast(`歡迎，${name}！`);
   });
 }
 function openSettings(){
+  const memberRows = state.settings.members.map((m,i) => `
+    <div class="member-row">${avatarHtml(m,40)}
+      <input name="member_${i}" value="${esc(m.name)}" maxlength="12" aria-label="成員 ${i+1}">
+      <button type="button" class="ghost-btn" data-member-avatar="${i}">換頭像</button>
+      ${state.settings.members.length>1?`<button type="button" class="ghost-btn" data-member-remove="${i}" style="color:var(--red)">移除</button>`:""}
+    </div>
+    <div class="hidden" id="memberAvatar_${i}">${avatarPickerHtml(m.avatar, "memberAvatar_"+i)}</div>`).join("");
   openModal(`<form id="settingsForm"><h2>旅程設定</h2>
+    <button type="button" class="gold-btn" id="myIdentityBtn" style="margin-bottom:6px">${me()?avatarHtml(me(),24):""} 我是 ${esc(myName||"（未設定）")}，改名字／頭像</button>
     <label>標題</label><input name="title" value="${esc(state.settings.title)}">
     <div class="form-row">
       <div><label>開始日期</label><input name="startDate" type="date" value="${esc(state.settings.startDate || "")}"></div>
@@ -923,22 +1292,55 @@ function openSettings(){
       <div><label>總預算（日圓 ¥）</label><input name="budgetJPY" type="number" min="0" step="1000" value="${esc(state.settings.budgetJPY ?? "")}" placeholder="150000"></div>
       <div><label>手動匯率（¥1 = NT$）</label><input name="manualRate" type="number" min="0.01" step="0.0001" value="${esc(state.settings.manualRate)}"></div>
     </div>
-    <label>成員名稱</label>
-    ${state.settings.members.map((m,i) => `<input name="member_${i}" value="${esc(m.name)}" style="margin-bottom:8px" aria-label="成員 ${i+1}">`).join("")}
-    <p class="muted">目前固定 3 位成員；改名後舊記帳與投票會自動跟著新名字顯示。</p>
+    <label>成員（最多 6 位，改名會同步更新記帳與投票）</label>
+    <div id="memberRows">${memberRows}</div>
+    ${state.settings.members.length<6?`<button type="button" class="ghost-btn" id="addMemberBtn">＋ 新增成員</button>`:""}
+    <p class="muted">天數會依開始／結束日期自動產生（1–14 天）。</p>
     ${modalActions()}</form>`);
+  $("#myIdentityBtn").addEventListener("click", () => openIdentity(false));
+  const addBtn = $("#addMemberBtn");
+  if(addBtn) addBtn.addEventListener("click", () => {
+    const name = prompt("新成員的名字？");
+    if(!name || !name.trim()) return;
+    state.settings.members.push({id:uid(), name:name.trim().slice(0,12),
+      avatar:AVATARS[state.settings.members.length%AVATARS.length].id,
+      color:MEMBER_COLORS[state.settings.members.length%6]});
+    logActivity("新增了成員「"+name.trim()+"」");
+    saveState(); renderAll(); openSettings();
+  });
+  document.querySelectorAll("[data-member-avatar]").forEach(b => b.addEventListener("click", () =>
+    $("#memberAvatar_"+b.dataset.memberAvatar).classList.toggle("hidden")));
+  document.querySelectorAll("[data-member-remove]").forEach(b => b.addEventListener("click", () => {
+    const m = state.settings.members[Number(b.dataset.memberRemove)];
+    if(!confirm(`確定移除「${m.name}」嗎？他的投票會被清除，記帳會改由第一位成員代付。`)) return;
+    const fallback = state.settings.members.find(x=>x.id!==m.id);
+    state.wishlist.forEach(w => w.votes = (w.votes||[]).filter(id=>id!==m.id));
+    state.expenses.forEach(e => { if(e.payerId===m.id) e.payerId=fallback.id;
+      e.splitAmong = (e.splitAmong||[]).filter(id=>id!==m.id); if(!e.splitAmong.length) e.splitAmong=[fallback.id]; });
+    state.settings.members = state.settings.members.filter(x=>x.id!==m.id);
+    if(myId===m.id){ myId=""; myName=""; localStorage.removeItem("fukuoka-myId"); localStorage.removeItem("fukuoka-myName"); }
+    logActivity("移除了成員「"+m.name+"」");
+    saveState(); renderAll(); openSettings();
+  }));
   $("#settingsForm").addEventListener("submit", ev => {
     ev.preventDefault();
     const form = new FormData(ev.target);
-    state.settings.title = String(form.get("title") || "FUKUOKA TRIP").trim();
-    state.settings.startDate = String(form.get("startDate") || "");
-    state.settings.endDate = String(form.get("endDate") || "");
-    state.settings.budgetJPY = Number(form.get("budgetJPY")) || 0;
+    let start = String(form.get("startDate") || ""), end = String(form.get("endDate") || "");
+    if(start && end && end < start){ [start,end] = [end,start]; toast("結束日期比開始早，已自動交換"); }
+    state.settings.title = String(form.get("title") || "FUKUOKA TRIP").trim() || "FUKUOKA TRIP";
+    state.settings.startDate = start; state.settings.endDate = end;
+    state.settings.budgetJPY = Math.max(0, Number(form.get("budgetJPY")) || 0);
     state.settings.manualRate = Number(form.get("manualRate")) || 0.21;
     state.settings.members = state.settings.members.map((m,i) => ({
-      ...m, name:String(form.get(`member_${i}`) || m.name).trim() || m.name
+      ...m,
+      name:String(form.get(`member_${i}`) || m.name).trim().slice(0,12) || m.name,
+      avatar:String(form.get(`memberAvatar_${i}`) || m.avatar || AVATARS[0].id)
     }));
+    const mine = me();
+    if(mine){ myName = mine.name; localStorage.setItem("fukuoka-myName", myName); }
+    if(currentDay > numDays()) currentDay = numDays();
     if(!rateIsLive) exchangeRate = state.settings.manualRate;
+    logActivity("更新了旅程設定");
     saveState(); renderAll(); closeModal(); toast("設定已儲存");
   });
 }
@@ -953,7 +1355,7 @@ async function copyText(text, msg){
 }
 function tripSummary(){
   const lines = [`✈️ ${state.settings.title}`, `📅 ${$("#tripDates").textContent}`, ""];
-  for(let day = 1; day <= 7; day++){
+  for(let day = 1; day <= numDays(); day++){
     const items = dayItems(day);
     if(!items.length) continue;
     const d = dayDate(day);
@@ -1033,7 +1435,7 @@ async function loadWeather(){
     $("#weatherRain").textContent = `${rain}%`;
     const outfit = $("#outfitTip");
     outfit.textContent = outfitSuggestion(temp, Number(rain) || 0);
-    outfit.classList.remove("hidden");
+    outfit.classList.remove("hidden"); renderDashboard();
     let start = data.hourly.time.findIndex(t => t >= data.current.time);
     if(start < 0) start = 0;
     const picks = [0,3,6,9,12].map(o => start+o).filter(i => i < data.hourly.time.length);
@@ -1091,7 +1493,11 @@ async function initFirebase(){
         const remote = normalizeState(snapshot.data().state);
         if(JSON.stringify(remote) !== JSON.stringify(state)){
           applyingRemote = true;
-          state = remote;
+          state = remote; ensureMembers();
+          if(myId && !state.settings.members.some(m=>m.id===myId)){
+            const mine = state.settings.members.find(m=>m.name===myName);
+            if(mine){ myId = mine.id; localStorage.setItem("fukuoka-myId", myId); }
+          }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
           applyingRemote = false;
@@ -1105,12 +1511,16 @@ async function initFirebase(){
   }
 }
 function switchTab(tab){
+  if(tab === currentTab) return;
+  tabScroll[currentTab] = window.scrollY;
   currentTab = tab;
   ["itinerary","tickets","packing","info","expenses"].forEach(name =>
     $("#tab-"+name).classList.toggle("hidden", name !== tab));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   $("#fab").classList.toggle("hidden", tab === "info");
-  window.scrollTo({top:0, behavior:"smooth"});
+  $("#dashboard").classList.toggle("hidden", tab !== "itinerary");
+  $("#installCard").classList.toggle("hidden", tab !== "itinerary" || localStorage.getItem("fukuoka-install-dismissed"));
+  requestAnimationFrame(() => window.scrollTo(0, tabScroll[tab] || 0));
 }
 function confirmDelete(msg, action){
   if(confirm(msg)){ action(); saveState(); renderAll(); toast("已刪除"); }
@@ -1146,7 +1556,8 @@ document.addEventListener("click", ev => {
   if(target.dataset.deleteExpense) confirmDelete("確定刪除這筆支出嗎？", () => state.expenses = state.expenses.filter(e => e.id !== target.dataset.deleteExpense));
   if(target.dataset.packToggle){
     const p = state.packing.find(x => x.id === target.dataset.packToggle);
-    if(p){ p.done = !p.done; saveState(); renderPacking(); }
+    if(p){ p.done = !p.done; saveState(); renderPacking();
+      if(state.packing.length && state.packing.every(x=>x.done)){ confettiBurst(); toast("🎉 行李全部打包完成！"); } }
   }
   if(target.dataset.packDelete) confirmDelete("確定刪除這個行李項目嗎？", () => state.packing = state.packing.filter(p => p.id !== target.dataset.packDelete));
   if(target.dataset.vote){
@@ -1156,7 +1567,38 @@ document.addEventListener("click", ev => {
       place.votes = place.votes.includes(currentVoter)
         ? place.votes.filter(id => id !== currentVoter)
         : [...place.votes, currentVoter];
+      logActivity((place.votes.includes(currentVoter)?"投給":"取消投票")+"「"+place.title+"」");
       saveState(); renderWishlist();
+    }
+  }
+  if(target.dataset.avatarPick){
+    const input = document.querySelector(`input[name="${target.dataset.avatarInput}"]`);
+    if(input) input.value = target.dataset.avatarPick;
+    target.parentElement.querySelectorAll(".avatar-opt").forEach(b=>b.classList.toggle("sel", b===target));
+  }
+  if(target.dataset.wishFilter){ wishFilterCat = target.dataset.wishFilter; renderWishlist(); }
+  if(target.dataset.moveItem) moveItem(target.dataset.moveItem, Number(target.dataset.dir));
+  if(target.dataset.mood){
+    state.journal = state.journal || {};
+    state.journal[currentDay] = {...(state.journal[currentDay]||{}), mood:target.dataset.mood};
+    saveState(); renderJournal();
+  }
+  if(target.dataset.react){
+    const place = state.wishlist.find(x=>x.id===target.dataset.react);
+    if(place){ place.reactions = place.reactions || {};
+      const arr = place.reactions[target.dataset.emoji] || [];
+      place.reactions[target.dataset.emoji] = arr.includes(currentVoter)
+        ? arr.filter(id=>id!==currentVoter) : [...arr, currentVoter];
+      saveState(); renderWishlist(); }
+  }
+  if(target.dataset.comment){
+    const place = state.wishlist.find(x=>x.id===target.dataset.comment);
+    const text = place && prompt(`留言給「${place.title}」：`);
+    if(place && text && text.trim()){
+      place.comments = [...(place.comments||[]),
+        {id:uid(), by:myName||memberName(currentVoter), byId:currentVoter, text:text.trim().slice(0,200), at:new Date().toISOString()}];
+      logActivity("留言了「"+place.title+"」："+text.trim().slice(0,40));
+      saveState(); renderWishlist(); toast("留言已送出");
     }
   }
   if(target.dataset.speak) speakJapanese(target.dataset.speak);
@@ -1196,7 +1638,48 @@ $("#convSwap").addEventListener("click", () => {
   convJpy.dispatchEvent(new Event("input"));
 });
 
+$("#dupDayBtn").addEventListener("click", () => {
+  const src = dayItems(currentDay);
+  if(!src.length){ toast("這天沒有行程可以複製"); return; }
+  openModal(`<form id="dupForm"><h2>複製 DAY ${currentDay} 行程</h2>
+    <label>複製到哪一天？</label>
+    <select name="target">${Array.from({length:numDays()},(_,i)=>i+1).filter(d=>d!==currentDay)
+      .map(d=>`<option value="${d}">DAY ${d}</option>`).join("")}</select>
+    <p class="muted">會把 ${src.length} 站複製過去（時間相同），原本那天的行程不會被刪掉。</p>
+    ${modalActions()}</form>`);
+  $("#dupForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const targetDay = Number(new FormData(ev.target).get("target"));
+    const baseOrder = Math.max(0, ...state.items.filter(i=>i.day===targetDay).map(i=>i.order||0)) + 1;
+    src.forEach((item,i) => state.items.push({...item, id:uid(), day:targetDay, order:baseOrder+i}));
+    logActivity(`把 DAY ${currentDay} 行程複製到 DAY ${targetDay}`);
+    saveState(); renderAll(); closeModal(); toast(`已複製到 DAY ${targetDay}`);
+  });
+});
+$("#settleShareBtn").addEventListener("click", async () => {
+  const balances = calculateBalances(), lines = settlementLines(balances);
+  const total = state.expenses.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
+  const text = [`💰 ${state.settings.title} 結算`, `總支出 ${moneyJPY(total)}（約 ${moneyTWD(total*exchangeRate)}）`, "",
+    ...(lines.length ? lines : ["目前大家互不相欠 🎉"])].join("\n");
+  if(navigator.share){ try{ await navigator.share({title:"結算", text}); confettiBurst(); return; }catch(e){} }
+  copyText(text, "結算文字已複製"); confettiBurst();
+});
+$("#installDismiss").addEventListener("click", () => {
+  localStorage.setItem("fukuoka-install-dismissed","1");
+  $("#installCard").classList.add("hidden");
+});
+if(localStorage.getItem("fukuoka-install-dismissed")) $("#installCard").classList.add("hidden");
+document.addEventListener("keydown", ev => { if(ev.key === "Escape") closeModal(); });
+function touchPresence(){
+  if(!myName) return;
+  state.presence = {...(state.presence||{}), [myName]: new Date().toISOString()};
+  saveState();
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden) touchPresence(); });
+
 renderAll();
+if(!myName) setTimeout(() => openIdentity(true), 600);
+else touchPresence();
 loadWeather();
 loadExchangeRate();
 initFirebase();
