@@ -237,7 +237,7 @@ textarea{min-height:92px;resize:vertical}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
 .check{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px;margin:0;color:var(--ink)}
 .check input{width:auto}
-.modal-actions{display:flex;gap:10px;margin-top:22px}
+.modal-actions{display:flex;gap:10px;margin-top:22px;position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));padding:12px 0 calc(22px + env(safe-area-inset-bottom));background:var(--card-solid);z-index:2}
 .modal-actions button{flex:1;border-radius:17px;padding:15px;border:0;font-weight:850}
 .cancel{background:var(--line);color:var(--ink)}
 .save{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#fff;box-shadow:0 12px 26px rgba(185,138,62,.35)}
@@ -1275,19 +1275,19 @@ function normalizeState(raw){
     items: items ? items.map(i => cleanIntro({...i, id:safeId(i.id),
       day:Math.min(14,Math.max(1,Math.round(Number(i.day)||1))),
       time:typeof i.time==="string"?i.time.slice(0,5):"", title:String(i.title||"未命名行程").slice(0,120),
-      note:typeof i.note==="string"?i.note.slice(0,1000):"",
+      note:typeof i.note==="string"?i.note.slice(0,5000):"",
       category:["spot","food","transport","shopping","hotel","ticket","other"].includes(i.category)?i.category:"other",
       lat:(Number.isFinite(Number(i.lat))&&Math.abs(Number(i.lat))<=90&&i.lat!==""&&i.lat!=null)?Number(i.lat):"",
       lng:(Number.isFinite(Number(i.lng))&&Math.abs(Number(i.lng))<=180&&i.lng!==""&&i.lng!=null)?Number(i.lng):""})) : base.items,
     tickets: tickets ? tickets.map(x => ({...x, id:safeId(x.id), title:String(x.title||"未命名憑證").slice(0,120),
-      note:typeof x.note==="string"?x.note.slice(0,1000):"", datetime:typeof x.datetime==="string"?x.datetime.slice(0,16):"",
+      note:typeof x.note==="string"?x.note.slice(0,10000):"", datetime:typeof x.datetime==="string"?x.datetime.slice(0,16):"",
       link:typeof x.link==="string"?x.link:"", receipt:typeof x.receipt==="string"?x.receipt:""})) : base.tickets,
     expenses: expenses ? expenses.map(x => ({...x, id:safeId(x.id), title:String(x.title||"支出").slice(0,120),
-      note:typeof x.note==="string"?x.note.slice(0,1000):"",
+      note:typeof x.note==="string"?x.note.slice(0,5000):"",
       amount:Math.max(0,Number(x.amount)||0), payerId:String(x.payerId||""),
       splitAmong:Array.isArray(x.splitAmong)?[...new Set(x.splitAmong.map(String))]:[]})) : [],
     wishlist: wishlist ? wishlist.map(w => cleanIntro({...w, id:safeId(w.id), title:String(w.title||"未命名地點").slice(0,120),
-      note:typeof w.note==="string"?w.note.slice(0,1000):"",
+      note:typeof w.note==="string"?w.note.slice(0,5000):"",
       category:["spot","food","shopping","nature","other"].includes(w.category)?w.category:"spot",
       priority:["high","mid","low"].includes(w.priority)?w.priority:"mid",
       estCost:Math.max(0,Number(w.estCost)||0),
@@ -1304,8 +1304,10 @@ function normalizeState(raw){
     journal: (raw.journal && typeof raw.journal === "object" && !Array.isArray(raw.journal))
       ? Object.fromEntries(Object.entries(raw.journal).filter(([k,v])=>/^(?:[1-9]|1[0-4])$/.test(k)&&v&&typeof v==="object")
           .map(([k,v])=>[k,{mood:String(v.mood||"").slice(0,20),note:String(v.note||"").slice(0,5000),photos:String(v.photos||"").slice(0,2000)}])) : {},
-    activity: Array.isArray(raw.activity) ? raw.activity.filter(a=>a&&typeof a==="object").slice(0,60) : [],
-    presence: (raw.presence && typeof raw.presence === "object" && !Array.isArray(raw.presence)) ? raw.presence : {},
+    activity: Array.isArray(raw.activity) ? raw.activity.filter(a=>a&&typeof a==="object")
+      .map(a=>({id:safeId(a.id),who:String(a.who||"旅伴").slice(0,40),text:String(a.text||"").slice(0,200),at:String(a.at||"")})).slice(0,60) : [],
+    presence: (raw.presence && typeof raw.presence === "object" && !Array.isArray(raw.presence))
+      ? Object.fromEntries(Object.entries(raw.presence).filter(([,v])=>typeof v==="string").map(([k,v])=>[String(k).slice(0,40),v.slice(0,40)])) : {},
     icCards: (raw.icCards && typeof raw.icCards === "object" && !Array.isArray(raw.icCards))
       ? Object.fromEntries(Object.entries(raw.icCards).map(([k,v])=>[k,Math.max(0,Number(v)||0)])) : {}
   };
@@ -1349,8 +1351,9 @@ function ensureMembers(){
     ? {id:"m"+(i+1), name:m.trim() || ("成員"+(i+1)), color:MEMBER_COLORS[i%6], avatar:AVATARS[i%AVATARS.length].id}
     : {id:safeId(m.id), name:String(m.name||"").trim() || ("成員"+(i+1)), color:/^#[0-9a-f]{6}$/i.test(m.color||"")?m.color:MEMBER_COLORS[i%6],
        avatar:AVATARS.some(a=>a.id===m.avatar)?m.avatar:AVATARS[i%AVATARS.length].id, packSeeded:!!m.packSeeded});
-  const seenIds = new Set();
-  ms.forEach((m,i) => { if(seenIds.has(m.id)) m.id = "m" + (i+1) + "_" + uid().slice(0,4); seenIds.add(m.id); });
+  const seenIds = new Set(), seenNames = new Set();
+  ms.forEach((m,i) => { if(seenIds.has(m.id)) m.id = "m" + (i+1) + "_" + uid().slice(0,4); seenIds.add(m.id);
+    if(seenNames.has(m.name)){ let n=2; while(seenNames.has(m.name+n)) n++; m.name = m.name + n; } seenNames.add(m.name); });
   if(!ms.length) ms = [{id:"m1",name:"我",color:MEMBER_COLORS[0]}];
   ms = ms.slice(0,6);
   state.settings.members = ms;
@@ -1387,7 +1390,7 @@ function ensureMembers(){
   state.packTemplate = template;
   if(sharedItems.length || orphanItems.length){
     state.packing = state.packing.filter(p => memberIds.includes(p.ownerId));
-    ms.forEach(m => applyPackTemplate(m));
+    ms.forEach(m => { if(!m.packSeeded) applyPackTemplate(m); });
     packMigrationChanged = true;
   }else{
     ms.forEach(m => {
@@ -1455,23 +1458,151 @@ window.addEventListener("scroll", () => {
 let exchangeRate = Number(state.settings.manualRate) || 0.21;
 let rateIsLive = false, weatherNow = null;
 let firebaseDoc = null, firebaseReady = false, applyingRemote = false, saveTimer = null, pendingRemote = null;
+let localSavePending = false, localSaveSeq = 0;
+let firebaseInitialSync = false, resolveInitialSync = null;
+const initialSyncPromise = new Promise(resolve => { resolveInitialSync = resolve; });
+function markInitialSync(){
+  if(firebaseInitialSync) return;
+  firebaseInitialSync = true;
+  if(resolveInitialSync) resolveInitialSync();
+}
+
+const DIRTY_KEY = "fukuoka-dirty-state";
+const BASE_KEY = "fukuoka-last-synced-state";
+const isDirtyState = () => !!lsGet(DIRTY_KEY);
+function markDirtyState(){ lsSet(DIRTY_KEY, new Date().toISOString()); }
+function clearDirtyState(){ lsDel(DIRTY_KEY); }
+function loadBaseState(){
+  try{ const raw = JSON.parse(lsGet(BASE_KEY)); return raw ? normalizeState(raw) : null; }
+  catch(e){ return null; }
+}
+function rememberBaseState(snapshot){
+  lsSet(BASE_KEY, JSON.stringify(snapshot));
+}
+function sameJson(a,b){ return JSON.stringify(a) === JSON.stringify(b); }
+function mergeRecord(local, remote, base){
+  if(sameJson(local,remote)) return clone(local);
+  if(base && sameJson(local,base)) return clone(remote);
+  if(base && sameJson(remote,base)) return clone(local);
+  const out = {};
+  const keys = new Set([...Object.keys(base||{}), ...Object.keys(remote||{}), ...Object.keys(local||{})]);
+  keys.forEach(k => {
+    if(k === "votes"){
+      out[k] = [...new Set([...(remote?.votes||[]), ...(local?.votes||[])].map(String))];
+    }else if(k === "comments"){
+      const map = new Map();
+      [...(remote?.comments||[]), ...(local?.comments||[])].forEach(c => {
+        if(c && typeof c === "object") map.set(c.id || (c.byId+"|"+c.at+"|"+c.text), c);
+      });
+      out[k] = [...map.values()];
+    }else if(k === "reactions"){
+      const rx = {};
+      const emojis = new Set([...Object.keys(remote?.reactions||{}), ...Object.keys(local?.reactions||{})]);
+      emojis.forEach(e => rx[e] = [...new Set([...(remote?.reactions?.[e]||[]), ...(local?.reactions?.[e]||[])].map(String))]);
+      out[k] = rx;
+    }else if(base && sameJson(local?.[k], base?.[k])){
+      if(remote && k in remote) out[k] = clone(remote[k]);
+    }else if(local && k in local){
+      out[k] = clone(local[k]);
+    }else if(remote && k in remote){
+      out[k] = clone(remote[k]);
+    }
+  });
+  return out;
+}
+function mergeCollection(localArr, remoteArr, baseArr){
+  const localMap = new Map((localArr||[]).map(x=>[x.id,x]));
+  const remoteMap = new Map((remoteArr||[]).map(x=>[x.id,x]));
+  const baseMap = new Map((baseArr||[]).map(x=>[x.id,x]));
+  const ids = new Set([...baseMap.keys(), ...remoteMap.keys(), ...localMap.keys()]);
+  const out = [];
+  ids.forEach(id => {
+    const l = localMap.get(id), r = remoteMap.get(id), b = baseMap.get(id);
+    if(l && r) out.push(mergeRecord(l,r,b));
+    else if(l && !r){
+      if(!b || !sameJson(l,b)) out.push(clone(l));
+    }else if(r && !l){
+      if(!b || !sameJson(r,b)) out.push(clone(r));
+    }
+  });
+  return out;
+}
+function mergeStates(local, remote){
+  const base = loadBaseState();
+  const merged = clone(remote);
+  ["items","tickets","expenses","wishlist","packing"].forEach(k => {
+    merged[k] = mergeCollection(local[k], remote[k], base?.[k]);
+  });
+  merged.settings = mergeRecord(local.settings, remote.settings, base?.settings);
+  merged.settings.members = mergeCollection(local.settings.members, remote.settings.members, base?.settings?.members);
+  const journal = {};
+  const days = new Set([...Object.keys(base?.journal||{}), ...Object.keys(remote.journal||{}), ...Object.keys(local.journal||{})]);
+  days.forEach(d => journal[d] = mergeRecord(local.journal?.[d]||{}, remote.journal?.[d]||{}, base?.journal?.[d]||{}));
+  merged.journal = journal;
+  const actMap = new Map();
+  [...(remote.activity||[]), ...(local.activity||[])].forEach(a => { if(a?.id) actMap.set(a.id,a); });
+  merged.activity = [...actMap.values()].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,60);
+  merged.presence = {...(remote.presence||{})};
+  Object.entries(local.presence||{}).forEach(([k,v]) => {
+    if(!merged.presence[k] || String(v) > String(merged.presence[k])) merged.presence[k] = v;
+  });
+  merged.icCards = {...(remote.icCards||{})};
+  Object.entries(local.icCards||{}).forEach(([k,v]) => {
+    if(!base || !sameJson(v, base.icCards?.[k])) merged.icCards[k] = v;
+  });
+  const tplMap = new Map();
+  [...(remote.packTemplate||[]), ...(local.packTemplate||[])].forEach(x => { if(x?.name) tplMap.set(x.name,x); });
+  merged.packTemplate = [...tplMap.values()];
+  return normalizeState(merged);
+}
 function applyRemote(remote){
   applyingRemote = true;
   try{
-    state = remote; ensureMembers();
+    const wasDirty = isDirtyState();
+    state = wasDirty ? mergeStates(state, remote) : remote;
+    ensureMembers();
+    if(!wasDirty) rememberBaseState(remote);
     if(myId && !state.settings.members.some(m=>m.id===myId)){
       const mine = state.settings.members.find(m=>m.name===myName);
-      if(mine){ myId = mine.id; lsSet("fukuoka-myId", myId); }
+      if(mine){ myId = mine.id; lsSet("fukuoka-myId", myId); lsDel("fukuoka-joinPending"); }
+    }
+    /* 第一次加入時若同步還沒載入，遠端資料會蓋掉剛加入的自己；這裡自動補回並推上雲端，不用手動再加 */
+    if(lsGet("fukuoka-joinPending") && myName
+        && !state.settings.members.some(m => m.id === myId || m.name === myName)
+        && state.settings.members.length < 6){
+      const member = {id:myId || uid(), name:myName,
+        avatar:lsGet("fukuoka-myAvatar") || AVATARS[0].id,
+        color:MEMBER_COLORS[state.settings.members.length % 6]};
+      myId = member.id; lsSet("fukuoka-myId", myId);
+      state.settings.members.push(member);
+      applyPackTemplate(member);
+      packMigrationChanged = true;
     }
     lsSet(STORAGE_KEY, JSON.stringify(state));
     renderAll();
-    if(packMigrationChanged){
+    if(packMigrationChanged || wasDirty){
       packMigrationChanged = false;
       setTimeout(() => saveState(), 0);
     }
   }finally{ applyingRemote = false; }
 }
+/* 編輯彈窗開著時收到的雲端更新先擱著；按下儲存時先套用它，再寫入自己的修改，
+   避免關閉彈窗時被舊的雲端資料整份蓋掉（憑證按了儲存卻沒存到的主因）。 */
+function consumePendingRemote(){
+  if(!pendingRemote) return;
+  const r = pendingRemote; pendingRemote = null;
+  if(JSON.stringify(r) === JSON.stringify(state)) return;
+  if(localSavePending || isDirtyState()){
+    state = mergeStates(state, r);
+    ensureMembers();
+    lsSet(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+    return;
+  }
+  applyRemote(r);
+}
 window.addEventListener("pagehide", () => {
+  if(localSavePending || saveTimer) markDirtyState();
   lsSet(STORAGE_KEY, JSON.stringify(state));
   if(firebaseReady && firebaseDoc && saveTimer){
     clearTimeout(saveTimer); saveTimer = null;
@@ -1488,19 +1619,136 @@ const categoryColors = {spot:"#b98a3e",food:"#c8503f",transport:"#2f6fb2",shoppi
 const expenseCats = {food:"🍜 餐飲",transport:"🚇 交通",shopping:"🛍️ 購物",hotel:"🏨 住宿",ticket:"🎫 票券",other:"✨ 其他"};
 const expenseCatColors = {food:"#c8503f",transport:"#2f6fb2",shopping:"#8a5fb0",hotel:"#2e7d4f",ticket:"#d97b2f",other:"#8d8474"};
 
-function saveState(){
-  if(!lsSet(STORAGE_KEY, JSON.stringify(state)) && !saveState._warned){
-    saveState._warned = true; toast("本機儲存空間不足，資料可能無法保存"); }
-  if(firebaseReady && firebaseDoc && !applyingRemote){
-    clearTimeout(saveTimer);
-    $("#syncStatus").textContent = "同步中…";
-    saveTimer = setTimeout(async () => {
-      try{
-        await firebaseDoc.set({state, updatedAt:new Date().toISOString()}, {merge:true});
-        $("#syncStatus").textContent = "多人同步已開啟";
-      }catch(e){ $("#syncStatus").textContent = "同步失敗，已存本機"; }
-    }, 450);
+let saveWaiters = [];
+function canonicalJson(v){
+  if(v === null || typeof v !== "object") return JSON.stringify(v);
+  if(Array.isArray(v)) return "[" + v.map(canonicalJson).join(",") + "]";
+  return "{" + Object.keys(v).sort().filter(k => v[k] !== undefined)
+    .map(k => JSON.stringify(k) + ":" + canonicalJson(v[k])).join(",") + "}";
+}
+function resolveSaveWaiters(seq, ok){
+  const ready = saveWaiters.filter(w => w.seq <= seq);
+  saveWaiters = saveWaiters.filter(w => w.seq > seq);
+  ready.forEach(w => w.resolve(ok));
+}
+async function attemptCloudSave(seq, attempt = 1){
+  const snapshot = JSON.parse(JSON.stringify(state));
+  const token = Date.now() + "-" + seq + "-" + Math.random().toString(36).slice(2);
+  try{
+    await firebaseDoc.set({state:snapshot, updatedAt:new Date().toISOString(), saveToken:token}, {merge:true});
+    const snap = await firebaseDoc.get({source:"server"});
+    const data = snap.exists ? snap.data() : null;
+    const verified = !!data && data.saveToken === token
+      && canonicalJson(data.state) === canonicalJson(snapshot);
+    if(verified){
+      rememberBaseState(snapshot);
+      if(seq === localSaveSeq){
+        localSavePending = false;
+        pendingRemote = null;
+        if(canonicalJson(state) === canonicalJson(snapshot)) clearDirtyState();
+        else markDirtyState();
+        $("#syncStatus").textContent = "已完整儲存 ✓ "
+          + new Date().toLocaleTimeString("zh-TW", {hour12:false});
+      }
+      resolveSaveWaiters(seq, true);
+      return true;
+    }
+    if(seq === localSaveSeq && attempt < 3){
+      /* 別人剛存了別的資料：合併後再寫，不要整份蓋掉對方 */
+      if(data?.state) state = mergeStates(state, normalizeState(data.state));
+      ensureMembers();
+      lsSet(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      await new Promise(r => setTimeout(r, 700));
+      return attemptCloudSave(seq, attempt + 1);
+    }
+    throw new Error("cloud verify mismatch");
+  }catch(e){
+    if(seq === localSaveSeq){
+      markDirtyState();
+      const code = String(e?.code || e?.message || "");
+      const noRetry = /permission-denied|invalid-argument|resource-exhausted|unauthenticated/.test(code);
+      $("#syncStatus").textContent = /permission-denied|unauthenticated/.test(code)
+        ? "同步權限錯誤，資料已存手機"
+        : /resource-exhausted|invalid-argument/.test(code)
+          ? "雲端資料太大或格式錯誤，已存手機"
+          : "尚未同步，資料已存手機";
+      if(!noRetry) setTimeout(() => { if(seq === localSaveSeq) saveState(); }, 4000);
+    }
+    resolveSaveWaiters(seq, false);
+    return false;
   }
+}
+function saveState(){
+  const localOk = lsSet(STORAGE_KEY, JSON.stringify(state));
+  if(!applyingRemote && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) markDirtyState();
+  if(JSON.stringify(state).length > 900000 && !saveState._sizeWarned){
+    saveState._sizeWarned = true;
+    toast("資料量接近雲端上限，建議到設定匯出備份並刪掉舊照片連結");
+  }
+  if(!localOk && !saveState._warned){
+    saveState._warned = true; toast("本機儲存空間不足，資料可能無法保存"); }
+  if(applyingRemote) return Promise.resolve(localOk);
+  if(!firebaseReady || !firebaseDoc){
+    if(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId){
+      $("#syncStatus").textContent = "連接同步中…";
+      return initialSyncPromise.then(() =>
+        (firebaseReady && firebaseDoc) ? saveState() : false);
+    }
+    $("#syncStatus").textContent = localOk ? "本機已儲存 ✓" : "本機儲存失敗";
+    if(localOk) clearDirtyState();
+    return Promise.resolve(localOk);
+  }
+  const seq = ++localSaveSeq;
+  localSavePending = true;
+  $("#syncStatus").textContent = "儲存中…";
+  const promise = new Promise(resolve => saveWaiters.push({seq, resolve}));
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saveTimer = null; attemptCloudSave(seq); }, 350);
+  return promise;
+}
+/* 編輯視窗按儲存後，等雲端寫入並讀回驗證成功才關閉；失敗就留在原畫面，內容不消失 */
+let modalGeneration = 0, modalSaving = false;
+function lockModalControls(locked){
+  document.querySelectorAll("#modalContent input,#modalContent select,#modalContent textarea,#modalContent button")
+    .forEach(el => { el.disabled = locked; });
+}
+function beginModalSubmit(form){
+  if(!form || form.dataset.submitting === "1") return null;
+  form._lockedData = new FormData(form);
+  form.dataset.submitting = "1";
+  modalSaving = true;
+  lockModalControls(true);
+  const saveBtn = form.querySelector("button.save");
+  if(saveBtn) saveBtn.textContent = "儲存中…";
+  return modalGeneration;
+}
+function endModalSubmit(form, gen){
+  if(gen !== modalGeneration) return;
+  modalSaving = false;
+  if(form){ delete form.dataset.submitting; delete form._lockedData; }
+  lockModalControls(false);
+  const saveBtn = form?.querySelector("button.save");
+  if(saveBtn && saveBtn.textContent === "儲存中…") saveBtn.textContent = "儲存";
+}
+async function completeSave(successMsg, gen){
+  const form = document.querySelector("#modalContent form");
+  if(gen == null) gen = beginModalSubmit(form);
+  if(gen == null || gen !== modalGeneration) return false;
+  const ok = await Promise.race([
+    saveState(),
+    new Promise(r => setTimeout(() => r(false), 12000))
+  ]);
+  if(gen !== modalGeneration) return false;
+  if(ok){
+    modalSaving = false;
+    closeModal(gen);
+    toast(successMsg);
+    return true;
+  }
+  endModalSubmit(form, gen);
+  toast("還沒同步到雲端，內容還在；檢查網路後再按一次儲存");
+  return false;
 }
 function toast(msg){
   const el = $("#toast"); el.textContent = msg; el.classList.add("show");
@@ -1639,6 +1887,16 @@ function renderDayExtras(items){
     : `<div class="note">這天還沒有地點，新增行程後會出現在這裡。</div>`;
   renderJournal();
 }
+let journalDraft = null, journalTimer = null;
+function flushJournalDraft(){
+  if(!journalDraft) return;
+  clearTimeout(journalTimer);
+  const draft = journalDraft; journalDraft = null;
+  consumePendingRemote();
+  state.journal = state.journal || {};
+  state.journal[draft.day] = {...(state.journal[draft.day]||{}), note:draft.note, photos:draft.photos};
+  saveState(); renderPhotoWall();
+}
 function renderJournal(){
   const el = $("#journalCard"); if(!el) return;
   const ae = document.activeElement;
@@ -1653,18 +1911,16 @@ function renderJournal(){
     <label>照片連結（每行一個圖片網址，選填）</label>
     <textarea id="journalPhotos" style="min-height:56px" placeholder="https://…/photo.jpg">${esc(j.photos||"")}</textarea>
     ${photoUrls.length ? `<div class="journal-photos">${photoUrls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(u)}" alt="旅行照片" onerror="this.closest('a').remove()"></a>`).join("")}</div>` : ""}`;
-  let jt; const journalDay = currentDay;
-  const saveJournal = () => { const note = $("#journalNote").value, photos = $("#journalPhotos").value;
-    clearTimeout(jt); jt = setTimeout(() => {
-    state.journal = state.journal || {};
-    state.journal[journalDay] = {...(state.journal[journalDay]||{}), note, photos};
-    saveState(); renderPhotoWall();
-  }, 600); };
-  const flushJournal = () => { clearTimeout(jt);
-    state.journal = state.journal || {};
-    state.journal[journalDay] = {...(state.journal[journalDay]||{}),
-      note:$("#journalNote").value, photos:$("#journalPhotos").value};
-    saveState(); renderPhotoWall(); };
+  const journalDay = currentDay;
+  const captureJournal = () => {
+    journalDraft = {day:journalDay, note:$("#journalNote").value, photos:$("#journalPhotos").value};
+  };
+  const saveJournal = () => {
+    captureJournal();
+    clearTimeout(journalTimer);
+    journalTimer = setTimeout(flushJournalDraft, 600);
+  };
+  const flushJournal = () => { captureJournal(); flushJournalDraft(); };
   $("#journalNote").addEventListener("blur", flushJournal);
   $("#journalPhotos").addEventListener("blur", flushJournal);
   $("#journalNote").addEventListener("input", saveJournal);
@@ -1832,9 +2088,14 @@ function renderPacking(){
       </div>`;
   const presetBtn=$("#packPresetBtn");
   if(presetBtn) presetBtn.addEventListener("click",()=>{
-    const existing=new Set(mine.map(p=>p.name));
-    PACK_PRESET.filter(([n])=>!existing.has(n)).forEach(([name,cat])=>state.packing.push({id:uid(),name,cat,done:false,ownerId:currentPackOwner}));
-    saveState(); renderPacking(); toast("預設清單已加入");
+    consumePendingRemote();
+    const owner = state.settings.members.find(m=>m.id===currentPackOwner) || state.settings.members[0];
+    const existing=new Set(state.packing.filter(p=>p.ownerId===owner.id).map(p=>p.name));
+    PACK_PRESET.filter(([n])=>!existing.has(n)).forEach(([name,cat])=>state.packing.push({id:uid(),name,cat,done:false,ownerId:owner.id}));
+    const tplNames = new Set((state.packTemplate||[]).map(x=>x.name));
+    state.packTemplate = [...(state.packTemplate||[]),
+      ...PACK_PRESET.filter(([n])=>!tplNames.has(n)).map(([name,cat])=>({name,cat}))];
+    saveState(); renderPacking(); toast("預設清單已加入，之後新成員也會自動套用");
   });
 }
 function calculateBalances(){
@@ -2051,9 +2312,11 @@ function renderActivity(){
 }
 function renderAll(){
   const y = window.scrollY;
-  renderHeader(); renderDashboard(); renderDays(); renderItinerary(); renderWishlist();
-  renderTickets(); renderPacking(); renderExpenses(); renderPhrases(); renderActivity();
-  renderIc(); updateTaxFree(); renderPhotoWall();
+  [renderHeader, renderDashboard, renderDays, renderItinerary, renderWishlist,
+   renderTickets, renderPacking, renderExpenses, renderPhrases, renderActivity,
+   renderIc, updateTaxFree, renderPhotoWall].forEach(fn => {
+     try{ fn(); }catch(e){ console.error("render", fn.name, e); }
+   });
   if(restoreScrollY !== null && Date.now() < restoreUntil) restoreTabScroll();
   else if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, clampScroll(y));
 }
@@ -2072,23 +2335,29 @@ function unlockScroll(){
   window.scrollTo(0, modalScrollY);
 }
 function openModal(html){
+  modalGeneration++;
+  modalSaving = false;
   const wasOpen = $("#modalWrap").classList.contains("open");
   $("#modalContent").innerHTML = html; $("#modalWrap").classList.add("open");
   if(!wasOpen) lockScroll();
   $("#modalContent").scrollTop = 0;
   const first = $("#modalContent").querySelector("input,textarea,select");
   if(first && matchMedia("(pointer:fine)").matches) first.focus({preventScroll:true});
+  return modalGeneration;
 }
-function closeModal(){
-  if(!$("#modalWrap").classList.contains("open")) return;
+function closeModal(gen){
+  if(gen != null && gen !== modalGeneration) return false;
+  if(modalSaving) return false;
+  if(!$("#modalWrap").classList.contains("open")) return false;
   $("#modalWrap").classList.remove("open"); $("#modalContent").innerHTML = "";
   unlockScroll();
-  if(pendingRemote){ const r = pendingRemote; pendingRemote = null;
-    if(JSON.stringify(r) !== JSON.stringify(state)) applyRemote(r); }
+  if(pendingRemote && !localSavePending) consumePendingRemote();
+  return true;
 }
 const modalActions = () => `<div class="modal-actions"><button type="button" class="cancel" data-close>取消</button><button type="submit" class="save">儲存</button></div>`;
 
 function openItemForm(id){
+  const draftId = id || uid();
   const item = state.items.find(e => e.id === id) || {day:currentDay,time:"10:00",category:"spot",title:"",note:"",lat:"",lng:""};
   openModal(`<form id="itemForm"><h2>${id ? "編輯行程" : "新增行程"}</h2>
     <div class="form-row">
@@ -2101,7 +2370,7 @@ function openItemForm(id){
     </select>
     <label>標題</label><input name="title" required value="${esc(item.title)}" placeholder="例如：太宰府天滿宮" autocomplete="off">
     ${spotFieldHtml()}
-    <label>備註</label><textarea name="note" placeholder="交通、訂位、想吃的東西…">${esc(item.note || "")}</textarea>
+    <label>備註</label><textarea name="note" maxlength="5000" placeholder="交通、訂位、想吃的東西…">${esc(item.note || "")}</textarea>
     <div class="form-row">
       <div><label>緯度 lat（選填）</label><input name="lat" type="number" step="any" value="${esc(item.lat ?? "")}" placeholder="33.5897"></div>
       <div><label>經度 lng（選填）</label><input name="lng" type="number" step="any" value="${esc(item.lng ?? "")}" placeholder="130.4207"></div>
@@ -2111,13 +2380,15 @@ function openItemForm(id){
   const getSpot = bindSpotIntro("#itemForm", item);
   $("#itemForm").addEventListener("submit", async ev => {
     ev.preventDefault();
+    const gen = beginModalSubmit(ev.target); if(gen == null) return;
     await Promise.race([getSpot.wait(), new Promise(r => setTimeout(r, 26000))]);
-    const d = Object.fromEntries(new FormData(ev.target));
-    if(!String(d.title||"").trim()){ toast("標題不能空白"); return; }
-    if((d.lat === "") !== (d.lng === "")){ toast("緯度和經度要一起填，或都留空"); return; }
-    if(d.lat !== "" && (Math.abs(Number(d.lat))>90 || Math.abs(Number(d.lng))>180)){ toast("座標超出範圍，請確認"); return; }
+    if(gen !== modalGeneration) return;
+    const d = Object.fromEntries((ev.target._lockedData || new FormData(ev.target)));
+    if(!String(d.title||"").trim()){ toast("標題不能空白"); endModalSubmit(ev.target,gen); return; }
+    if((d.lat === "") !== (d.lng === "")){ toast("緯度和經度要一起填，或都留空"); endModalSubmit(ev.target,gen); return; }
+    if(d.lat !== "" && (Math.abs(Number(d.lat))>90 || Math.abs(Number(d.lng))>180)){ toast("座標超出範圍，請確認"); endModalSubmit(ev.target,gen); return; }
     const sameDay = state.items.filter(e => e.day === Number(d.day) && e.id !== id);
-    const payload = {...item, id:id||uid(), day:Number(d.day), time:d.time, category:d.category,
+    let payload = {...item, id:draftId, day:Number(d.day), time:d.time, category:d.category,
       title:d.title.trim(), note:d.note.trim(), ...getSpot(),
       order: (id && item.day === Number(d.day) && item.order != null) ? item.order
         : (() => { const sorted = [...sameDay].sort((a,b)=>(a.order??0)-(b.order??0));
@@ -2125,12 +2396,22 @@ function openItemForm(id){
             return pos === -1 ? Math.max(-1,...sameDay.map(e=>e.order??-1))+1
               : ((sorted[pos].order??pos) + (pos>0?(sorted[pos-1].order??pos-1):(sorted[pos].order??pos)-2)) / 2; })(),
       lat:d.lat === "" ? "" : Number(d.lat), lng:d.lng === "" ? "" : Number(d.lng)};
-    state.items = id ? state.items.map(e => e.id===id ? payload : e) : [...state.items, payload];
+    consumePendingRemote();
+    const latestItem = state.items.find(e => e.id===draftId);
+    if(latestItem) payload = {...latestItem, ...payload,
+      intro: payload.intro || latestItem.intro || "",
+      highlights: payload.highlights?.length ? payload.highlights : (latestItem.highlights || []),
+      image: payload.image || latestItem.image || "",
+      tips: payload.tips || latestItem.tips || "",
+      introSource: payload.introSource || latestItem.introSource || ""};
+    state.items = latestItem
+      ? state.items.map(e => e.id===draftId ? payload : e) : [...state.items, payload];
     currentDay = payload.day;
-    logActivity((id?"編輯":"新增")+"了行程「"+payload.title+"」"); saveState(); renderAll(); closeModal(); toast("行程已儲存");
+    logActivity((id?"編輯":"新增")+"了行程「"+payload.title+"」"); renderAll(); await completeSave("行程已完整儲存 ✓", gen);
   });
 }
 function openWishForm(id){
+  const draftId = id || uid();
   const place = state.wishlist.find(e => e.id === id) || {title:"",note:"",votes:[],estCost:"",category:"spot",priority:"mid"};
   openModal(`<form id="wishForm"><h2>${id ? "編輯想去地點" : "新增想去地點"}</h2>
     <label>地點／店名</label><input name="title" required value="${esc(place.title)}" placeholder="例如：糸島" autocomplete="off">
@@ -2138,40 +2419,60 @@ function openWishForm(id){
     <div class="form-row"><div><label>分類</label><select name="category">${Object.entries(wishCats).map(([v,l])=>`<option value="${v}" ${(place.category||"spot")===v?"selected":""}>${l}</option>`).join("")}</select></div>
     <div><label>優先級</label><select name="priority">${Object.entries(wishPri).map(([v,l])=>`<option value="${v}" ${(place.priority||"mid")===v?"selected":""}>${l}</option>`).join("")}</select></div></div>
     <label>預估花費（日圓，選填）</label><input name="estCost" type="number" min="0" step="100" value="${esc(place.estCost ?? "")}" placeholder="3000">
-    <label>備註</label><textarea name="note" placeholder="為什麼想去、營業時間…">${esc(place.note || "")}</textarea>
+    <label>備註</label><textarea name="note" maxlength="5000" placeholder="為什麼想去、營業時間…">${esc(place.note || "")}</textarea>
     ${modalActions()}</form>`);
   const getSpot = bindSpotIntro("#wishForm", place);
   $("#wishForm").addEventListener("submit", async ev => {
     ev.preventDefault();
+    const gen = beginModalSubmit(ev.target); if(gen == null) return;
     await Promise.race([getSpot.wait(), new Promise(r => setTimeout(r, 26000))]);
-    const d = Object.fromEntries(new FormData(ev.target));
-    if(!String(d.title||"").trim()){ toast("名稱不能空白"); return; }
-    const payload = {...place, id:id||uid(), title:d.title.trim(), note:d.note.trim(), ...getSpot(),
+    if(gen !== modalGeneration) return;
+    const d = Object.fromEntries((ev.target._lockedData || new FormData(ev.target)));
+    if(!String(d.title||"").trim()){ toast("名稱不能空白"); endModalSubmit(ev.target,gen); return; }
+    let payload = {...place, id:draftId, title:d.title.trim(), note:d.note.trim(), ...getSpot(),
       estCost:d.estCost === "" ? "" : Math.max(0, Number(d.estCost) || 0), votes:place.votes || [],
       category:d.category, priority:d.priority, comments:place.comments||[], reactions:place.reactions||{}};
-    state.wishlist = id ? state.wishlist.map(e => e.id===id ? payload : e) : [...state.wishlist, payload];
-    logActivity((id?"編輯":"新增")+"了想去地點「"+payload.title+"」"); saveState(); renderAll(); closeModal(); toast("想去清單已儲存");
+    consumePendingRemote();
+    const latestWish = state.wishlist.find(e => e.id===draftId);
+    if(latestWish) payload = {...latestWish, ...payload,
+      votes: latestWish.votes || [], comments: latestWish.comments || [],
+      reactions: latestWish.reactions || {},
+      intro: payload.intro || latestWish.intro || "",
+      highlights: payload.highlights?.length ? payload.highlights : (latestWish.highlights || []),
+      image: payload.image || latestWish.image || "",
+      tips: payload.tips || latestWish.tips || "",
+      introSource: payload.introSource || latestWish.introSource || ""};
+    state.wishlist = latestWish
+      ? state.wishlist.map(e => e.id===draftId ? payload : e) : [...state.wishlist, payload];
+    logActivity((id?"編輯":"新增")+"了想去地點「"+payload.title+"」"); renderAll(); await completeSave("想去清單已完整儲存 ✓", gen);
   });
 }
 function openTicketForm(id){
+  const draftId = id || uid();
   const t = state.tickets.find(e => e.id === id) || {title:"",note:"",link:"",datetime:"",receipt:""};
   openModal(`<form id="ticketForm"><h2>${id ? "編輯憑證" : "新增憑證"}</h2>
     <label>標題</label><input name="title" required value="${esc(t.title)}" placeholder="例如：飯店訂房">
-    <label>內容</label><textarea name="note" placeholder="訂位代號、時間、地址…">${esc(t.note || "")}</textarea>
+    <label>內容</label><textarea name="note" maxlength="10000" placeholder="訂位代號、時間、地址…">${esc(t.note || "")}</textarea>
     <label>日期時間（選填，會顯示倒數提醒）</label><input name="datetime" type="datetime-local" value="${esc(t.datetime || "")}">
     <label>連結（選填）</label><input name="link" type="url" value="${esc(t.link || "")}" placeholder="https://">
     <label>收據／照片連結（選填）</label><input name="receipt" type="url" value="${esc(t.receipt || "")}" placeholder="https://">
     ${modalActions()}</form>`);
-  $("#ticketForm").addEventListener("submit", ev => {
+  $("#ticketForm").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const d = Object.fromEntries(new FormData(ev.target));
-    if(!String(d.title||"").trim()){ toast("標題不能空白"); return; }
-    const payload = {...t, id:id||uid(), title:d.title.trim(), note:d.note.trim(), link:safeUrl(d.link), datetime:d.datetime||"", receipt:safeUrl(d.receipt)};
-    state.tickets = id ? state.tickets.map(e => e.id===id ? payload : e) : [...state.tickets, payload];
-    logActivity((id?"編輯":"新增")+"了憑證「"+payload.title+"」"); saveState(); renderAll(); closeModal(); toast("憑證已儲存");
+    const gen = beginModalSubmit(ev.target); if(gen == null) return;
+    const d = Object.fromEntries((ev.target._lockedData || new FormData(ev.target)));
+    if(!String(d.title||"").trim()){ toast("標題不能空白"); endModalSubmit(ev.target,gen); return; }
+    let payload = {...t, id:draftId, title:d.title.trim(), note:d.note.trim(), link:safeUrl(d.link), datetime:d.datetime||"", receipt:safeUrl(d.receipt)};
+    consumePendingRemote();
+    const latestTicket = state.tickets.find(e => e.id===draftId);
+    if(latestTicket) payload = {...latestTicket, ...payload};
+    state.tickets = latestTicket
+      ? state.tickets.map(e => e.id===draftId ? payload : e) : [...state.tickets, payload];
+    logActivity((id?"編輯":"新增")+"了憑證「"+payload.title+"」"); renderAll(); await completeSave("憑證已完整儲存 ✓", gen);
   });
 }
 function openPackForm(){
+  const draftId = uid();
   openModal(`<form id="packForm"><h2>新增行李項目</h2>
     <label>誰的清單</label><select name="ownerId">
       ${state.settings.members.map(m=>`<option value="${m.id}" ${currentPackOwner===m.id?"selected":""}>${esc(m.name)}</option>`).join("")}
@@ -2181,16 +2482,22 @@ function openPackForm(){
       ${["證件","錢包","3C","衣物","盥洗","日常","其他"].map(c => `<option>${c}</option>`).join("")}
     </select>
     ${modalActions()}</form>`);
-  $("#packForm").addEventListener("submit", ev => {
+  $("#packForm").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const d = Object.fromEntries(new FormData(ev.target));
-    if(!String(d.name||"").trim()){ toast("項目不能空白"); return; }
+    const gen = beginModalSubmit(ev.target); if(gen == null) return;
+    const d = Object.fromEntries((ev.target._lockedData || new FormData(ev.target)));
+    if(!String(d.name||"").trim()){ toast("項目不能空白"); endModalSubmit(ev.target,gen); return; }
+    consumePendingRemote();
     const ownerId = state.settings.members.some(m=>m.id===d.ownerId) ? d.ownerId : state.settings.members[0].id;
-    state.packing.push({id:uid(), name:d.name.trim(), cat:d.cat, done:false, ownerId}); currentPackOwner=ownerId;
-    saveState(); renderPacking(); closeModal(); toast("已加入行李清單");
+    const payload = {id:draftId, name:d.name.trim(), cat:d.cat, done:false, ownerId};
+    state.packing = state.packing.some(p=>p.id===draftId)
+      ? state.packing.map(p=>p.id===draftId?payload:p) : [...state.packing, payload];
+    currentPackOwner=ownerId;
+    renderPacking(); await completeSave("行李已完整儲存 ✓", gen);
   });
 }
 function openExpenseForm(id){
+  const draftId = id || uid();
   const e = state.expenses.find(x => x.id === id) || {title:"",amount:"",category:"food",
     payerId:(me()||state.settings.members[0])?.id, splitAmong:state.settings.members.map(m=>m.id), note:"", receipt:""};
   openModal(`<form id="expenseForm"><h2>${id ? "編輯支出" : "新增支出"}</h2>
@@ -2208,21 +2515,31 @@ function openExpenseForm(id){
       ${state.settings.members.map(m => `<label class="check"><input type="checkbox" name="splitAmong" value="${m.id}" ${(e.splitAmong||[]).includes(m.id)?"checked":""}>${esc(m.name)}</label>`).join("")}
     </div>
     <label>收據照片連結（選填）</label><input name="receipt" type="url" value="${esc(e.receipt||"")}" placeholder="https://">
-    <label>備註</label><textarea name="note" placeholder="選填">${esc(e.note || "")}</textarea>
+    <label>備註</label><textarea name="note" maxlength="5000" placeholder="選填">${esc(e.note || "")}</textarea>
     ${modalActions()}</form>`);
-  $("#expenseForm").addEventListener("submit", ev => {
+  $("#expenseForm").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const form = new FormData(ev.target);
+    const gen = beginModalSubmit(ev.target); if(gen == null) return;
+    const form = (ev.target._lockedData || new FormData(ev.target));
     const splitAmong = form.getAll("splitAmong");
-    if(!splitAmong.length){ toast("至少選一位分帳成員"); return; }
-    const payload = {...e, id:id||uid(), title:String(form.get("title")).trim(),
+    if(!splitAmong.length){ toast("至少選一位分帳成員"); endModalSubmit(ev.target,gen); return; }
+    let payload = {...e, id:draftId, title:String(form.get("title")).trim(),
       amount:Number(form.get("amount"))||0, category:String(form.get("category")||"other"),
       payerId:String(form.get("payerId")), splitAmong, note:String(form.get("note")||"").trim(),
       receipt:safeUrl(form.get("receipt"))};
-    if(!payload.title){ toast("項目不能空白"); return; }
-    if(!(payload.amount>0)){ toast("金額要大於 0"); return; }
-    state.expenses = id ? state.expenses.map(x => x.id===id ? payload : x) : [...state.expenses, payload];
-    logActivity("記了一筆「"+payload.title+"」"+moneyJPY(payload.amount)); saveState(); renderAll(); closeModal(); toast("支出已儲存");
+    if(!payload.title){ toast("項目不能空白"); endModalSubmit(ev.target,gen); return; }
+    if(!(payload.amount>0)){ toast("金額要大於 0"); endModalSubmit(ev.target,gen); return; }
+    consumePendingRemote();
+    const memberIds = new Set(state.settings.members.map(m=>m.id));
+    payload.splitAmong = [...new Set(payload.splitAmong.map(String))].filter(x=>memberIds.has(x));
+    if(!memberIds.has(payload.payerId) || !payload.splitAmong.length){
+      toast("付款或分帳成員剛被移除，請重新選擇"); endModalSubmit(ev.target,gen); return;
+    }
+    const latestExpense = state.expenses.find(x => x.id===draftId);
+    if(latestExpense) payload = {...latestExpense, ...payload};
+    state.expenses = latestExpense
+      ? state.expenses.map(x => x.id===draftId ? payload : x) : [...state.expenses, payload];
+    logActivity("記了一筆「"+payload.title+"」"+moneyJPY(payload.amount)); renderAll(); await completeSave("支出已完整儲存 ✓", gen);
   });
 }
 function avatarPickerHtml(selectedId, inputName){
@@ -2240,21 +2557,23 @@ function openIdentity(firstTime){
       ${firstTime ? `<button type="button" class="cancel" data-close>先逛逛</button>` : `<button type="button" class="cancel" data-close>取消</button>`}
       <button type="submit" class="save">就是我！</button>
     </div></form>`);
-  $("#identityForm").addEventListener("submit", ev => {
+  $("#identityForm").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const form = new FormData(ev.target);
+    const gen = beginModalSubmit(ev.target); if(gen == null) return;
+    const form = (ev.target._lockedData || new FormData(ev.target));
     const name = String(form.get("myName")||"").trim();
-    if(!name){ toast("先輸入名字喔"); return; }
+    if(!name){ toast("先輸入名字喔"); endModalSubmit(ev.target,gen); return; }
     const avatar = String(form.get("myAvatar")||AVATARS[0].id);
+    consumePendingRemote();
     let member = state.settings.members.find(m => m.id === myId)
       || state.settings.members.find(m => m.name === myName);
     if(!member && state.settings.members.some(m => m.name === name)){
       member = state.settings.members.find(m => m.name === name); /* 同名視為本人回來 */ }
     else if(member && state.settings.members.some(m => m.id !== member.id && m.name === name)){
-      toast("已經有旅伴叫這個名字了，換一個吧"); return; }
+      toast("已經有旅伴叫這個名字了，換一個吧"); endModalSubmit(ev.target,gen); return; }
     if(member){ member.name = name; member.avatar = avatar; }
     else{
-      if(state.settings.members.length >= 6){ toast("成員最多 6 位，請先在設定移除一位"); return; }
+      if(state.settings.members.length >= 6){ toast("成員最多 6 位，請先在設定移除一位"); endModalSubmit(ev.target,gen); return; }
       member = {id:uid(), name, avatar, color:MEMBER_COLORS[state.settings.members.length%6]};
       state.settings.members.push(member);
       applyPackTemplate(member);
@@ -2262,15 +2581,17 @@ function openIdentity(firstTime){
     myName = name; myId = member.id; currentVoter = member.id;
     lsSet("fukuoka-myName", myName);
     lsSet("fukuoka-myId", myId);
+    lsSet("fukuoka-myAvatar", avatar);
+    lsSet("fukuoka-joinPending", "1");
     logActivity("加入了旅程 👋");
-    saveState(); renderAll(); closeModal(); confettiBurst();
-    toast(`歡迎，${name}！`);
+    renderAll();
+    if(await completeSave("已完整儲存 ✓", gen)){ confettiBurst(); toast(`歡迎，${name}！`); }
   });
 }
-function openSettings(){
+function openSettings(draft){
   const memberRows = state.settings.members.map((m,i) => `
     <div class="member-row">${avatarHtml(m,40)}
-      <input name="member_${i}" value="${esc(m.name)}" maxlength="12" aria-label="成員 ${i+1}">
+      <input name="member_${i}" data-member-id="${m.id}" value="${esc(m.name)}" maxlength="12" aria-label="成員 ${i+1}">
       <button type="button" class="ghost-btn" data-member-avatar="${i}">換頭像</button>
       ${state.settings.members.length>1?`<button type="button" class="ghost-btn" data-member-remove="${i}" style="color:var(--red)">移除</button>`:""}
     </div>
@@ -2284,37 +2605,83 @@ function openSettings(){
     </div>
     <div class="form-row">
       <div><label>總預算（日圓 ¥）</label><input name="budgetJPY" type="number" min="0" step="1000" value="${esc(state.settings.budgetJPY ?? "")}" placeholder="150000"></div>
-      <div><label>手動匯率（¥1 = NT$）</label><input name="manualRate" type="number" min="0.01" step="0.0001" value="${esc(state.settings.manualRate)}"></div>
+      <div><label>手動匯率（¥1 = NT$，即時匯率讀不到時使用）</label><input name="manualRate" type="number" min="0.01" step="0.0001" value="${esc(state.settings.manualRate)}"></div>
     </div>
     <label>成員（最多 6 位，改名會同步更新記帳與投票）</label>
+    <p class="muted">朋友第一次打開選名字、頭像就會自動加入，不用在這裡再加一次。</p>
     <div id="memberRows">${memberRows}</div>
-    ${state.settings.members.length<6?`<button type="button" class="ghost-btn" id="addMemberBtn">＋ 新增成員</button>`:""}
+    ${state.settings.members.length<6?`<button type="button" class="ghost-btn" id="addMemberBtn">＋ 先幫還沒加入的人新增</button>`:""}
     <label>AI 金鑰（選填，Google Gemini 免費）</label>
     <input name="geminiKey" type="password" autocomplete="off" placeholder="貼上 Gemini API Key，AI 就穩定了" value="${esc(lsGet("fukuoka-gemini-key")||"")}">
     ${lsGet("fukuoka-gemini-key") ? `<p class="muted">✓ 這支手機已儲存金鑰</p>` : ""}
     <p class="muted">免費申請：到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>（ai.google.dev）用 Google 帳號建立金鑰，複製貼上即可。金鑰只存在你這支手機，不會同步給朋友；每個人貼自己的。</p>
-    <p class="muted">天數會依開始／結束日期自動產生（1–14 天）。</p>
+    <p class="muted">天數會依開始／結束日期自動產生（1–14 天）。目前匯率：${rateIsLive ? "即時匯率" : "手動匯率"} ¥1 = NT$${exchangeRate.toFixed(4)}。</p>
+    <button type="button" class="ghost-btn" id="exportBackupBtn">⬇️ 匯出旅程備份 JSON</button>
     ${modalActions()}</form>`);
+  if(draft){
+    const formEl = $("#settingsForm");
+    ["title","startDate","endDate","budgetJPY","manualRate","geminiKey"].forEach(k => {
+      if(draft[k] != null && formEl.elements[k]) formEl.elements[k].value = draft[k];
+    });
+    state.settings.members.forEach((m,i) => {
+      const edit = draft.memberEdits?.[m.id];
+      if(!edit) return;
+      if(formEl.elements[`member_${i}`]) formEl.elements[`member_${i}`].value = edit.name;
+      if(formEl.elements[`memberAvatar_${i}`]) formEl.elements[`memberAvatar_${i}`].value = edit.avatar;
+    });
+  }
+  const captureSettingsDraft = () => {
+    const f = new FormData($("#settingsForm"));
+    return {
+      title:f.get("title"), startDate:f.get("startDate"), endDate:f.get("endDate"),
+      budgetJPY:f.get("budgetJPY"), manualRate:f.get("manualRate"), geminiKey:f.get("geminiKey"),
+      memberEdits:Object.fromEntries(state.settings.members.map((m,i)=>[m.id,{
+        name:String(f.get(`member_${i}`)||m.name), avatar:String(f.get(`memberAvatar_${i}`)||m.avatar||AVATARS[0].id)
+      }]))
+    };
+  };
+  $("#exportBackupBtn").addEventListener("click", async () => {
+    const blob = new Blob([JSON.stringify({exportedAt:new Date().toISOString(), state}, null, 2)], {type:"application/json"});
+    const file = new File([blob], "fukuoka-trip-backup.json", {type:"application/json"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:"福岡旅程備份"}); return; }catch(e){}
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("備份已匯出");
+  });
   $("#myIdentityBtn").addEventListener("click", () => openIdentity(false));
   const addBtn = $("#addMemberBtn");
-  if(addBtn) addBtn.addEventListener("click", () => {
+  if(addBtn) addBtn.addEventListener("click", async () => {
     if(state.settings.members.length >= 6){ toast("成員最多 6 位"); return; }
+    const draft = captureSettingsDraft();
     const name = prompt("新成員的名字？");
     if(!name || !name.trim()) return;
-    if(state.settings.members.some(m=>m.name===name.trim())){ toast("已經有這個名字了"); return; }
+    const gen = beginModalSubmit($("#settingsForm")); if(gen == null) return;
+    consumePendingRemote();
+    if(state.settings.members.length >= 6){ toast("成員最多 6 位"); endModalSubmit($("#settingsForm"),gen); openSettings(draft); return; }
+    if(state.settings.members.some(m=>m.name===name.trim())){ toast("已經有這個名字了"); endModalSubmit($("#settingsForm"),gen); openSettings(draft); return; }
     const newMember = {id:uid(), name:name.trim().slice(0,12),
       avatar:AVATARS[state.settings.members.length%AVATARS.length].id,
       color:MEMBER_COLORS[state.settings.members.length%6]};
     state.settings.members.push(newMember);
     applyPackTemplate(newMember);
     logActivity("新增了成員「"+name.trim()+"」");
-    saveState(); renderAll(); openSettings();
+    renderAll();
+    if(await completeSave("成員已完整儲存 ✓", gen)) openSettings(draft);
   });
   document.querySelectorAll("[data-member-avatar]").forEach(b => b.addEventListener("click", () =>
     $("#memberAvatar_"+b.dataset.memberAvatar).classList.toggle("hidden")));
-  document.querySelectorAll("[data-member-remove]").forEach(b => b.addEventListener("click", () => {
-    const m = state.settings.members[Number(b.dataset.memberRemove)];
-    if(!confirm(`確定移除「${m.name}」嗎？他的投票與行李清單會被清除，記帳會改由第一位成員代付。`)) return;
+  document.querySelectorAll("[data-member-remove]").forEach(b => b.addEventListener("click", async () => {
+    const target = state.settings.members[Number(b.dataset.memberRemove)];
+    if(!target) return;
+    const draft = captureSettingsDraft();
+    if(!confirm(`確定移除「${target.name}」嗎？他的投票與行李清單會被清除，記帳會改由第一位成員代付。`)) return;
+    const gen = beginModalSubmit($("#settingsForm")); if(gen == null) return;
+    consumePendingRemote();
+    const m = state.settings.members.find(x => x.id === target.id);
+    if(!m){ endModalSubmit($("#settingsForm"),gen); openSettings(draft); return; }
     const fallback = state.settings.members.find(x=>x.id!==m.id);
     state.wishlist.forEach(w => { w.votes = (w.votes||[]).filter(id=>id!==m.id);
       Object.keys(w.reactions||{}).forEach(k => w.reactions[k] = (w.reactions[k]||[]).filter(id=>id!==m.id)); });
@@ -2323,35 +2690,61 @@ function openSettings(){
     state.expenses.forEach(e => { if(e.payerId===m.id) e.payerId=fallback.id;
       e.splitAmong = (e.splitAmong||[]).filter(id=>id!==m.id); if(!e.splitAmong.length) e.splitAmong=[fallback.id]; });
     state.settings.members = state.settings.members.filter(x=>x.id!==m.id);
-    if(myId===m.id){ myId=""; myName=""; lsDel("fukuoka-myId"); lsDel("fukuoka-myName"); }
+    const removedSelf = myId===m.id;
+    if(removedSelf){
+      myId=""; myName="";
+      lsDel("fukuoka-myId"); lsDel("fukuoka-myName");
+      lsDel("fukuoka-joinPending"); lsDel("fukuoka-myAvatar");
+    }
     logActivity("移除了成員「"+m.name+"」");
-    saveState(); renderAll(); openSettings();
+    renderAll();
+    if(await completeSave("成員已完整儲存 ✓", gen)){
+      if(removedSelf) openIdentity(true); else openSettings(draft);
+    }
   }));
-  $("#settingsForm").addEventListener("submit", ev => {
+  $("#settingsForm").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const form = new FormData(ev.target);
-    const names = state.settings.members.map((m,i) => String(form.get(`member_${i}`) || m.name).trim());
-    if(names.some(n=>!n)){ toast("成員名字不能空白"); return; }
-    if(new Set(names).size !== names.length){ toast("成員名字不能重複，換一個吧"); return; }
+    const gen = beginModalSubmit(ev.target); if(gen == null) return;
+    const form = (ev.target._lockedData || new FormData(ev.target));
+    const memberEdits = new Map(state.settings.members.map((m,i) => [m.id, {
+      name:String(form.get(`member_${i}`) || m.name).trim().slice(0,12),
+      avatar:String(form.get(`memberAvatar_${i}`) || m.avatar || AVATARS[0].id)
+    }]));
+    const names = [...memberEdits.values()].map(x => x.name);
+    if(names.some(n=>!n)){ toast("成員名字不能空白"); endModalSubmit(ev.target,gen); return; }
+    if(new Set(names).size !== names.length){ toast("成員名字不能重複，換一個吧"); endModalSubmit(ev.target,gen); return; }
     let start = String(form.get("startDate") || ""), end = String(form.get("endDate") || "");
     if(start && end && end < start){ [start,end] = [end,start]; toast("結束日期比開始早，已自動交換"); }
-    state.settings.title = String(form.get("title") || "FUKUOKA TRIP").trim() || "FUKUOKA TRIP";
+    if(start && end){
+      const days = Math.round((new Date(end+"T00:00:00") - new Date(start+"T00:00:00"))/864e5) + 1;
+      if(days > 14){ toast("目前最多支援 14 天，請縮短日期範圍"); endModalSubmit(ev.target,gen); return; }
+    }
+    const fields = {
+      title:String(form.get("title") || "FUKUOKA TRIP").trim() || "FUKUOKA TRIP",
+      budgetJPY:Math.max(0, Number(form.get("budgetJPY")) || 0),
+      manualRate:Number(form.get("manualRate")) || 0.21
+    };
+    const gk = String(form.get("geminiKey") || "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
+    consumePendingRemote();
+    const mergedMembers = state.settings.members.map(m =>
+      memberEdits.has(m.id) ? {...m, ...memberEdits.get(m.id)} : m);
+    const mergedNames = mergedMembers.map(m => m.name);
+    if(new Set(mergedNames).size !== mergedNames.length){
+      toast("成員名字和剛同步進來的人重複，請重新確認");
+      endModalSubmit(ev.target,gen); openSettings(); return;
+    }
+    state.settings.title = fields.title;
     if(start) state.settings.startDate = start; if(end) state.settings.endDate = end;
-    state.settings.budgetJPY = Math.max(0, Number(form.get("budgetJPY")) || 0);
-    state.settings.manualRate = Number(form.get("manualRate")) || 0.21;
-    state.settings.members = state.settings.members.map((m,i) => ({
-      ...m,
-      name:String(form.get(`member_${i}`) || m.name).trim().slice(0,12) || m.name,
-      avatar:String(form.get(`memberAvatar_${i}`) || m.avatar || AVATARS[0].id)
-    }));
+    state.settings.budgetJPY = fields.budgetJPY;
+    state.settings.manualRate = fields.manualRate;
+    state.settings.members = mergedMembers;
     const mine = me();
     if(mine){ myName = mine.name; lsSet("fukuoka-myName", myName); }
     if(currentDay > numDays()) currentDay = numDays();
     if(!rateIsLive) exchangeRate = state.settings.manualRate;
-    const gk = String(form.get("geminiKey") || "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
     if(gk) lsSet("fukuoka-gemini-key", gk); else lsDel("fukuoka-gemini-key");
     logActivity("更新了旅程設定");
-    saveState(); renderAll(); closeModal(); toast("設定已儲存");
+    renderAll(); await completeSave("設定已完整儲存 ✓", gen);
   });
 }
 async function copyText(text, msg){
@@ -2424,7 +2817,7 @@ function outfitSuggestion(temp, rain){
   else if(rain >= 30) base += " 可能下雨，包包裡放把摺疊傘比較安心。";
   return "👕 穿搭建議：" + base;
 }
-let weatherData = null, selectedWeatherDay = 0;
+let weatherData = null, selectedWeatherDay = 0, weatherLoadedAt = 0, weatherLoading = false;
 function renderHourlyForDay(dayIndex){
   const data = weatherData; if(!data) return;
   const dateStr = data.daily?.time?.[dayIndex]; if(!dateStr) return;
@@ -2476,6 +2869,8 @@ function renderHourlyForDay(dayIndex){
   });
 }
 async function loadWeather(){
+  if(weatherLoading) return;
+  weatherLoading = true;
   const url = "https://api.open-meteo.com/v1/forecast?latitude=33.5902&longitude=130.4017"
     + "&current=temperature_2m,weather_code"
     + "&hourly=temperature_2m,precipitation_probability,weather_code"
@@ -2485,8 +2880,11 @@ async function loadWeather(){
     const res = await fetchTimeout(url, {}, 12000);
     if(!res.ok) throw new Error("weather failed");
     const data = await res.json();
+    if(!data.current || !Number.isFinite(Number(data.current.temperature_2m))
+        || !Array.isArray(data.daily?.time) || !Array.isArray(data.hourly?.time))
+      throw new Error("weather shape");
     weatherData = data;
-    if(!data.current || !Number.isFinite(Number(data.current.temperature_2m))) throw new Error("weather shape");
+    weatherLoadedAt = Date.now();
     const [icon, desc] = weatherInfo(data.current.weather_code);
     const temp = Math.round(data.current.temperature_2m);
     const high = Math.round(data.daily?.temperature_2m_max?.[0] ?? temp);
@@ -2508,13 +2906,17 @@ async function loadWeather(){
         <span class="fc-rain">💧${data.daily.precipitation_probability_max?.[i] ?? "--"}%</span>
       </button>`;
     }).join("");
-    renderHourlyForDay(0);
+    renderHourlyForDay(Math.min(selectedWeatherDay, (data.daily.time.length || 1) - 1));
   }catch(e){
-    $("#weatherTemp").classList.remove("skel");
-    $("#weatherTemp").textContent = "--°";
-    $("#weatherDesc").textContent = "天氣暫時讀不到，請確認網路後重新整理";
-    $("#hourly").innerHTML = ""; $("#forecast").innerHTML = "";
-    weatherNow = null; renderDashboard();
+    if(!weatherData){
+      $("#weatherTemp").classList.remove("skel");
+      $("#weatherTemp").textContent = "--°";
+      $("#weatherDesc").textContent = "天氣暫時讀不到，請確認網路後重新整理";
+      $("#hourly").innerHTML = ""; $("#forecast").innerHTML = "";
+      weatherNow = null; renderDashboard();
+    }
+  }finally{
+    weatherLoading = false;
   }
 }
 document.addEventListener("click", e => {
@@ -2537,38 +2939,58 @@ async function loadExchangeRate(){
 function loadScript(src){
   return new Promise((resolve,reject) => {
     const s = document.createElement("script");
-    s.src = src; s.onload = resolve; s.onerror = reject;
+    const timer = setTimeout(() => reject(new Error("script timeout")), 10000);
+    s.src = src;
+    s.onload = () => { clearTimeout(timer); resolve(); };
+    s.onerror = e => { clearTimeout(timer); reject(e); };
     document.head.appendChild(s);
   });
 }
+let firebaseInitInProgress = false;
 async function initFirebase(){
+  if(firebaseInitInProgress || firebaseReady) return;
   if(!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId){
-    $("#syncStatus").textContent = "本機模式"; return;
+    $("#syncStatus").textContent = "本機模式"; markInitialSync(); return;
   }
+  firebaseInitInProgress = true;
   try{
     $("#syncStatus").textContent = "連接同步中…";
     await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
     await loadScript("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js");
-    firebase.initializeApp(FIREBASE_CONFIG);
+    if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     firebaseDoc = firebase.firestore().collection("trips").doc("fukuoka");
     firebaseReady = true;
     firebaseDoc.onSnapshot(snapshot => {
       try{
         if(snapshot.exists && snapshot.data().state){
           const remote = normalizeState(snapshot.data().state);
+          if(myId && Array.isArray(remote.settings.members)
+              && remote.settings.members.some(m => m && m.id === myId))
+            lsDel("fukuoka-joinPending");
           if(JSON.stringify(remote) !== JSON.stringify(state)){
-            if($("#modalWrap").classList.contains("open")){ pendingRemote = remote; }
+            if($("#modalWrap").classList.contains("open") || localSavePending){ pendingRemote = remote; }
             else applyRemote(remote);
+          }else if(!isDirtyState()){
+            rememberBaseState(remote);
           }
         }else saveState();
-        $("#syncStatus").textContent = "多人同步已開啟";
+        if(!localSavePending && !isDirtyState()) $("#syncStatus").textContent = "多人同步已開啟";
+        else if(isDirtyState() && !localSavePending) saveState();
       }catch(e){ applyingRemote = false; $("#syncStatus").textContent = "同步資料異常，已存本機"; }
-    }, () => { $("#syncStatus").textContent = "同步失敗，已存本機"; });
+      markInitialSync();
+    }, () => { $("#syncStatus").textContent = "同步失敗，已存本機"; markInitialSync(); });
   }catch(e){
     firebaseReady = false;
     $("#syncStatus").textContent = "同步失敗，已存本機";
+    markInitialSync();
+  }finally{
+    firebaseInitInProgress = false;
   }
 }
+window.addEventListener("online", () => {
+  if(!firebaseReady) initFirebase();
+  else if(isDirtyState() && !localSavePending) saveState();
+});
 function switchTab(tab){
   if(tab === currentTab) return;
   const fromY = window.scrollY;
@@ -2623,7 +3045,7 @@ document.addEventListener("click", ev => {
   const target = ev.target.closest("button");
   if(!target) return;
   if(target.dataset.tab) switchTab(target.dataset.tab);
-  if(target.dataset.day){ currentDay = Number(target.dataset.day); renderDays(); renderItinerary(); }
+  if(target.dataset.day){ flushJournalDraft(); currentDay = Number(target.dataset.day); renderDays(); renderItinerary(); }
   if(target.dataset.voter){ currentVoter = target.dataset.voter; renderWishlist(); }
   if(target.dataset.add === "item") openItemForm();
   if(target.dataset.add === "wish") openWishForm();
@@ -2634,6 +3056,12 @@ document.addEventListener("click", ev => {
   if(target.dataset.editWish) openWishForm(target.dataset.editWish);
   if(target.dataset.editTicket) openTicketForm(target.dataset.editTicket);
   if(target.dataset.editExpense) openExpenseForm(target.dataset.editExpense);
+  if(target.dataset.deleteItem || target.dataset.deleteWish || target.dataset.deleteTicket
+      || target.dataset.deleteExpense || target.dataset.packToggle || target.dataset.packDelete
+      || target.dataset.vote || target.dataset.react || target.dataset.comment
+      || target.dataset.moveItem || target.dataset.icAdd || target.dataset.icSet){
+    consumePendingRemote();
+  }
   if(target.dataset.deleteItem) confirmDelete("確定刪除這個行程嗎？", () => state.items = state.items.filter(i => i.id !== target.dataset.deleteItem));
   if(target.dataset.deleteWish) confirmDelete("確定刪除這個想去地點嗎？", () => state.wishlist = state.wishlist.filter(p => p.id !== target.dataset.deleteWish));
   if(target.dataset.deleteTicket) confirmDelete("確定刪除這個憑證嗎？", () => state.tickets = state.tickets.filter(t => t.id !== target.dataset.deleteTicket));
@@ -2663,6 +3091,8 @@ document.addEventListener("click", ev => {
   if(target.dataset.wishFilter){ wishFilterCat = target.dataset.wishFilter; renderWishlist(); }
   if(target.dataset.moveItem) moveItem(target.dataset.moveItem, Number(target.dataset.dir));
   if(target.dataset.mood){
+    flushJournalDraft();
+    consumePendingRemote();
     state.journal = state.journal || {};
     state.journal[currentDay] = {...(state.journal[currentDay]||{}), mood:target.dataset.mood};
     saveState(); renderJournal();
@@ -2733,19 +3163,25 @@ $("#convSwap").addEventListener("click", () => {
 $("#dupDayBtn").addEventListener("click", () => {
   const src = dayItems(currentDay);
   if(!src.length){ toast("這天沒有行程可以複製"); return; }
+  const dupIds = src.map(() => uid());
   openModal(`<form id="dupForm"><h2>複製 DAY ${currentDay} 行程</h2>
     <label>複製到哪一天？</label>
     <select name="target">${Array.from({length:numDays()},(_,i)=>i+1).filter(d=>d!==currentDay)
       .map(d=>`<option value="${d}">DAY ${d}</option>`).join("")}</select>
     <p class="muted">會把 ${src.length} 站複製過去（時間相同），原本那天的行程不會被刪掉。</p>
     ${modalActions()}</form>`);
-  $("#dupForm").addEventListener("submit", ev => {
+  $("#dupForm").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const targetDay = Number(new FormData(ev.target).get("target"));
+    const gen = beginModalSubmit(ev.target); if(gen == null) return;
+    const targetDay = Number((ev.target._lockedData || new FormData(ev.target)).get("target"));
+    consumePendingRemote();
     const baseOrder = Math.max(0, ...state.items.filter(i=>i.day===targetDay).map(i=>i.order||0)) + 1;
-    src.forEach((item,i) => state.items.push({...clone(item), id:uid(), day:targetDay, order:baseOrder+i}));
+    src.forEach((item,i) => {
+      if(!state.items.some(x=>x.id===dupIds[i]))
+        state.items.push({...clone(item), id:dupIds[i], day:targetDay, order:baseOrder+i});
+    });
     logActivity(`把 DAY ${currentDay} 行程複製到 DAY ${targetDay}`);
-    saveState(); renderAll(); closeModal(); toast(`已複製到 DAY ${targetDay}`);
+    renderAll(); await completeSave(`已複製到 DAY ${targetDay}，完整儲存 ✓`, gen);
   });
 });
 $("#settleShareBtn").addEventListener("click", async () => {
@@ -2769,9 +3205,15 @@ function touchPresence(){
   if(Date.now() - lastPresenceAt < 5*60*1000) return;
   lastPresenceAt = Date.now();
   state.presence = {...(state.presence||{}), [myName]: new Date().toISOString()};
-  saveState();
+  renderActivity();
 }
-document.addEventListener("visibilitychange", () => { if(!document.hidden) touchPresence(); });
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden) return;
+  touchPresence();
+  if(Date.now() - weatherLoadedAt > 30*60*1000) loadWeather();
+  if(!firebaseReady) initFirebase();
+  else if(isDirtyState() && !localSavePending) saveState();
+});
 
 
 /* ================= v4：AI 對話 / 景點介紹 / 智能排程 / 實用工具 =================
@@ -2785,28 +3227,37 @@ function fetchTimeout(url, opts, ms){
 const aiRateLimited = s => /free limit|rate limit|too many requests/i.test(String(s || ""));
 const GEMINI_KEY_LS = "fukuoka-gemini-key";
 async function aiAsk(messages, timeoutMs){
-  const ms = Math.min(timeoutMs || 20000, 25000);
+  const deadline = Date.now() + Math.min(timeoutMs || 20000, 30000);
+  const remaining = () => deadline - Date.now();
   const errors = [];
-  const clean = messages.map(m => ({role:m.role, content:String(m.content).slice(0, 2500)}));
+  const clean = messages.map(m => ({role:m.role, content:String(m.content).slice(0, 6000)}));
   const geminiKey = (lsGet(GEMINI_KEY_LS) || "").trim();
   const providers = [];
   if(geminiKey) providers.push(async () => {
     const sys = clean.filter(m=>m.role==="system").map(m=>m.content).join("\n");
-    const contents = clean.filter(m=>m.role!=="system").map(m=>({
-      role: m.role==="assistant" ? "model" : "user", parts:[{text:m.content}]}));
+    let contents = [];
+    clean.filter(m=>m.role!=="system").forEach(m => {
+      const role = m.role==="assistant" ? "model" : "user";
+      const last = contents[contents.length-1];
+      if(last && last.role === role) last.parts[0].text += "\n" + m.content;
+      else contents.push({role, parts:[{text:m.content}]});
+    });
+    while(contents.length && contents[0].role === "model") contents.shift();
+    if(!contents.length) contents = [{role:"user", parts:[{text:"你好"}]}];
     let lastErr = "gemini-model-not-found";
     for(const model of ["gemini-3.5-flash-lite","gemini-3.8-flash"]){
+      if(remaining() < 1500) break;
       const res = await fetchTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method:"POST", headers:{"Content-Type":"application/json", "x-goog-api-key":geminiKey},
         body: JSON.stringify({systemInstruction:{parts:[{text:sys}]}, contents,
           generationConfig:{maxOutputTokens:2048}})
-      }, ms);
+      }, remaining());
       const text = await res.text();
-      if(res.status===404 || res.status===429){ lastErr = "gemini-"+res.status; continue; }
+      if(res.status===404){ lastErr = "gemini-404"; continue; }
       if(!res.ok) throw new Error("gemini-"+res.status);
       let j; try{ j = JSON.parse(text); }catch(e){ throw new Error("gemini-bad-json"); }
       const c = (j.candidates?.[0]?.content?.parts||[])
-        .filter(p => !p.thought).map(p=>p.text||"").join("").trim();
+        .filter(part => !part.thought).map(part=>part.text||"").join("").trim();
       if(c) return c;
       lastErr = "gemini-empty";
     }
@@ -2816,26 +3267,28 @@ async function aiAsk(messages, timeoutMs){
     const res = await fetchTimeout("https://text.pollinations.ai/", {
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({model:"openai-fast", messages: clean})
-    }, Math.min(ms, 9000));
+    }, Math.min(9000, remaining()));
     const text = await res.text();
-    if(res.status===429){ await new Promise(r=>setTimeout(r,2500)); throw new Error("pollinations-429"); }
-    if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"(error|success)"/.test(text.trim())) throw new Error("pollinations-post-"+res.status);
+    if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"(error|success)"/.test(text.trim()))
+      throw new Error("pollinations-post-"+res.status);
     return text.trim();
   });
   providers.push(async () => {
     const last = [...clean].reverse().find(m => m.role === "user");
     const sys = clean.find(m=>m.role==="system")?.content || "";
     const raw = (sys.slice(0,400)+"\n"+String(last?.content || "")).slice(0,1500);
-    const res = await fetchTimeout("https://text.pollinations.ai/" + encodeURIComponent(raw) + "?model=openai-fast", {}, Math.min(ms, 9000));
+    const res = await fetchTimeout("https://text.pollinations.ai/" + encodeURIComponent(raw) + "?model=openai-fast",
+      {}, Math.min(9000, remaining()));
     const text = await res.text();
-    if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"(error|success)"/.test(text.trim())) throw new Error("pollinations-get-"+res.status);
+    if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"(error|success)"/.test(text.trim()))
+      throw new Error("pollinations-get-"+res.status);
     return text.trim();
   });
   providers.push(async () => {
     const res = await fetchTimeout("https://api.llm7.io/v1/chat/completions", {
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({model:"default", messages: clean})
-    }, Math.min(ms, 9000));
+    }, Math.min(9000, remaining()));
     const text = await res.text();
     if(!res.ok) throw new Error("llm7-"+res.status);
     const c = JSON.parse(text).choices?.[0]?.message?.content;
@@ -2843,11 +3296,10 @@ async function aiAsk(messages, timeoutMs){
     throw new Error("llm7-empty");
   });
   for(const run of providers){
+    if(remaining() < 1200) break;
     try{ return await run(); }
     catch(e){ errors.push(e.message); }
   }
-  await new Promise(r => setTimeout(r, 2000));
-  try{ return await providers[0](); }catch(e){ errors.push(e.message); }
   const err = new Error("ai-unavailable"); err.detail = errors.join(" / "); throw err;
 }
 function aiContextShort(){
@@ -2985,7 +3437,15 @@ function extractJson(text){
   if(!m) return null;
   try{ return JSON.parse(m[0]); }catch(e){ return null; }
 }
+const spotIntroCache = new Map();
 async function fetchSpotIntro(title){
+  const cacheKey = String(title||"").trim().toLowerCase();
+  if(spotIntroCache.has(cacheKey)) return clone(spotIntroCache.get(cacheKey));
+  const result = await fetchSpotIntroUncached(title);
+  spotIntroCache.set(cacheKey, clone(result));
+  return result;
+}
+async function fetchSpotIntroUncached(title){
   const wiki = await fetchWiki(title);
   if(wiki){
     let highlights = [], tips = "";
@@ -3020,7 +3480,7 @@ function bindSpotIntro(formSel, existing){
     image: existing.image || "", tips: existing.tips || "", introSource: existing.introSource || ""};
   const preview = $("#spotPreview"), btn = $("#spotBtn");
   const titleInput = document.querySelector(formSel + ' input[name="title"]');
-  let fetching = false, debounce = null, lastFetched = "", fetchPromise = null;
+  let fetching = false, debounce = null, lastFetched = "", fetchPromise = null, fetchGen = 0;
   function renderPreview(loading){
     if(!preview) return;
     if(loading){ preview.innerHTML = `<div class="spot-loading">🔍 正在抓介紹…（維基百科＋AI 亮點，約 5–20 秒）</div>`; return; }
@@ -3035,6 +3495,7 @@ function bindSpotIntro(formSel, existing){
       </div></div>`;
     const clear = preview.querySelector("[data-spot-clear]");
     if(clear) clear.addEventListener("click", () => {
+      fetchGen++;
       cur = {intro:"", highlights:[], image:"", tips:"", introSource:""}; lastFetched = ""; renderPreview(false);
     });
   }
@@ -3045,14 +3506,17 @@ function bindSpotIntro(formSel, existing){
     if(fetching){ queuedTitle = title; return; }
     if(!force && (title === lastFetched || (title === (existing.title || "") && cur.intro))) return;
     fetching = true; lastFetched = title;
+    const gen = ++fetchGen;
     if(btn) btn.disabled = true;
     renderPreview(true);
     fetchPromise = (async () => {
       try{
-        cur = await fetchSpotIntro(title);
+        const intro = await fetchSpotIntro(title);
+        if(gen !== fetchGen || (titleInput?.value || "").trim() !== title) return;
+        cur = intro;
         renderPreview(false);
       }catch(e){
-        if(preview.isConnected)
+        if(gen === fetchGen && preview.isConnected)
           preview.innerHTML = `<div class="spot-loading">抓不到介紹（AI 忙線或查無此地），不影響儲存；可以晚點在卡片上按「✨ 抓介紹」再試。</div>`;
       }
     })();
@@ -3067,11 +3531,13 @@ function bindSpotIntro(formSel, existing){
   if(btn) btn.addEventListener("click", () => doFetch(true));
   if(titleInput) titleInput.addEventListener("input", () => {
     clearTimeout(debounce);
-    debounce = setTimeout(() => doFetch(false), 1100);
+    debounce = setTimeout(() => doFetch(false), 1600);
   });
   renderPreview(false);
   const getter = () => cur;
-  getter.wait = () => fetchPromise || Promise.resolve();
+  getter.wait = async () => {
+    while(fetching && fetchPromise) await fetchPromise;
+  };
   return getter;
 }
 async function fetchIntroFor(collection, id, btn){
@@ -3080,10 +3546,14 @@ async function fetchIntroFor(collection, id, btn){
   btn.disabled = true; const old = btn.textContent; btn.textContent = "抓取中…";
   try{
     const intro = await fetchSpotIntro(target.title);
-    if(!state[collection].some(x => x.id === id)){ toast("這個項目已被刪除，介紹未儲存"); return; }
-    Object.assign(target, intro);
-    logActivity(`幫「${target.title}」抓了景點介紹`);
-    saveState(); renderAll(); toast("介紹已加入 📖");
+    consumePendingRemote();
+    const latest = state[collection].find(x => x.id === id);
+    if(!latest){ toast("這個項目已被刪除，介紹未儲存"); return; }
+    Object.assign(latest, intro);
+    logActivity(`幫「${latest.title}」抓了景點介紹`);
+    renderAll();
+    const ok = await Promise.race([saveState(), new Promise(r=>setTimeout(()=>r(false),12000))]);
+    toast(ok ? "介紹已完整儲存 📖" : "介紹已存手機，尚未同步到雲端");
   }catch(e){
     btn.disabled = false; btn.textContent = old;
     toast("抓不到介紹，晚點再試（AI 忙線）");
@@ -3108,7 +3578,7 @@ function openAiPlanner(){
     <button type="submit" class="save" id="planGenBtn">讓 AI 排排看</button></div></form>`);
   $("#planForm").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const d = Object.fromEntries(new FormData(ev.target));
+    const d = Object.fromEntries((ev.target._lockedData || new FormData(ev.target)));
     const day = Number(d.day), preview = $("#planPreview"), genBtn = $("#planGenBtn");
     const gen = ++planGen;
     genBtn.disabled = true; genBtn.textContent = "AI 排程中…";
@@ -3131,7 +3601,8 @@ function openAiPlanner(){
           title: String(x.title).slice(0, 60),
           category: cats.includes(x.category) ? x.category : "spot",
           note: String(x.note || "").slice(0, 120)}))
-        .sort((a,b) => a.time.localeCompare(b.time));
+        .sort((a,b) => a.time.localeCompare(b.time))
+        .map(x => ({...x, draftId: uid()}));
       if(!items.length) throw new Error("plan-empty");
       if(gen !== planGen || !preview.isConnected) return;
       pendingPlan = {day, items};
@@ -3141,21 +3612,25 @@ function openAiPlanner(){
          <div><b>${esc(x.time)} ${categoryIcons[x.category] || "✨"} ${esc(x.title)}</b>
          ${x.note ? `<div class="note">${esc(x.note)}</div>` : ""}</div></div>`).join("")
         + `<div class="modal-actions"><button type="button" class="save" id="planConfirmBtn">✅ 確認加入 DAY ${day}</button></div>`;
-      $("#planConfirmBtn").addEventListener("click", () => {
+      $("#planConfirmBtn").addEventListener("click", async () => {
         const picked = [...preview.querySelectorAll("[data-plan-idx]:checked")]
           .map(c => thisPlan.items[Number(c.dataset.planIdx)]);
         if(!picked.length){ toast("至少勾選一站"); return; }
+        const gen = beginModalSubmit(preview.closest("form")); if(gen == null) return;
+        consumePendingRemote();
         let order = Math.max(-1, ...state.items.filter(i => i.day === thisPlan.day).map(i => i.order ?? -1)) + 1;
         picked.forEach(x => {
+          if(state.items.some(i=>i.id===x.draftId)) return;
           const wish = state.wishlist.find(w => w.title === x.title);
-          state.items.push({id: uid(), day: thisPlan.day, order: order++, ...x,
+          const {draftId, ...planItem} = x;
+          state.items.push({id: draftId, day: thisPlan.day, order: order++, ...planItem,
             intro: wish?.intro || "", highlights: wish?.highlights || [],
             image: wish?.image || "", tips: wish?.tips || "", introSource: wish?.introSource || ""});
         });
         currentDay = thisPlan.day;
         logActivity(`用 AI 智能排程加入了 DAY ${thisPlan.day} 的 ${picked.length} 站`);
         pendingPlan = null;
-        saveState(); renderAll(); closeModal(); toast(`已加入 ${picked.length} 站到 DAY ${currentDay} ✨`);
+        renderAll(); await completeSave(`已加入 ${picked.length} 站到 DAY ${currentDay}，完整儲存 ✓`, gen);
       });
     }catch(e){
       if(gen !== planGen || !preview.isConnected) return;
@@ -3288,16 +3763,25 @@ $("#taxFreeRate").addEventListener("change", updateTaxFree);
   };
   confirmDelete = function(msg, action){
     if(!confirm(msg)) return;
-    const snapshot = JSON.stringify({
-      items: state.items, wishlist: state.wishlist, tickets: state.tickets,
-      expenses: state.expenses, packing: state.packing
+    consumePendingRemote();
+    const before = {
+      items: clone(state.items), wishlist: clone(state.wishlist), tickets: clone(state.tickets),
+      expenses: clone(state.expenses), packing: clone(state.packing)
+    };
+    action();
+    const removed = {};
+    Object.keys(before).forEach(k => {
+      const nowIds = new Set(state[k].map(x=>x.id));
+      removed[k] = before[k].filter(x=>!nowIds.has(x.id));
     });
-    action(); saveState(); renderAll(); buzz(20);
+    saveState(); renderAll(); buzz(20);
     window.__toastUndo("已刪除", () => {
-      const snap = JSON.parse(snapshot);
-      state.items = snap.items; state.wishlist = snap.wishlist;
-      state.tickets = snap.tickets; state.expenses = snap.expenses;
-      if(snap.packing) state.packing = snap.packing;
+      consumePendingRemote();
+      Object.keys(removed).forEach(k => {
+        removed[k].forEach(record => {
+          if(!state[k].some(x=>x.id===record.id)) state[k].push(clone(record));
+        });
+      });
     });
   };
 
@@ -3322,7 +3806,9 @@ $("#taxFreeRate").addEventListener("change", updateTaxFree);
   let ptrY = null, ptrX = null, ptrArmed = false;
   document.addEventListener("touchstart", ev => {
     const t = ev.target;
-    const blocked = t && t.closest && t.closest(".bottom-nav,button,.modal-wrap,.ai-wrap,input,textarea,select,a");
+    const blocked = (t && t.closest && t.closest(".bottom-nav,button,.modal-wrap,.ai-wrap,input,textarea,select,a"))
+      || localSavePending || isDirtyState() || journalDraft
+      || $("#modalWrap").classList.contains("open") || $("#aiWrap").classList.contains("open");
     ptrY = (!blocked && window.scrollY <= 0 && ev.touches.length === 1) ? ev.touches[0].clientY : null;
     ptrX = ptrY === null ? null : ev.touches[0].clientX;
     ptrArmed = false;
@@ -3340,10 +3826,23 @@ $("#taxFreeRate").addEventListener("change", updateTaxFree);
 })();
 
 renderAll();
-if(!myName) setTimeout(() => {
-  if(!$("#modalWrap").classList.contains("open") && !$("#aiWrap").classList.contains("open")) openIdentity(true);
-}, 600);
-else touchPresence();
+if(!myName){
+  const maybePromptIdentity = () => {
+    if(myName) return;
+    if($("#modalWrap").classList.contains("open") || $("#aiWrap").classList.contains("open")){
+      setTimeout(maybePromptIdentity, 1000); return;
+    }
+    openIdentity(true);
+  };
+  Promise.race([initialSyncPromise, new Promise(r => setTimeout(r, 5000))])
+    .then(() => setTimeout(maybePromptIdentity, 300));
+}
+else{
+  touchPresence();
+  Promise.race([initialSyncPromise, new Promise(r => setTimeout(r, 5000))]).then(() => {
+    if(myName && !me() && !$("#modalWrap").classList.contains("open")) openIdentity(true);
+  });
+}
 loadWeather();
 loadExchangeRate();
 initFirebase();
