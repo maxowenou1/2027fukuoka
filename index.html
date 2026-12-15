@@ -1047,7 +1047,8 @@ html[data-theme="dark"]{--red:#ff8a7a;--green:#7fd8a4;--blue:#8fc3f0;--gold:#e8c
   </section>
 
   <section id="tab-packing" class="hidden">
-    <div class="section-head"><div><h2>行李清單</h2><p>大家一起勾，出發前不漏東西</p></div><button class="small-btn" data-add="pack">＋ 新增</button></div>
+    <div class="section-head"><div><h2>行李清單</h2><p>每個人自己的清單分開勾，共用物品放「共用」</p></div><button class="small-btn" data-add="pack">＋ 新增</button></div>
+    <div class="voter-row" id="packOwnerRow"></div>
     <div class="card">
       <div class="pack-progress">
         <div class="pack-ring" id="packRing"><i id="packPct">0%</i></div>
@@ -1292,7 +1293,7 @@ function normalizeState(raw){
       reactions:(w.reactions && typeof w.reactions==="object" && !Array.isArray(w.reactions))
         ? Object.fromEntries(Object.entries(w.reactions).filter(([,v])=>Array.isArray(v)).map(([k,v])=>[k,[...new Set(v.map(String))]])) : {}})) : base.wishlist,
     /* 空陣列是使用者刻意刪光，必須保留，不可還原預設清單 */
-    packing: packing ? packing.map(x => ({...x, id:safeId(x.id), name:String(x.name||"項目").slice(0,80), cat:String(x.cat||"").slice(0,20), done:!!x.done})) : base.packing,
+    packing: packing ? packing.map(x => ({...x, id:safeId(x.id), name:String(x.name||"項目").slice(0,80), cat:String(x.cat||"").slice(0,20), done:!!x.done, ownerId:typeof x.ownerId==="string"&&x.ownerId?x.ownerId.slice(0,64):"shared"})) : base.packing,
     journal: (raw.journal && typeof raw.journal === "object" && !Array.isArray(raw.journal))
       ? Object.fromEntries(Object.entries(raw.journal).filter(([k,v])=>/^(?:[1-9]|1[0-4])$/.test(k)&&v&&typeof v==="object")
           .map(([k,v])=>[k,{mood:String(v.mood||"").slice(0,20),note:String(v.note||"").slice(0,5000),photos:String(v.photos||"").slice(0,2000)}])) : {},
@@ -1749,22 +1750,50 @@ function renderTickets(){
       </div>
     </div></article>`).join("") : `<div class="card empty"><span class="big">🎫</span>還沒有憑證或預訂資訊。</div>`;
 }
+let currentPackOwner = null;
+const PACK_PRESET = [["護照","證件"],["Visit Japan Web QR 截圖","證件"],["日圓現金","錢包"],["信用卡（海外回饋）","錢包"],["手機充電線","3C"],["行動電源","3C"],["eSIM／漫遊開通","3C"],["換洗衣物","衣物"],["薄外套","衣物"],["好走的鞋","衣物"],["摺疊傘","日常"],["牙刷牙膏","盥洗"],["保養品分裝","盥洗"],["常備藥","日常"]];
+function packOwnerOf(p){ return (p.ownerId==="shared" || state.settings.members.some(m=>m.id===p.ownerId)) ? p.ownerId : "shared"; }
 function renderPacking(){
-  const total = state.packing.length, done = state.packing.filter(p => p.done).length;
+  if(!currentPackOwner || (currentPackOwner!=="shared" && !state.settings.members.some(m=>m.id===currentPackOwner)))
+    currentPackOwner = (me()||{}).id || "shared";
+  const owners = [{id:"shared",name:"共用",shared:true}, ...state.settings.members];
+  const stat = id => { const l=state.packing.filter(p=>packOwnerOf(p)===id); return {done:l.filter(p=>p.done).length,total:l.length}; };
+  $("#packOwnerRow").innerHTML = owners.map(o => { const st=stat(o.id);
+    return `<button class="chip ${o.id===currentPackOwner?"active":""}" data-pack-owner="${o.id}">${o.shared?"🧳":avatarHtml(o,24)}${esc(o.name)} ${st.done}/${st.total}</button>`; }).join("");
+  document.querySelectorAll("[data-pack-owner]").forEach(b=>b.addEventListener("click",()=>{ currentPackOwner=b.dataset.packOwner; renderPacking(); }));
+  const mine = state.packing.filter(p=>packOwnerOf(p)===currentPackOwner);
+  const total=mine.length, done=mine.filter(p=>p.done).length;
+  const allDone=state.packing.filter(p=>p.done).length, allTotal=state.packing.length;
   const pct = total ? Math.round(done/total*100) : 0;
   $("#packRing").style.setProperty("--p", pct);
   $("#packPct").textContent = pct + "%";
-  $("#packSummary").textContent = total ? `已打包 ${done} / ${total} 項` : "清單是空的";
-  $("#packHint").textContent = pct === 100 ? "全部打包完成，可以出發了 ✈️"
-    : pct >= 70 ? "快好了，出發前再檢查一次證件和錢。"
-    : "護照、錢、手機先確認，其他慢慢來。";
-  $("#packList").innerHTML = state.packing.length ? state.packing.map(p => `
+  const ownerName = currentPackOwner==="shared" ? "共用清單" : memberName(currentPackOwner)+" 的清單";
+  $("#packSummary").textContent = total ? `${ownerName}：已打包 ${done} / ${total} 項（全體 ${allDone}/${allTotal}）` : `${ownerName}是空的`;
+  $("#packHint").textContent = pct===100&&total ? "這份清單全部打包完成 ✈️" : "每個人勾自己的，不會互相干擾；共用物品放共用清單。";
+  $("#packList").innerHTML = (mine.length ? mine.map(p => `
     <div class="pack-item ${p.done?"done":""}">
       <button class="pack-check" data-pack-toggle="${p.id}" aria-label="勾選">${p.done ? "✓" : ""}</button>
       <div class="pack-name">${esc(p.name)}</div>
       ${p.cat ? `<span class="pack-cat">${esc(p.cat)}</span>` : ""}
       <button class="mini delete" data-pack-delete="${p.id}" aria-label="刪除">×</button>
-    </div>`).join("") : `<div class="empty"><span class="big">🧳</span>還沒有行李項目。</div>`;
+    </div>`).join("") : `<div class="empty"><span class="big">🧳</span>這份清單還沒有項目。</div>`)
+    + `<div class="share-row" style="margin-top:12px">
+        <button class="ghost-btn" id="packPresetBtn">📋 加入預設清單到這份</button>
+        ${currentPackOwner!=="shared"&&state.packing.some(p=>packOwnerOf(p)==="shared")?`<button class="ghost-btn" id="packCopySharedBtn">複製共用清單過來</button>`:""}
+      </div>`;
+  const presetBtn=$("#packPresetBtn");
+  if(presetBtn) presetBtn.addEventListener("click",()=>{
+    const existing=new Set(mine.map(p=>p.name));
+    PACK_PRESET.filter(([n])=>!existing.has(n)).forEach(([name,cat])=>state.packing.push({id:uid(),name,cat,done:false,ownerId:currentPackOwner}));
+    saveState(); renderPacking(); toast("預設清單已加入");
+  });
+  const copyBtn=$("#packCopySharedBtn");
+  if(copyBtn) copyBtn.addEventListener("click",()=>{
+    const existing=new Set(mine.map(p=>p.name));
+    state.packing.filter(p=>packOwnerOf(p)==="shared"&&!existing.has(p.name))
+      .forEach(p=>state.packing.push({id:uid(),name:p.name,cat:p.cat,done:false,ownerId:currentPackOwner}));
+    saveState(); renderPacking(); toast("已複製共用清單");
+  });
 }
 function calculateBalances(){
   const balances = Object.fromEntries(state.settings.members.map(m => [m.id, 0]));
@@ -2102,6 +2131,10 @@ function openTicketForm(id){
 }
 function openPackForm(){
   openModal(`<form id="packForm"><h2>新增行李項目</h2>
+    <label>誰的清單</label><select name="ownerId">
+      <option value="shared" ${currentPackOwner==="shared"?"selected":""}>🧳 共用</option>
+      ${state.settings.members.map(m=>`<option value="${m.id}" ${currentPackOwner===m.id?"selected":""}>${esc(m.name)}</option>`).join("")}
+    </select>
     <label>項目名稱</label><input name="name" required placeholder="例如：泳衣">
     <label>分類</label><select name="cat">
       ${["證件","錢包","3C","衣物","盥洗","日常","其他"].map(c => `<option>${c}</option>`).join("")}
@@ -2111,7 +2144,7 @@ function openPackForm(){
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(ev.target));
     if(!String(d.name||"").trim()){ toast("項目不能空白"); return; }
-    state.packing.push({id:uid(), name:d.name.trim(), cat:d.cat, done:false});
+    state.packing.push({id:uid(), name:d.name.trim(), cat:d.cat, done:false, ownerId:d.ownerId||"shared"}); currentPackOwner=d.ownerId||"shared";
     saveState(); renderPacking(); closeModal(); toast("已加入行李清單");
   });
 }
@@ -2213,6 +2246,9 @@ function openSettings(){
     <label>成員（最多 6 位，改名會同步更新記帳與投票）</label>
     <div id="memberRows">${memberRows}</div>
     ${state.settings.members.length<6?`<button type="button" class="ghost-btn" id="addMemberBtn">＋ 新增成員</button>`:""}
+    <label>AI 金鑰（選填，Google Gemini 免費）</label>
+    <input name="geminiKey" type="password" autocomplete="off" placeholder="貼上 Gemini API Key，AI 就穩定了" value="${esc(lsGet("fukuoka-gemini-key")||"")}">
+    <p class="muted">免費申請：到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>（ai.google.dev）用 Google 帳號建立金鑰，複製貼上即可。金鑰只存在你這支手機，不會同步給朋友；每個人貼自己的。</p>
     <p class="muted">天數會依開始／結束日期自動產生（1–14 天）。</p>
     ${modalActions()}</form>`);
   $("#myIdentityBtn").addEventListener("click", () => openIdentity(false));
@@ -2237,6 +2273,7 @@ function openSettings(){
     state.wishlist.forEach(w => { w.votes = (w.votes||[]).filter(id=>id!==m.id);
       Object.keys(w.reactions||{}).forEach(k => w.reactions[k] = (w.reactions[k]||[]).filter(id=>id!==m.id)); });
     if(state.icCards) delete state.icCards[m.id];
+    state.packing.forEach(p=>{ if(p.ownerId===m.id) p.ownerId="shared"; });
     state.expenses.forEach(e => { if(e.payerId===m.id) e.payerId=fallback.id;
       e.splitAmong = (e.splitAmong||[]).filter(id=>id!==m.id); if(!e.splitAmong.length) e.splitAmong=[fallback.id]; });
     state.settings.members = state.settings.members.filter(x=>x.id!==m.id);
@@ -2265,6 +2302,8 @@ function openSettings(){
     if(mine){ myName = mine.name; lsSet("fukuoka-myName", myName); }
     if(currentDay > numDays()) currentDay = numDays();
     if(!rateIsLive) exchangeRate = state.settings.manualRate;
+    const gk = String(form.get("geminiKey") || "").trim();
+    if(gk) lsSet("fukuoka-gemini-key", gk); else lsDel("fukuoka-gemini-key");
     logActivity("更新了旅程設定");
     saveState(); renderAll(); closeModal(); toast("設定已儲存");
   });
@@ -2556,7 +2595,7 @@ document.addEventListener("click", ev => {
   if(target.dataset.packToggle){
     const p = state.packing.find(x => x.id === target.dataset.packToggle);
     if(p){ p.done = !p.done; saveState(); renderPacking();
-      if(state.packing.length && state.packing.every(x=>x.done)){ confettiBurst(); toast("🎉 行李全部打包完成！"); } }
+      const mineList=state.packing.filter(x=>packOwnerOf(x)===packOwnerOf(p)); if(mineList.length && mineList.every(x=>x.done)){ confettiBurst(); toast("🎉 這份行李清單全部打包完成！"); } }
   }
   if(target.dataset.packDelete) confirmDelete("確定刪除這個行李項目嗎？", () => state.packing = state.packing.filter(p => p.id !== target.dataset.packDelete));
   if(target.dataset.vote){
@@ -2698,51 +2737,69 @@ function fetchTimeout(url, opts, ms){
   return fetch(url, {...(opts || {}), signal: ctrl.signal}).finally(() => clearTimeout(timer));
 }
 const aiRateLimited = s => /free limit|rate limit|too many requests/i.test(String(s || ""));
+const GEMINI_KEY_LS = "fukuoka-gemini-key";
 async function aiAsk(messages, timeoutMs){
-  const ms = Math.min(timeoutMs || 16000, 16000);
+  const ms = Math.min(timeoutMs || 20000, 25000);
   const errors = [];
-  const clean = messages.map(m => ({role:m.role, content:String(m.content).slice(0, 4000)}));
-  const providers = [
-    /* 供應商 1：Pollinations POST（2026-12-15 實測 HTTP 200 正常回覆，免註冊） */
-    async () => {
-      const res = await fetchTimeout("https://text.pollinations.ai/", {
+  const clean = messages.map(m => ({role:m.role, content:String(m.content).slice(0, 2500)}));
+  const geminiKey = (lsGet(GEMINI_KEY_LS) || "").trim();
+  const providers = [];
+  if(geminiKey) providers.push(async () => {
+    const sys = clean.filter(m=>m.role==="system").map(m=>m.content).join("\n");
+    const contents = clean.filter(m=>m.role!=="system").map(m=>({
+      role: m.role==="assistant" ? "model" : "user", parts:[{text:m.content}]}));
+    for(const model of ["gemini-2.5-flash","gemini-2.0-flash"]){
+      const res = await fetchTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
         method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({model:"openai-fast", messages: clean})
+        body: JSON.stringify({systemInstruction:{parts:[{text:sys}]}, contents,
+          generationConfig:{temperature:0.7, maxOutputTokens:1200}})
       }, ms);
       const text = await res.text();
-      if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"error"/.test(text.trim())) throw new Error("pollinations-post-"+res.status);
-      return text.trim();
-    },
-    /* 供應商 2：LLM7 免費額度（CORS *，額度依 IP，免註冊） */
-    async () => {
-      const res = await fetchTimeout("https://api.llm7.io/v1/chat/completions", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({model:"default", messages: clean})
-      }, ms);
-      const text = await res.text();
-      if(!res.ok) throw new Error("llm7-"+res.status);
+      if(res.status===404) continue;
+      if(!res.ok) throw new Error("gemini-"+res.status);
       const j = JSON.parse(text);
-      const c = j.choices?.[0]?.message?.content;
-      if(c && String(c).trim()) return String(c).trim();
-      throw new Error("llm7-empty");
-    },
-    /* 供應商 3：Pollinations GET（備援路徑） */
-    async () => {
-      const last = [...clean].reverse().find(m => m.role === "user");
-      const raw = String(last?.content || "");
-      const prompt = raw.length <= 1600 ? raw : raw.slice(0, 900) + "\n…\n" + raw.slice(-700);
-      const res = await fetchTimeout("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai-fast", {}, Math.min(ms,20000));
-      const text = await res.text();
-      if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"error"/.test(text.trim())) throw new Error("pollinations-get-"+res.status);
-      return text.trim();
+      const c = (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+      if(c) return c;
+      throw new Error("gemini-empty");
     }
-  ];
+    throw new Error("gemini-model-not-found");
+  });
+  providers.push(async () => {
+    const res = await fetchTimeout("https://text.pollinations.ai/", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({model:"openai-fast", messages: clean})
+    }, ms);
+    const text = await res.text();
+    if(res.status===429){ await new Promise(r=>setTimeout(r,2500)); throw new Error("pollinations-429"); }
+    if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"(error|success)"/.test(text.trim())) throw new Error("pollinations-post-"+res.status);
+    return text.trim();
+  });
+  providers.push(async () => {
+    const last = [...clean].reverse().find(m => m.role === "user");
+    const sys = clean.find(m=>m.role==="system")?.content || "";
+    const raw = (sys.slice(0,400)+"\n"+String(last?.content || "")).slice(0,1500);
+    const res = await fetchTimeout("https://text.pollinations.ai/" + encodeURIComponent(raw) + "?model=openai-fast", {}, ms);
+    const text = await res.text();
+    if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"(error|success)"/.test(text.trim())) throw new Error("pollinations-get-"+res.status);
+    return text.trim();
+  });
+  providers.push(async () => {
+    const res = await fetchTimeout("https://api.llm7.io/v1/chat/completions", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({model:"default", messages: clean})
+    }, ms);
+    const text = await res.text();
+    if(!res.ok) throw new Error("llm7-"+res.status);
+    const c = JSON.parse(text).choices?.[0]?.message?.content;
+    if(c && String(c).trim()) return String(c).trim();
+    throw new Error("llm7-empty");
+  });
   for(const run of providers){
     try{ return await run(); }
     catch(e){ errors.push(e.message); }
   }
-  await new Promise(r => setTimeout(r, 1500));
-  try{ return await providers[0](); }catch(e){ errors.push(e.message); }
+  await new Promise(r => setTimeout(r, 2000));
+  try{ return await providers[geminiKey?1:0](); }catch(e){ errors.push(e.message); }
   const err = new Error("ai-unavailable"); err.detail = errors.join(" / "); throw err;
 }
 function aiContextShort(){
@@ -2755,7 +2812,7 @@ function aiContextShort(){
     + (items.length ? items.map(i => `${i.time} ${i.title}`).join("、") : "尚無安排") + "。"
     + (weatherNow ? `福岡天氣 ${weatherNow.temp}°C ${weatherNow.desc}，降雨 ${weatherNow.rain}%。` : "")
     + (budget ? `預算 ${moneyJPY(budget)} 已花 ${moneyJPY(total)} 剩 ${moneyJPY(budget-total)}。` : `已花 ${moneyJPY(total)}。`)
-    + `想去清單：${state.wishlist.slice(0,8).map(w=>w.title).join("、") || "無"}。`;
+    + `想去清單：${state.wishlist.slice(0,5).map(w=>w.title).join("、") || "無"}。`;
 }
 const AI_SYSTEM = "你是福岡自由行的旅遊助手，用繁體中文回答，簡潔實用、給具體店名地點與交通時間，不要編造不存在的店；不確定就說不確定。";
 
@@ -2766,7 +2823,7 @@ function aiMsgHtml(m){
   if(m.role === "user") return `<div class="ai-msg user">${body}</div>`;
   if(m.error) return `<div class="ai-msg err">${body}<div class="mini-btns">
     <button class="ghost-btn" data-ai-retry>🔄 再試一次</button>
-    <button class="ghost-btn" data-ai-copy-last>📋 複製提問改貼 ChatGPT</button></div></div>`;
+    <button class="ghost-btn" data-ai-copy-last>📋 複製提問改貼 ChatGPT</button><button class="ghost-btn" data-ai-key>🔑 設定免費 AI 金鑰（最穩）</button></div></div>`;
   return `<div class="ai-msg bot">${body}</div>`;
 }
 function renderAiMessages(typing){
@@ -2780,6 +2837,7 @@ function renderAiMessages(typing){
     aiHistory = aiHistory.filter(m => !m.error);
     if(aiLastFullPrompt) sendAi(aiLastFullPrompt, null, true);
   }));
+  box.querySelectorAll("[data-ai-key]").forEach(b => b.addEventListener("click", () => { closeAiChat(); openSettings(); }));
   box.querySelectorAll("[data-ai-copy-last]").forEach(b => b.addEventListener("click", () =>
     copyText(aiLastFullPrompt || aiPrompt("route"), "提問已複製，貼給 ChatGPT 就能用")));
 }
@@ -2792,12 +2850,12 @@ async function sendAi(fullText, displayText, isRetry){
   renderAiMessages(true);
   try{
     const messages = [{role:"system", content: AI_SYSTEM + "\n" + aiContextShort()},
-      ...aiHistory.filter(m => !m.error).slice(-8).map(m => ({role:m.role, content: m.full || m.content}))];
+      ...aiHistory.filter(m => !m.error).slice(-6).map(m => ({role:m.role, content: m.full || m.content}))];
     const reply = await aiAsk(messages, 16000);
     aiHistory.push({role:"assistant", content: reply});
   }catch(e){
     aiHistory.push({role:"assistant", error:true,
-      content:"AI 現在忙線或網路不穩（免費服務偶爾會這樣）😅\n可以等 30 秒再試一次，或複製提問貼給 ChatGPT。"});
+      content:"AI 現在忙線（免費匿名服務常被限流）😅\n最穩的方法：在設定貼上你自己的免費 Gemini 金鑰，之後 AI 就穩定了。或等 30 秒再試、複製提問貼給 ChatGPT。"});
   }
   aiBusy = false; $("#aiSendBtn").disabled = false;
   renderAiMessages(false);
