@@ -25,7 +25,9 @@ html[data-theme="dark"]{
   --dark:#f2ead9;--shadow:0 18px 44px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:auto}
+html{scroll-behavior:auto;overflow-anchor:none}
+body,.app{overflow-anchor:none}
+.app{min-height:100dvh}
 body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Microsoft JhengHei",sans-serif;
   background:
     radial-gradient(1100px 520px at 85% -120px,rgba(217,184,120,.35),transparent 60%),
@@ -913,6 +915,45 @@ html[data-theme="dark"] .weather-card .fc-day.today{background:linear-gradient(1
 html[data-theme="dark"] .weather-card .fc-day.today small,html[data-theme="dark"] .weather-card .fc-day.today .fc-lo{color:#ffe7d2}
 html[data-theme="dark"] .weather-card .skel{background:linear-gradient(90deg,#33332f 25%,#45453e 50%,#33332f 75%);background-size:800px 100%}
 @media(max-width:430px){.sys-tag{bottom:118px;right:14px}}
+/* ---------- tappable forecast days + per-day hourly ---------- */
+.hourly-label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.hourly-label b{color:var(--ink);letter-spacing:.06em}
+.weather-card .hourly{display:flex;overflow-x:auto;gap:0;margin-top:8px;padding:12px 4px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.weather-card .hourly::-webkit-scrollbar{display:none}
+.weather-card .hourly>div{flex:0 0 62px;text-align:center;padding:2px 0}
+.weather-card .hourly>div+div{border-left:1px solid rgba(93,240,160,.16)}
+.weather-card .hourly .h-icon{display:block;font-size:19px;margin:3px 0}
+.weather-card .hourly .h-rain{display:block;color:#8fd8ff;font-size:11px;margin-top:3px}
+button.fc-day{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .08s ease,box-shadow .08s ease}
+button.fc-day:active{transform:translateY(2px)}
+.weather-card .fc-day.selected{background:#171713;border-color:#171713;color:#f6f3e9;
+  box-shadow:0 3px 0 #000,inset 0 -3px 0 var(--gold,#ff5c00)}
+.weather-card .fc-day.selected small,.weather-card .fc-day.selected .fc-lo{color:#b9b4a4}
+.weather-card .fc-day.selected .fc-rain{color:#ff9a7d}
+html[data-theme="dark"] .weather-card .fc-day.selected{
+  background:linear-gradient(180deg,#ff8a3d,#ff5c00);border-color:#c24300;color:#fff;
+  box-shadow:0 3px 0 #000,inset 0 -3px 0 #171713}
+html[data-theme="dark"] .weather-card .fc-day.selected small,
+html[data-theme="dark"] .weather-card .fc-day.selected .fc-lo{color:#ffe7d2}
+
+/* QA final fixes */
+html,body{overflow-x:hidden}
+.form-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.form-row>*{min-width:0}
+.pack-name,.member-row input,.conv-box,.ai-form textarea{min-width:0}
+.expense-row>div:first-child{min-width:0}
+html[data-theme="dark"] .vote-btn{background:#3a2415;border-color:#8a4a1f;color:#ffb37a}
+html[data-theme="dark"]{--red:#ff8a7a;--green:#7fd8a4;--blue:#8fc3f0;--gold:#e8c98a}
+@media(max-width:420px){.actions{flex-wrap:wrap;justify-content:flex-end;max-width:76px}}
+@media print{
+  :root,html[data-theme="dark"]{--ink:#1c1a16;--muted:#555;--card:#fff;--bg:#fff}
+  body{background:#fff!important;color:#1c1a16!important}
+  .card,.hero,.weather-card{background:#fff!important;color:#1c1a16!important;box-shadow:none!important}
+  .countdown,.hourly,.total{color:#1c1a16!important;background:#f3efe4!important}
+}
 </style>
 </head>
 <body>
@@ -951,6 +992,7 @@ html[data-theme="dark"] .weather-card .skel{background:linear-gradient(90deg,#33
     </div>
     <div class="note hidden" id="sunLine" style="margin-top:12px"></div>
     <div class="outfit hidden" id="outfitTip"></div>
+    <div class="hourly-label"><b id="hourlyLabel">HOURLY</b><span>點下方日期看該天逐時 ↓</span></div>
     <div class="hourly" id="hourly"></div>
     <div class="forecast" id="forecast"></div>
   </section>
@@ -1193,8 +1235,13 @@ const defaultState = {
   ].map(([name,cat]) => ({id:uid(), name, cat, done:false}))
 };
 
+const clone = v => { try{ return structuredClone(v); }catch(e){ return JSON.parse(JSON.stringify(v)); } };
+const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } };
+const lsDel = k => { try{ localStorage.removeItem(k); }catch(e){} };
+const safeId = v => /^[A-Za-z0-9_-]{1,64}$/.test(String(v||"")) ? String(v) : uid();
 function normalizeState(raw){
-  const base = structuredClone(defaultState);
+  const base = clone(defaultState);
   if(!raw || typeof raw !== "object") return base;
   const objs = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : null;
   const cleanIntro = x => {
@@ -1208,37 +1255,56 @@ function normalizeState(raw){
   const items = objs(raw.items), tickets = objs(raw.tickets),
         expenses = objs(raw.expenses), wishlist = objs(raw.wishlist), packing = objs(raw.packing);
   return {
-    ...base, ...raw,
+    ...base,
     settings: (() => { const st = {...base.settings, ...(raw.settings && typeof raw.settings === "object" ? raw.settings : {})};
-      const okDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v||"")) && !isNaN(Date.parse(v));
+      const okDate = v => { if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))) return false;
+        const [y,m,d] = v.split("-").map(Number), dt = new Date(Date.UTC(y,m-1,d));
+        return dt.getUTCFullYear()===y && dt.getUTCMonth()===m-1 && dt.getUTCDate()===d; };
       if(!okDate(st.startDate)) st.startDate = base.settings.startDate;
       if(!okDate(st.endDate)) st.endDate = base.settings.endDate;
       if(st.endDate < st.startDate) [st.startDate, st.endDate] = [st.endDate, st.startDate];
-      if(!(Number(st.manualRate) > 0)) st.manualRate = base.settings.manualRate;
+      st.manualRate = Number(st.manualRate) > 0 ? Number(st.manualRate) : base.settings.manualRate;
       st.budgetJPY = Math.max(0, Number(st.budgetJPY) || 0);
       st.title = String(st.title || base.settings.title).slice(0, 60);
       if(!Array.isArray(st.members)) st.members = base.settings.members;
       return st; })(),
-    items: items ? items.map(i => cleanIntro({...i, id:i.id||uid(), day:Math.max(1,Number(i.day)||1),
-      time:typeof i.time==="string"?i.time:"", title:String(i.title||"未命名行程")})) : base.items,
-    tickets: tickets ? tickets.map(x => ({...x, id:x.id||uid(), title:String(x.title||"未命名憑證")})) : base.tickets,
-    expenses: expenses ? expenses.map(x => ({...x, id:x.id||uid(),
-      amount:Math.max(0,Number(x.amount)||0), splitAmong:Array.isArray(x.splitAmong)?[...new Set(x.splitAmong)]:[]})) : [],
-    wishlist: wishlist ? wishlist.map(w => cleanIntro({...w, id:w.id||uid(), title:String(w.title||"未命名地點"),
-      votes:Array.isArray(w.votes)?w.votes:[], comments:Array.isArray(w.comments)?w.comments:[],
-      reactions:(w.reactions && typeof w.reactions==="object")?w.reactions:{}})) : base.wishlist,
+    items: items ? items.map(i => cleanIntro({...i, id:safeId(i.id),
+      day:Math.min(14,Math.max(1,Math.round(Number(i.day)||1))),
+      time:typeof i.time==="string"?i.time.slice(0,5):"", title:String(i.title||"未命名行程").slice(0,120),
+      note:typeof i.note==="string"?i.note.slice(0,1000):"",
+      category:["spot","food","transport","shopping","hotel","ticket","other"].includes(i.category)?i.category:"other",
+      lat:(Number.isFinite(Number(i.lat))&&Math.abs(Number(i.lat))<=90&&i.lat!==""&&i.lat!=null)?Number(i.lat):"",
+      lng:(Number.isFinite(Number(i.lng))&&Math.abs(Number(i.lng))<=180&&i.lng!==""&&i.lng!=null)?Number(i.lng):""})) : base.items,
+    tickets: tickets ? tickets.map(x => ({...x, id:safeId(x.id), title:String(x.title||"未命名憑證").slice(0,120),
+      note:typeof x.note==="string"?x.note.slice(0,1000):"", datetime:typeof x.datetime==="string"?x.datetime.slice(0,16):"",
+      link:typeof x.link==="string"?x.link:"", receipt:typeof x.receipt==="string"?x.receipt:""})) : base.tickets,
+    expenses: expenses ? expenses.map(x => ({...x, id:safeId(x.id), title:String(x.title||"支出").slice(0,120),
+      note:typeof x.note==="string"?x.note.slice(0,1000):"",
+      amount:Math.max(0,Number(x.amount)||0), payerId:String(x.payerId||""),
+      splitAmong:Array.isArray(x.splitAmong)?[...new Set(x.splitAmong.map(String))]:[]})) : [],
+    wishlist: wishlist ? wishlist.map(w => cleanIntro({...w, id:safeId(w.id), title:String(w.title||"未命名地點").slice(0,120),
+      note:typeof w.note==="string"?w.note.slice(0,1000):"",
+      category:["spot","food","shopping","nature","other"].includes(w.category)?w.category:"spot",
+      priority:["high","mid","low"].includes(w.priority)?w.priority:"mid",
+      estCost:Math.max(0,Number(w.estCost)||0),
+      votes:Array.isArray(w.votes)?w.votes.map(String):[],
+      comments:Array.isArray(w.comments)?w.comments.filter(c=>c&&typeof c==="object").map(c=>({byId:String(c.byId||""),by:String(c.by||"").slice(0,40),text:String(c.text||"").slice(0,500),at:String(c.at||"")})):[],
+      reactions:(w.reactions && typeof w.reactions==="object" && !Array.isArray(w.reactions))
+        ? Object.fromEntries(Object.entries(w.reactions).filter(([,v])=>Array.isArray(v)).map(([k,v])=>[k,[...new Set(v.map(String))]])) : {}})) : base.wishlist,
     /* 空陣列是使用者刻意刪光，必須保留，不可還原預設清單 */
-    packing: packing ? packing.map(x => ({...x, id:x.id||uid(), name:String(x.name||"項目"), done:!!x.done})) : base.packing,
-    journal: (raw.journal && typeof raw.journal === "object" && !Array.isArray(raw.journal)) ? raw.journal : {},
+    packing: packing ? packing.map(x => ({...x, id:safeId(x.id), name:String(x.name||"項目").slice(0,80), cat:String(x.cat||"").slice(0,20), done:!!x.done})) : base.packing,
+    journal: (raw.journal && typeof raw.journal === "object" && !Array.isArray(raw.journal))
+      ? Object.fromEntries(Object.entries(raw.journal).filter(([k,v])=>/^(?:[1-9]|1[0-4])$/.test(k)&&v&&typeof v==="object")
+          .map(([k,v])=>[k,{mood:String(v.mood||"").slice(0,20),note:String(v.note||"").slice(0,5000),photos:String(v.photos||"").slice(0,2000)}])) : {},
     activity: Array.isArray(raw.activity) ? raw.activity.filter(a=>a&&typeof a==="object").slice(0,60) : [],
-    presence: (raw.presence && typeof raw.presence === "object") ? raw.presence : {},
+    presence: (raw.presence && typeof raw.presence === "object" && !Array.isArray(raw.presence)) ? raw.presence : {},
     icCards: (raw.icCards && typeof raw.icCards === "object" && !Array.isArray(raw.icCards))
       ? Object.fromEntries(Object.entries(raw.icCards).map(([k,v])=>[k,Math.max(0,Number(v)||0)])) : {}
   };
 }
 function loadState(){
-  try{ return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
-  catch(e){ return structuredClone(defaultState); }
+  try{ return normalizeState(JSON.parse(lsGet(STORAGE_KEY))); }
+  catch(e){ return clone(defaultState); }
 }
 let state = loadState();
 const AVATARS = [
@@ -1269,25 +1335,37 @@ const AVATARS = [
 ];
 const MEMBER_COLORS = ["#b98a3e","#c8503f","#2f6fb2","#2e7d4f","#8a5fb0","#d97b2f"];
 function ensureMembers(){
-  let ms = Array.isArray(state.settings.members) ? state.settings.members : [];
+  let ms = Array.isArray(state.settings.members) ? state.settings.members.filter(m => m && (typeof m === "string" || typeof m === "object")) : [];
   ms = ms.map((m,i) => typeof m === "string"
-    ? {id:"m"+(i+1), name:m, color:MEMBER_COLORS[i%6], avatar:AVATARS[i%AVATARS.length].id}
-    : {id:m.id || ("m"+(i+1)), name:m.name || ("成員"+(i+1)), color:m.color || MEMBER_COLORS[i%6], avatar:m.avatar || AVATARS[i%AVATARS.length].id});
+    ? {id:"m"+(i+1), name:m.trim() || ("成員"+(i+1)), color:MEMBER_COLORS[i%6], avatar:AVATARS[i%AVATARS.length].id}
+    : {id:safeId(m.id), name:String(m.name||"").trim() || ("成員"+(i+1)), color:/^#[0-9a-f]{6}$/i.test(m.color||"")?m.color:MEMBER_COLORS[i%6],
+       avatar:AVATARS.some(a=>a.id===m.avatar)?m.avatar:AVATARS[i%AVATARS.length].id});
   const seenIds = new Set();
   ms.forEach((m,i) => { if(seenIds.has(m.id)) m.id = "m" + (i+1) + "_" + uid().slice(0,4); seenIds.add(m.id); });
   if(!ms.length) ms = [{id:"m1",name:"我",color:MEMBER_COLORS[0]}];
-  state.settings.members = ms.slice(0,6);
-  const byName = Object.fromEntries(ms.map(m => [m.name, m.id]));
-  const fixId = v => ms.some(m => m.id===v) ? v : (byName[v] || v);
-  state.wishlist.forEach(w => { w.votes = [...new Set((w.votes||[]).map(fixId).filter(id => ms.some(m=>m.id===id)))];
+  ms = ms.slice(0,6);
+  state.settings.members = ms;
+  const byName = {}; ms.forEach(m => { if(!(m.name in byName)) byName[m.name] = m.id; });
+  const isMember = id => ms.some(m => m.id===id);
+  const fixId = v => isMember(v) ? v : (byName[v] || v);
+  state.wishlist.forEach(w => { w.votes = [...new Set((w.votes||[]).map(fixId).filter(isMember))];
     w.category = w.category || "spot"; w.priority = w.priority || "mid";
-    w.comments = Array.isArray(w.comments) ? w.comments : []; w.reactions = w.reactions || {}; });
-  state.expenses.forEach(e => { e.payerId = fixId(e.payerId); e.splitAmong = (e.splitAmong||[]).map(fixId); });
+    w.comments = (Array.isArray(w.comments)?w.comments:[]).filter(c=>c&&typeof c==="object")
+      .map(c => ({...c, byId:fixId(c.byId)}));
+    const rx = {}; Object.entries(w.reactions||{}).forEach(([k,v]) => {
+      if(Array.isArray(v)) rx[k] = [...new Set(v.map(fixId).filter(isMember))]; });
+    w.reactions = rx; });
+  state.expenses.forEach(e => {
+    e.payerId = fixId(e.payerId); if(!isMember(e.payerId)) e.payerId = ms[0].id;
+    e.splitAmong = [...new Set((e.splitAmong||[]).map(fixId).filter(isMember))];
+    if(!e.splitAmong.length) e.splitAmong = ms.map(m=>m.id); });
+  const ic = {}; Object.entries(state.icCards||{}).forEach(([k,v]) => { const id = fixId(k); if(isMember(id)) ic[id] = Math.max(0,Number(v)||0); });
+  state.icCards = ic;
   state.items.forEach((it,i) => { if(it.order == null) it.order = i; });
 }
 ensureMembers();
-let myName = localStorage.getItem("fukuoka-myName") || "";
-let myId = localStorage.getItem("fukuoka-myId") || "";
+let myName = lsGet("fukuoka-myName") || "";
+let myId = lsGet("fukuoka-myId") || "";
 function me(){ return state.settings.members.find(m => m.id === myId) || state.settings.members.find(m => m.name === myName) || null; }
 function logActivity(text){
   state.activity = [{id:uid(), who:myName || "某位旅伴", text, at:new Date().toISOString()}, ...(state.activity||[])].slice(0,60);
@@ -1322,22 +1400,58 @@ let currentDay = 1, currentTab = "itinerary", searchQuery = "";
 let currentVoter = (me() || state.settings.members[0])?.id || "m1";
 let wishFilterCat = "all";
 const tabScroll = {}; let modalScrollY = 0;
+let tabSwitching = false, restoreScrollY = null, restoreUntil = 0, scrollSaveQueued = false, tabGen = 0;
+const maxScrollY = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+const clampScroll = y => Math.max(0, Math.min(Number(y) || 0, maxScrollY()));
+function restoreTabScroll(){
+  if(restoreScrollY === null) return;
+  const y = clampScroll(restoreScrollY);
+  if(Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+}
+window.addEventListener("touchstart", () => { restoreUntil = 0; restoreScrollY = null; }, {passive:true});
+window.addEventListener("scroll", () => {
+  if(tabSwitching || scrollSaveQueued) return;
+  scrollSaveQueued = true;
+  requestAnimationFrame(() => {
+    scrollSaveQueued = false;
+    if(!tabSwitching && !document.body.style.position) tabScroll[currentTab] = window.scrollY;
+  });
+}, {passive:true});
 let exchangeRate = Number(state.settings.manualRate) || 0.21;
 let rateIsLive = false, weatherNow = null;
-let firebaseDoc = null, firebaseReady = false, applyingRemote = false, saveTimer = null;
+let firebaseDoc = null, firebaseReady = false, applyingRemote = false, saveTimer = null, pendingRemote = null;
+function applyRemote(remote){
+  applyingRemote = true;
+  try{
+    state = remote; ensureMembers();
+    if(myId && !state.settings.members.some(m=>m.id===myId)){
+      const mine = state.settings.members.find(m=>m.name===myName);
+      if(mine){ myId = mine.id; lsSet("fukuoka-myId", myId); }
+    }
+    lsSet(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+  }finally{ applyingRemote = false; }
+}
+window.addEventListener("pagehide", () => {
+  lsSet(STORAGE_KEY, JSON.stringify(state));
+  if(firebaseReady && firebaseDoc && saveTimer){
+    clearTimeout(saveTimer); saveTimer = null;
+    firebaseDoc.set({state, updatedAt:new Date().toISOString()}, {merge:true}).catch(()=>{});
+  }
+});
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
-const moneyJPY = v => "¥" + Math.round(Number(v) || 0).toLocaleString("ja-JP");
-const moneyTWD = v => "NT$" + Math.round(Number(v) || 0).toLocaleString("zh-TW");
+const moneyJPY = v => "¥" + (Math.round(Number(v) || 0) || 0).toLocaleString("ja-JP");
+const moneyTWD = v => "NT$" + (Math.round(Number(v) || 0) || 0).toLocaleString("zh-TW");
 const categoryIcons = {spot:"📍",food:"🍜",transport:"🚇",shopping:"🛍️",hotel:"🏨",ticket:"🎫",other:"✨"};
 const categoryColors = {spot:"#b98a3e",food:"#c8503f",transport:"#2f6fb2",shopping:"#8a5fb0",hotel:"#2e7d4f",ticket:"#d97b2f",other:"#8d8474"};
 const expenseCats = {food:"🍜 餐飲",transport:"🚇 交通",shopping:"🛍️ 購物",hotel:"🏨 住宿",ticket:"🎫 票券",other:"✨ 其他"};
 const expenseCatColors = {food:"#c8503f",transport:"#2f6fb2",shopping:"#8a5fb0",hotel:"#2e7d4f",ticket:"#d97b2f",other:"#8d8474"};
 
 function saveState(){
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  catch(e){ toast("本機儲存空間不足，請刪掉一些舊照片連結"); }
+  if(!lsSet(STORAGE_KEY, JSON.stringify(state)) && !saveState._warned){
+    saveState._warned = true; toast("本機儲存空間不足，資料可能無法保存"); }
   if(firebaseReady && firebaseDoc && !applyingRemote){
     clearTimeout(saveTimer);
     $("#syncStatus").textContent = "同步中…";
@@ -1388,14 +1502,15 @@ function renderHeader(){
 function renderCountdown(){
   const box = $("#countdown"), label = $("#countdownLabel");
   const start = state.settings.startDate ? new Date(state.settings.startDate + "T09:00:00") : null;
-  if(!start || Number.isNaN(start.getTime())){ box.innerHTML = ""; label.textContent = ""; return; }
+  if(!start || Number.isNaN(start.getTime())){ box.innerHTML = ""; box.classList.add("hidden"); label.textContent = ""; return; }
   const diff = start - new Date();
   if(diff <= 0){
     const end = state.settings.endDate ? new Date(state.settings.endDate + "T23:59:59") : null;
-    box.innerHTML = "";
+    box.innerHTML = ""; box.classList.add("hidden");
     label.textContent = end && new Date() <= end ? "✈️ 旅程進行中，好好享受福岡！" : "旅程結束，期待下一次旅行 ✈️";
     return;
   }
+  box.classList.remove("hidden");
   const d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60;
   box.innerHTML = [[d,"DAYS 天"],[h,"HOURS 時"],[m,"MINS 分"]]
     .map(([v,u]) => `<div class="cd-box"><b>${v}</b><span>${u}</span></div>`).join("");
@@ -1420,8 +1535,10 @@ function itemCoords(item){
   if(item.lat !== "" && item.lat != null && item.lng !== "" && item.lng != null
      && Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180)
     return [la, lo];
-  for(const [re,lat,lng] of SPOT_COORDS) if(re.test(item.title || "")) return [lat,lng];
-  return null;
+  let best = null;
+  for(const [re,lat,lng] of SPOT_COORDS){ const m = re.exec(item.title || "");
+    if(m && (!best || m.index < best[0])) best = [m.index, lat, lng]; }
+  return best ? [best[1], best[2]] : null;
 }
 const mapsQuery = item => {
   const c = itemCoords(item);
@@ -1438,7 +1555,7 @@ function renderItinerary(){
     ((i.title || "") + " " + (i.note || "")).toLowerCase().includes(q))
     .sort((a,b) => a.day - b.day || String(a.time).localeCompare(String(b.time)));
   if(!items.length){
-    $("#itineraryList").innerHTML = `<div class="card empty">${pixelEmpty(q ? "找不到符合的行程，換個關鍵字試試。" : "這一天還沒有行程。<br>點右下角 ＋ 新增第一站。")}</div>`; renderDayExtras(items);
+    $("#itineraryList").innerHTML = `<div class="card empty">${pixelEmpty(q ? "找不到符合的行程，換個關鍵字試試。" : "這一天還沒有行程。<br>點右下角 ＋ 新增第一站。")}</div>`; renderDayExtras(dayItems(currentDay));
     return;
   }
   $("#itineraryList").innerHTML = items.map((item, idx) => {
@@ -1496,14 +1613,21 @@ function renderJournal(){
     <textarea id="journalNote" placeholder="今天最難忘的是…（自動儲存、同步給大家）">${esc(j.note||"")}</textarea>
     <label>照片連結（每行一個圖片網址，選填）</label>
     <textarea id="journalPhotos" style="min-height:56px" placeholder="https://…/photo.jpg">${esc(j.photos||"")}</textarea>
-    ${photoUrls.length ? `<div class="journal-photos">${photoUrls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(u)}" alt="旅行照片"></a>`).join("")}</div>` : ""}`;
-  let jt;
-  const saveJournal = () => { clearTimeout(jt); jt = setTimeout(() => {
+    ${photoUrls.length ? `<div class="journal-photos">${photoUrls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(u)}" alt="旅行照片" onerror="this.closest('a').remove()"></a>`).join("")}</div>` : ""}`;
+  let jt; const journalDay = currentDay;
+  const saveJournal = () => { const note = $("#journalNote").value, photos = $("#journalPhotos").value;
+    clearTimeout(jt); jt = setTimeout(() => {
     state.journal = state.journal || {};
-    state.journal[currentDay] = {...(state.journal[currentDay]||{}),
-      note:$("#journalNote").value, photos:$("#journalPhotos").value};
+    state.journal[journalDay] = {...(state.journal[journalDay]||{}), note, photos};
     saveState(); renderPhotoWall();
   }, 600); };
+  const flushJournal = () => { clearTimeout(jt);
+    state.journal = state.journal || {};
+    state.journal[journalDay] = {...(state.journal[journalDay]||{}),
+      note:$("#journalNote").value, photos:$("#journalPhotos").value};
+    saveState(); renderPhotoWall(); };
+  $("#journalNote").addEventListener("blur", flushJournal);
+  $("#journalPhotos").addEventListener("blur", flushJournal);
   $("#journalNote").addEventListener("input", saveJournal);
   $("#journalPhotos").addEventListener("input", saveJournal);
 }
@@ -1539,17 +1663,14 @@ function optimizeDay(){
   if(withCoords.length < 3){ toast("至少要有 3 個有座標的行程才能最佳排序"); return; }
   const rest = items.filter(i => !itemCoords(i));
   const remaining = [...withCoords], ordered = [remaining.shift()];
-  const dist = (a,b) => {
-    const [la1,lo1] = itemCoords(a), [la2,lo2] = itemCoords(b);
-    return Math.hypot(la1-la2, lo1-lo2);
-  };
+  const dist = (a,b) => haversineKm(itemCoords(a), itemCoords(b));
   while(remaining.length){
     const last = ordered[ordered.length-1];
     let best = 0;
     remaining.forEach((it,i) => { if(dist(last,it) < dist(last,remaining[best])) best = i; });
     ordered.push(remaining.splice(best,1)[0]);
   }
-  const slots = items.map(i => i.time).sort();
+  const slots = items.map(i => i.time).filter(Boolean).sort();
   const finalOrder = [...ordered, ...rest];
   finalOrder.forEach((item,i) => { item.time = slots[i] || item.time; item.order = i; }); logActivity(`用最佳順序排了 DAY ${currentDay}`);
   saveState(); renderItinerary();
@@ -1598,7 +1719,7 @@ function renderWishlist(){
         <button class="mini delete" data-delete-wish="${place.id}" aria-label="刪除">×</button>
       </div>
     </div></article>`;
-  }).join("") : `<div class="card empty">${pixelEmpty("這個分類還沒有地點，先新增一個吧。")}</div>`;
+  }).join("") : `<div class="card empty">${pixelEmpty(wishFilterCat==="all" ? "還沒有想去的地點，先新增一個吧。" : "這個分類還沒有地點，先新增一個吧。")}</div>`;
 }
 function ticketCountdown(t){
   if(!t.datetime) return "";
@@ -1679,10 +1800,10 @@ function renderExpenses(){
   $("#convNote").textContent = `目前匯率 ¥1 ≈ NT$${exchangeRate.toFixed(4)}${rateIsLive ? "（即時）" : "（手動）"}`;
   const budget = Number(state.settings.budgetJPY) || 0;
   if(budget > 0){
-    const pct = Math.min(100, total/budget*100), remain = budget - total;
+    const pctRaw = total/budget*100, pct = Math.min(100, pctRaw), remain = budget - total;
     $("#budgetBox").innerHTML = `
       <div class="bar ${remain<0?"over":""}"><i style="width:${pct}%"></i></div>
-      <div class="muted" style="font-size:14px">總預算 ${moneyJPY(budget)}（約 ${moneyTWD(budget*exchangeRate)}）· 已用 ${pct.toFixed(0)}% ·
+      <div class="muted" style="font-size:14px">總預算 ${moneyJPY(budget)}（約 ${moneyTWD(budget*exchangeRate)}）· 已用 ${pctRaw.toFixed(0)}% ·
       ${remain >= 0 ? `還剩 <b style="color:var(--green)">${moneyJPY(remain)}</b>` : `超支 <b style="color:var(--red)">${moneyJPY(-remain)}</b>`}
       <br>每人每天約 ${moneyJPY(budget/Math.max(1,state.settings.members.length)/numDays())}（約 ${moneyTWD(budget/Math.max(1,state.settings.members.length)/numDays()*exchangeRate)}）</div>`;
   } else $("#budgetBox").innerHTML = `<div class="note">在設定裡填總預算，就會顯示剩餘進度條。</div>`;
@@ -1862,7 +1983,8 @@ function renderAll(){
   renderHeader(); renderDashboard(); renderDays(); renderItinerary(); renderWishlist();
   renderTickets(); renderPacking(); renderExpenses(); renderPhrases(); renderActivity();
   renderIc(); updateTaxFree(); renderPhotoWall();
-  if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+  if(restoreScrollY !== null && Date.now() < restoreUntil) restoreTabScroll();
+  else if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, clampScroll(y));
 }
 
 let scrollLocks = 0;
@@ -1890,6 +2012,8 @@ function closeModal(){
   if(!$("#modalWrap").classList.contains("open")) return;
   $("#modalWrap").classList.remove("open"); $("#modalContent").innerHTML = "";
   unlockScroll();
+  if(pendingRemote){ const r = pendingRemote; pendingRemote = null;
+    if(JSON.stringify(r) !== JSON.stringify(state)) applyRemote(r); }
 }
 const modalActions = () => `<div class="modal-actions"><button type="button" class="cancel" data-close>取消</button><button type="submit" class="save">儲存</button></div>`;
 
@@ -1918,12 +2042,17 @@ function openItemForm(id){
     ev.preventDefault();
     await Promise.race([getSpot.wait(), new Promise(r => setTimeout(r, 26000))]);
     const d = Object.fromEntries(new FormData(ev.target));
+    if(!String(d.title||"").trim()){ toast("標題不能空白"); return; }
     if((d.lat === "") !== (d.lng === "")){ toast("緯度和經度要一起填，或都留空"); return; }
+    if(d.lat !== "" && (Math.abs(Number(d.lat))>90 || Math.abs(Number(d.lng))>180)){ toast("座標超出範圍，請確認"); return; }
     const sameDay = state.items.filter(e => e.day === Number(d.day) && e.id !== id);
     const payload = {...item, id:id||uid(), day:Number(d.day), time:d.time, category:d.category,
       title:d.title.trim(), note:d.note.trim(), ...getSpot(),
       order: (id && item.day === Number(d.day) && item.order != null) ? item.order
-        : Math.max(-1, ...sameDay.map(e => e.order ?? -1)) + 1,
+        : (() => { const sorted = [...sameDay].sort((a,b)=>(a.order??0)-(b.order??0));
+            const pos = sorted.findIndex(e => (e.time||"99:99") > (d.time||"99:99"));
+            return pos === -1 ? Math.max(-1,...sameDay.map(e=>e.order??-1))+1
+              : ((sorted[pos].order??pos) + (pos>0?(sorted[pos-1].order??pos-1):(sorted[pos].order??pos)-2)) / 2; })(),
       lat:d.lat === "" ? "" : Number(d.lat), lng:d.lng === "" ? "" : Number(d.lng)};
     state.items = id ? state.items.map(e => e.id===id ? payload : e) : [...state.items, payload];
     currentDay = payload.day;
@@ -1945,6 +2074,7 @@ function openWishForm(id){
     ev.preventDefault();
     await Promise.race([getSpot.wait(), new Promise(r => setTimeout(r, 26000))]);
     const d = Object.fromEntries(new FormData(ev.target));
+    if(!String(d.title||"").trim()){ toast("名稱不能空白"); return; }
     const payload = {...place, id:id||uid(), title:d.title.trim(), note:d.note.trim(), ...getSpot(),
       estCost:d.estCost === "" ? "" : Math.max(0, Number(d.estCost) || 0), votes:place.votes || [],
       category:d.category, priority:d.priority, comments:place.comments||[], reactions:place.reactions||{}};
@@ -1964,6 +2094,7 @@ function openTicketForm(id){
   $("#ticketForm").addEventListener("submit", ev => {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(ev.target));
+    if(!String(d.title||"").trim()){ toast("標題不能空白"); return; }
     const payload = {...t, id:id||uid(), title:d.title.trim(), note:d.note.trim(), link:safeUrl(d.link), datetime:d.datetime||"", receipt:safeUrl(d.receipt)};
     state.tickets = id ? state.tickets.map(e => e.id===id ? payload : e) : [...state.tickets, payload];
     logActivity((id?"編輯":"新增")+"了憑證「"+payload.title+"」"); saveState(); renderAll(); closeModal(); toast("憑證已儲存");
@@ -1979,6 +2110,7 @@ function openPackForm(){
   $("#packForm").addEventListener("submit", ev => {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(ev.target));
+    if(!String(d.name||"").trim()){ toast("項目不能空白"); return; }
     state.packing.push({id:uid(), name:d.name.trim(), cat:d.cat, done:false});
     saveState(); renderPacking(); closeModal(); toast("已加入行李清單");
   });
@@ -2012,6 +2144,7 @@ function openExpenseForm(id){
       amount:Number(form.get("amount"))||0, category:String(form.get("category")||"other"),
       payerId:String(form.get("payerId")), splitAmong, note:String(form.get("note")||"").trim(),
       receipt:safeUrl(form.get("receipt"))};
+    if(!payload.title){ toast("項目不能空白"); return; }
     if(!(payload.amount>0)){ toast("金額要大於 0"); return; }
     state.expenses = id ? state.expenses.map(x => x.id===id ? payload : x) : [...state.expenses, payload];
     logActivity("記了一筆「"+payload.title+"」"+moneyJPY(payload.amount)); saveState(); renderAll(); closeModal(); toast("支出已儲存");
@@ -2039,8 +2172,11 @@ function openIdentity(firstTime){
     if(!name){ toast("先輸入名字喔"); return; }
     const avatar = String(form.get("myAvatar")||AVATARS[0].id);
     let member = state.settings.members.find(m => m.id === myId)
-      || state.settings.members.find(m => m.name === name)
       || state.settings.members.find(m => m.name === myName);
+    if(!member && state.settings.members.some(m => m.name === name)){
+      member = state.settings.members.find(m => m.name === name); /* 同名視為本人回來 */ }
+    else if(member && state.settings.members.some(m => m.id !== member.id && m.name === name)){
+      toast("已經有旅伴叫這個名字了，換一個吧"); return; }
     if(member){ member.name = name; member.avatar = avatar; }
     else{
       if(state.settings.members.length >= 6){ toast("成員最多 6 位，請先在設定移除一位"); return; }
@@ -2048,8 +2184,8 @@ function openIdentity(firstTime){
       state.settings.members.push(member);
     }
     myName = name; myId = member.id; currentVoter = member.id;
-    localStorage.setItem("fukuoka-myName", myName);
-    localStorage.setItem("fukuoka-myId", myId);
+    lsSet("fukuoka-myName", myName);
+    lsSet("fukuoka-myId", myId);
     logActivity("加入了旅程 👋");
     saveState(); renderAll(); closeModal(); confettiBurst();
     toast(`歡迎，${name}！`);
@@ -2082,8 +2218,10 @@ function openSettings(){
   $("#myIdentityBtn").addEventListener("click", () => openIdentity(false));
   const addBtn = $("#addMemberBtn");
   if(addBtn) addBtn.addEventListener("click", () => {
+    if(state.settings.members.length >= 6){ toast("成員最多 6 位"); return; }
     const name = prompt("新成員的名字？");
     if(!name || !name.trim()) return;
+    if(state.settings.members.some(m=>m.name===name.trim())){ toast("已經有這個名字了"); return; }
     state.settings.members.push({id:uid(), name:name.trim().slice(0,12),
       avatar:AVATARS[state.settings.members.length%AVATARS.length].id,
       color:MEMBER_COLORS[state.settings.members.length%6]});
@@ -2096,32 +2234,35 @@ function openSettings(){
     const m = state.settings.members[Number(b.dataset.memberRemove)];
     if(!confirm(`確定移除「${m.name}」嗎？他的投票會被清除，記帳會改由第一位成員代付。`)) return;
     const fallback = state.settings.members.find(x=>x.id!==m.id);
-    state.wishlist.forEach(w => w.votes = (w.votes||[]).filter(id=>id!==m.id));
+    state.wishlist.forEach(w => { w.votes = (w.votes||[]).filter(id=>id!==m.id);
+      Object.keys(w.reactions||{}).forEach(k => w.reactions[k] = (w.reactions[k]||[]).filter(id=>id!==m.id)); });
+    if(state.icCards) delete state.icCards[m.id];
     state.expenses.forEach(e => { if(e.payerId===m.id) e.payerId=fallback.id;
       e.splitAmong = (e.splitAmong||[]).filter(id=>id!==m.id); if(!e.splitAmong.length) e.splitAmong=[fallback.id]; });
     state.settings.members = state.settings.members.filter(x=>x.id!==m.id);
-    if(myId===m.id){ myId=""; myName=""; localStorage.removeItem("fukuoka-myId"); localStorage.removeItem("fukuoka-myName"); }
+    if(myId===m.id){ myId=""; myName=""; lsDel("fukuoka-myId"); lsDel("fukuoka-myName"); }
     logActivity("移除了成員「"+m.name+"」");
     saveState(); renderAll(); openSettings();
   }));
   $("#settingsForm").addEventListener("submit", ev => {
     ev.preventDefault();
     const form = new FormData(ev.target);
+    const names = state.settings.members.map((m,i) => String(form.get(`member_${i}`) || m.name).trim());
+    if(names.some(n=>!n)){ toast("成員名字不能空白"); return; }
+    if(new Set(names).size !== names.length){ toast("成員名字不能重複，換一個吧"); return; }
     let start = String(form.get("startDate") || ""), end = String(form.get("endDate") || "");
     if(start && end && end < start){ [start,end] = [end,start]; toast("結束日期比開始早，已自動交換"); }
     state.settings.title = String(form.get("title") || "FUKUOKA TRIP").trim() || "FUKUOKA TRIP";
-    state.settings.startDate = start; state.settings.endDate = end;
+    if(start) state.settings.startDate = start; if(end) state.settings.endDate = end;
     state.settings.budgetJPY = Math.max(0, Number(form.get("budgetJPY")) || 0);
     state.settings.manualRate = Number(form.get("manualRate")) || 0.21;
-    const names = state.settings.members.map((m,i) => String(form.get(`member_${i}`) || m.name).trim());
-    if(new Set(names).size !== names.length){ toast("成員名字不能重複，換一個吧"); return; }
     state.settings.members = state.settings.members.map((m,i) => ({
       ...m,
       name:String(form.get(`member_${i}`) || m.name).trim().slice(0,12) || m.name,
       avatar:String(form.get(`memberAvatar_${i}`) || m.avatar || AVATARS[0].id)
     }));
     const mine = me();
-    if(mine){ myName = mine.name; localStorage.setItem("fukuoka-myName", myName); }
+    if(mine){ myName = mine.name; lsSet("fukuoka-myName", myName); }
     if(currentDay > numDays()) currentDay = numDays();
     if(!rateIsLive) exchangeRate = state.settings.manualRate;
     logActivity("更新了旅程設定");
@@ -2198,16 +2339,69 @@ function outfitSuggestion(temp, rain){
   else if(rain >= 30) base += " 可能下雨，包包裡放把摺疊傘比較安心。";
   return "👕 穿搭建議：" + base;
 }
+let weatherData = null, selectedWeatherDay = 0;
+function renderHourlyForDay(dayIndex){
+  const data = weatherData; if(!data) return;
+  const dateStr = data.daily?.time?.[dayIndex]; if(!dateStr) return;
+  selectedWeatherDay = dayIndex;
+  const d = new Date(dateStr + "T00:00:00");
+  const dayName = dayIndex === 0 ? "今天" : `週${WEEK[d.getDay()]}`;
+  $("#hourlyLabel").textContent = `${dayName} ${d.getMonth()+1}/${d.getDate()} 逐時天氣`;
+  // hourly indices belonging to selected date
+  const idx = [];
+  (data.hourly?.time || []).forEach((t,i)=>{ if(t.startsWith(dateStr)) idx.push(i); });
+  // today: start from current hour; other days: full day. 3-hour blocks.
+  let picks;
+  if(dayIndex === 0){
+    const nowHour = Number((data.current?.time || "").slice(11,13)) || 0;
+    picks = idx.filter(i => Number(data.hourly.time[i].slice(11,13)) >= nowHour)
+               .filter((_,k) => k % 3 === 0);
+    if(!picks.length) picks = idx.filter((_,k)=>k%3===0);
+  } else {
+    picks = idx.filter(i => Number(data.hourly.time[i].slice(11,13)) % 3 === 0);
+  }
+  $("#hourly").innerHTML = picks.map(i => {
+    const [hIcon] = weatherInfo(data.hourly.weather_code?.[i]);
+    return `<div><small>${data.hourly.time[i].slice(11,16)}</small>
+      <span class="h-icon">${hIcon}</span>
+      <b>${Math.round(data.hourly.temperature_2m?.[i] ?? 0)}°</b>
+      <span class="h-rain">💧${Number.isFinite(Number(data.hourly.precipitation_probability?.[i])) ? Math.round(data.hourly.precipitation_probability[i]) : "--"}%</span></div>`;
+  }).join("");
+  $("#hourly").scrollLeft = 0;
+  // side detail + sunrise/sunset + outfit follow selected day
+  const high = Math.round(data.daily.temperature_2m_max?.[dayIndex] ?? weatherNow?.temp ?? 0);
+  const low = Math.round(data.daily.temperature_2m_min?.[dayIndex] ?? weatherNow?.temp ?? 0);
+  const rain = data.daily.precipitation_probability_max?.[dayIndex] ?? "--";
+  $("#weatherHigh").textContent = `${high}°`;
+  $("#weatherLow").textContent = `${low}°`;
+  $("#weatherRain").textContent = `${rain}%`;
+  const sun = $("#sunLine");
+  if(data.daily.sunrise?.[dayIndex] && data.daily.sunset?.[dayIndex]){
+    sun.textContent = `🌅 日出 ${data.daily.sunrise[dayIndex].slice(11,16)} · 🌇 日落 ${data.daily.sunset[dayIndex].slice(11,16)}（${dayName}，福岡當地時間）`;
+    sun.classList.remove("hidden");
+  }
+  const outfit = $("#outfitTip");
+  const basisTemp = dayIndex === 0 && weatherNow ? weatherNow.temp : Math.round((high+low)/2);
+  outfit.textContent = outfitSuggestion(basisTemp, Number(rain) || 0);
+  outfit.classList.remove("hidden");
+  // highlight selected day key
+  document.querySelectorAll("#forecast .fc-day").forEach((el,i)=>{
+    el.classList.toggle("selected", i === dayIndex);
+    el.setAttribute("aria-pressed", i === dayIndex ? "true" : "false");
+  });
+}
 async function loadWeather(){
   const url = "https://api.open-meteo.com/v1/forecast?latitude=33.5902&longitude=130.4017"
     + "&current=temperature_2m,weather_code"
-    + "&hourly=temperature_2m,precipitation_probability"
+    + "&hourly=temperature_2m,precipitation_probability,weather_code"
     + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
     + "&timezone=Asia%2FTokyo&forecast_days=7";
   try{
-    const res = await fetch(url);
+    const res = await fetchTimeout(url, {}, 12000);
     if(!res.ok) throw new Error("weather failed");
     const data = await res.json();
+    weatherData = data;
+    if(!data.current || !Number.isFinite(Number(data.current.temperature_2m))) throw new Error("weather shape");
     const [icon, desc] = weatherInfo(data.current.weather_code);
     const temp = Math.round(data.current.temperature_2m);
     const high = Math.round(data.daily?.temperature_2m_max?.[0] ?? temp);
@@ -2218,46 +2412,38 @@ async function loadWeather(){
     tempEl.classList.remove("skel");
     tempEl.innerHTML = `${icon} ${temp}<span class="deg">°</span>`;
     $("#weatherDesc").textContent = `福岡目前${desc}`;
-    $("#weatherHigh").textContent = `${high}°`;
-    $("#weatherLow").textContent = `${low}°`;
-    $("#weatherRain").textContent = `${rain}%`;
-    const sun = $("#sunLine");
-    if(data.daily.sunrise?.[0] && data.daily.sunset?.[0]){
-      sun.textContent = `🌅 日出 ${data.daily.sunrise[0].slice(11,16)} · 🌇 日落 ${data.daily.sunset[0].slice(11,16)}（福岡當地時間）`;
-      sun.classList.remove("hidden");
-    }
-    const outfit = $("#outfitTip");
-    outfit.textContent = outfitSuggestion(temp, Number(rain) || 0);
-    outfit.classList.remove("hidden"); renderDashboard();
-    let start = data.hourly.time.findIndex(t => t >= data.current.time);
-    if(start < 0) start = 0;
-    const picks = [0,3,6,9,12].map(o => start+o).filter(i => i < data.hourly.time.length);
-    $("#hourly").innerHTML = picks.map(i => `<div><small>${data.hourly.time[i].slice(11,16)}</small>
-      <b>${Math.round(data.hourly.temperature_2m[i])}°</b>
-      <small>💧${data.hourly.precipitation_probability[i] ?? "--"}%</small></div>`).join("");
+    renderDashboard();
     $("#forecast").innerHTML = (data.daily?.time || []).map((dateStr, i) => {
       const d = new Date(dateStr + "T00:00:00");
-      const [fcIcon] = weatherInfo(data.daily.weather_code[i]);
-      return `<div class="fc-day ${i===0?"today":""}">
+      const [fcIcon] = weatherInfo(data.daily.weather_code?.[i]);
+      return `<button type="button" class="fc-day ${i===0?"today":""}" data-weather-day="${i}" aria-pressed="false" aria-label="看${i===0?"今天":`週${WEEK[d.getDay()]}`}逐時天氣">
         <small>${i===0 ? "今天" : `週${WEEK[d.getDay()]}`}<br>${d.getMonth()+1}/${d.getDate()}</small>
         <div class="fc-icon">${fcIcon}</div>
-        <b>${Math.round(data.daily.temperature_2m_max[i])}°</b> <span class="fc-lo">${Math.round(data.daily.temperature_2m_min[i])}°</span>
-        <span class="fc-rain">💧${data.daily.precipitation_probability_max[i] ?? "--"}%</span>
-      </div>`;
+        <b>${Math.round(data.daily.temperature_2m_max?.[i] ?? temp)}°</b> <span class="fc-lo">${Math.round(data.daily.temperature_2m_min?.[i] ?? temp)}°</span>
+        <span class="fc-rain">💧${data.daily.precipitation_probability_max?.[i] ?? "--"}%</span>
+      </button>`;
     }).join("");
+    renderHourlyForDay(0);
   }catch(e){
     $("#weatherTemp").classList.remove("skel");
     $("#weatherTemp").textContent = "--°";
     $("#weatherDesc").textContent = "天氣暫時讀不到，請確認網路後重新整理";
     $("#hourly").innerHTML = ""; $("#forecast").innerHTML = "";
+    weatherNow = null; renderDashboard();
   }
 }
+document.addEventListener("click", e => {
+  const btn = e.target.closest?.("[data-weather-day]");
+  if(btn) renderHourlyForDay(Number(btn.dataset.weatherDay));
+});
 async function loadExchangeRate(){
   try{
-    const res = await fetch("https://api.frankfurter.app/latest?from=JPY&to=TWD");
+    const res = await fetchTimeout("https://api.frankfurter.app/latest?from=JPY&to=TWD", {}, 10000);
     if(!res.ok) throw new Error("rate failed");
     const data = await res.json();
-    if(data.rates && data.rates.TWD){ exchangeRate = Number(data.rates.TWD); rateIsLive = true; }
+    const r = Number(data.rates?.TWD);
+    if(Number.isFinite(r) && r > 0){ exchangeRate = r; rateIsLive = true; }
+    else throw new Error("rate shape");
   }catch(e){
     exchangeRate = Number(state.settings.manualRate) || 0.21; rateIsLive = false;
   }
@@ -2282,21 +2468,16 @@ async function initFirebase(){
     firebaseDoc = firebase.firestore().collection("trips").doc("fukuoka");
     firebaseReady = true;
     firebaseDoc.onSnapshot(snapshot => {
-      if(snapshot.exists && snapshot.data().state){
-        const remote = normalizeState(snapshot.data().state);
-        if(JSON.stringify(remote) !== JSON.stringify(state)){
-          applyingRemote = true;
-          state = remote; ensureMembers();
-          if(myId && !state.settings.members.some(m=>m.id===myId)){
-            const mine = state.settings.members.find(m=>m.name===myName);
-            if(mine){ myId = mine.id; localStorage.setItem("fukuoka-myId", myId); }
+      try{
+        if(snapshot.exists && snapshot.data().state){
+          const remote = normalizeState(snapshot.data().state);
+          if(JSON.stringify(remote) !== JSON.stringify(state)){
+            if($("#modalWrap").classList.contains("open")){ pendingRemote = remote; }
+            else applyRemote(remote);
           }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          renderAll();
-          applyingRemote = false;
-        }
-      }else saveState();
-      $("#syncStatus").textContent = "多人同步已開啟";
+        }else saveState();
+        $("#syncStatus").textContent = "多人同步已開啟";
+      }catch(e){ applyingRemote = false; $("#syncStatus").textContent = "同步資料異常，已存本機"; }
     }, () => { $("#syncStatus").textContent = "同步失敗，已存本機"; });
   }catch(e){
     firebaseReady = false;
@@ -2305,15 +2486,39 @@ async function initFirebase(){
 }
 function switchTab(tab){
   if(tab === currentTab) return;
-  tabScroll[currentTab] = window.scrollY;
+  const fromY = window.scrollY;
+  tabScroll[currentTab] = fromY;
+  // Unvisited tab: keep current offset (clamped later), never force 0.
+  const targetY = (tab in tabScroll) ? tabScroll[tab] : fromY;
+  tabSwitching = true;
+  const gen = ++tabGen;
+  restoreScrollY = targetY;
+  restoreUntil = Date.now() + 600;
+  const app = document.querySelector(".app");
+  // Hold page height while hiding the old (often taller) tab so iOS
+  // doesn't collapse the document and clamp scrollY to 0 mid-switch.
+  const holdH = document.documentElement.scrollHeight;
+  if(app) app.style.minHeight = holdH + "px";
   currentTab = tab;
   ["itinerary","tickets","packing","info","expenses"].forEach(name =>
     $("#tab-"+name).classList.toggle("hidden", name !== tab));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   $("#fab").classList.toggle("hidden", tab === "info");
   $("#dashboard").classList.toggle("hidden", tab !== "itinerary");
-  $("#installCard").classList.toggle("hidden", tab !== "itinerary" || localStorage.getItem("fukuoka-install-dismissed"));
-  requestAnimationFrame(() => window.scrollTo(0, tabScroll[tab] || 0));
+  $("#installCard").classList.toggle("hidden", tab !== "itinerary" || lsGet("fukuoka-install-dismissed"));
+  void document.documentElement.offsetHeight; // reflow with new tab visible
+  restoreTabScroll();
+  requestAnimationFrame(() => {
+    restoreTabScroll();
+    setTimeout(restoreTabScroll, 50);
+    setTimeout(() => {
+      if(gen !== tabGen) return;
+      if(app) app.style.minHeight = "";
+      restoreTabScroll();
+      tabScroll[tab] = window.scrollY;
+      tabSwitching = false;
+    }, 180);
+  });
 }
 function confirmDelete(msg, action){
   if(confirm(msg)){ action(); saveState(); renderAll(); toast("已刪除"); }
@@ -2322,9 +2527,9 @@ function applyTheme(theme){
   document.documentElement.dataset.theme = theme;
   $("#themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
   document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#121110" : "#141210");
-  localStorage.setItem("fukuoka-theme", theme);
+  lsSet("fukuoka-theme", theme);
 }
-applyTheme(localStorage.getItem("fukuoka-theme") ||
+applyTheme(lsGet("fukuoka-theme") ||
   (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#themeBtn").addEventListener("click", () =>
   applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
@@ -2428,11 +2633,11 @@ $("#shareBtn").addEventListener("click", async () => {
 const convJpy = $("#convJpy"), convTwd = $("#convTwd");
 convJpy.addEventListener("input", () => {
   const v = parseFloat(convJpy.value);
-  convTwd.value = Number.isFinite(v) ? Math.round(v * exchangeRate) : "";
+  convTwd.value = Number.isFinite(v) && v >= 0 ? Math.round(v * exchangeRate) : "";
 });
 convTwd.addEventListener("input", () => {
   const v = parseFloat(convTwd.value);
-  convJpy.value = Number.isFinite(v) && exchangeRate ? Math.round(v / exchangeRate) : "";
+  convJpy.value = Number.isFinite(v) && v >= 0 && exchangeRate ? Math.round(v / exchangeRate) : "";
 });
 $("#convSwap").addEventListener("click", () => {
   /* 把台幣欄的數字當成新的日圓金額再換算（舊版直接交換兩欄會算錯） */
@@ -2453,7 +2658,7 @@ $("#dupDayBtn").addEventListener("click", () => {
     ev.preventDefault();
     const targetDay = Number(new FormData(ev.target).get("target"));
     const baseOrder = Math.max(0, ...state.items.filter(i=>i.day===targetDay).map(i=>i.order||0)) + 1;
-    src.forEach((item,i) => state.items.push({...item, id:uid(), day:targetDay, order:baseOrder+i}));
+    src.forEach((item,i) => state.items.push({...clone(item), id:uid(), day:targetDay, order:baseOrder+i}));
     logActivity(`把 DAY ${currentDay} 行程複製到 DAY ${targetDay}`);
     saveState(); renderAll(); closeModal(); toast(`已複製到 DAY ${targetDay}`);
   });
@@ -2467,11 +2672,12 @@ $("#settleShareBtn").addEventListener("click", async () => {
   copyText(text, "結算文字已複製"); confettiBurst();
 });
 $("#installDismiss").addEventListener("click", () => {
-  localStorage.setItem("fukuoka-install-dismissed","1");
+  lsSet("fukuoka-install-dismissed","1");
   $("#installCard").classList.add("hidden");
 });
-if(localStorage.getItem("fukuoka-install-dismissed")) $("#installCard").classList.add("hidden");
-document.addEventListener("keydown", ev => { if(ev.key === "Escape"){ closeAiChat(); closeModal(); } });
+if(lsGet("fukuoka-install-dismissed")) $("#installCard").classList.add("hidden");
+document.addEventListener("keydown", ev => { if(ev.key === "Escape"){
+  if($("#aiWrap").classList.contains("open")) closeAiChat(); else closeModal(); } });
 let lastPresenceAt = 0;
 function touchPresence(){
   if(!myName) return;
@@ -2484,7 +2690,8 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) touch
 
 
 /* ================= v4：AI 對話 / 景點介紹 / 智能排程 / 實用工具 =================
-   AI 多供應商串接（皆免費免金鑰）：Puter.js → LLM7 → Pollinations，任一成功即回答，全失敗才顯示備援。 */
+   AI 多供應商串接（皆免費、免註冊、免金鑰，絕不開啟外部登入/註冊頁）：
+   Pollinations POST → LLM7 → Pollinations GET，任一成功即回答，全失敗才顯示 App 內錯誤＋複製備援。 */
 function fetchTimeout(url, opts, ms){
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms || 25000);
@@ -2492,46 +2699,50 @@ function fetchTimeout(url, opts, ms){
 }
 const aiRateLimited = s => /free limit|rate limit|too many requests/i.test(String(s || ""));
 async function aiAsk(messages, timeoutMs){
-  const ms = timeoutMs || 25000;
+  const ms = Math.min(timeoutMs || 16000, 16000);
   const errors = [];
-  /* 供應商 1：Puter.js 免費 AI（免金鑰、瀏覽器內直接跑，2026-12-15 實測 SDK 可載入） */
-  try{
-    if(!window.puter) await Promise.race([loadScript("https://js.puter.com/v2/"),
-      new Promise((_,rej)=>setTimeout(()=>rej(new Error("puter-load-timeout")),12000))]);
-    if(window.puter?.ai?.chat){
-      const resp = await Promise.race([
-        window.puter.ai.chat(messages.map(m=>({role:m.role,content:String(m.content)}))),
-        new Promise((_,rej)=>setTimeout(()=>rej(new Error("puter-timeout")),ms))]);
-      const c = resp?.message?.content || resp?.text || (typeof resp==="string"?resp:"");
-      const text = Array.isArray(c) ? c.map(x=>x.text||"").join("") : String(c||"");
-      if(text.trim()) return text.trim();
-      throw new Error("puter-empty");
+  const clean = messages.map(m => ({role:m.role, content:String(m.content).slice(0, 4000)}));
+  const providers = [
+    /* 供應商 1：Pollinations POST（2026-12-15 實測 HTTP 200 正常回覆，免註冊） */
+    async () => {
+      const res = await fetchTimeout("https://text.pollinations.ai/", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({model:"openai-fast", messages: clean})
+      }, ms);
+      const text = await res.text();
+      if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"error"/.test(text.trim())) throw new Error("pollinations-post-"+res.status);
+      return text.trim();
+    },
+    /* 供應商 2：LLM7 免費額度（CORS *，額度依 IP，免註冊） */
+    async () => {
+      const res = await fetchTimeout("https://api.llm7.io/v1/chat/completions", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({model:"default", messages: clean})
+      }, ms);
+      const text = await res.text();
+      if(!res.ok) throw new Error("llm7-"+res.status);
+      const j = JSON.parse(text);
+      const c = j.choices?.[0]?.message?.content;
+      if(c && String(c).trim()) return String(c).trim();
+      throw new Error("llm7-empty");
+    },
+    /* 供應商 3：Pollinations GET（備援路徑） */
+    async () => {
+      const last = [...clean].reverse().find(m => m.role === "user");
+      const raw = String(last?.content || "");
+      const prompt = raw.length <= 1600 ? raw : raw.slice(0, 900) + "\n…\n" + raw.slice(-700);
+      const res = await fetchTimeout("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai-fast", {}, Math.min(ms,20000));
+      const text = await res.text();
+      if(!res.ok || aiRateLimited(text) || !text.trim() || /^\{\s*"error"/.test(text.trim())) throw new Error("pollinations-get-"+res.status);
+      return text.trim();
     }
-    throw new Error("puter-unavailable");
-  }catch(e){ errors.push("puter:"+e.message); }
-  /* 供應商 2：LLM7 免費額度（CORS *，額度依 IP） */
-  try{
-    const res = await fetchTimeout("https://api.llm7.io/v1/chat/completions", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({model:"default", messages})
-    }, ms);
-    const text = await res.text();
-    if(!res.ok) throw new Error("llm7-"+res.status);
-    const j = JSON.parse(text);
-    const c = j.choices?.[0]?.message?.content;
-    if(c && String(c).trim()) return String(c).trim();
-    throw new Error("llm7-empty");
-  }catch(e){ errors.push("llm7:"+e.message); }
-  /* 供應商 3：Pollinations（2026-12-15 實測模型對應異常回 400，修復後自動可用） */
-  try{
-    const last = [...messages].reverse().find(m => m.role === "user");
-    const raw = String(last?.content || "");
-    const prompt = raw.length <= 1600 ? raw : raw.slice(0, 900) + "\n…\n" + raw.slice(-700);
-    const res = await fetchTimeout("https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai-fast", {}, Math.min(ms,20000));
-    const text = await res.text();
-    if(!res.ok || aiRateLimited(text) || !text.trim() || text.trim().startsWith("{")) throw new Error("pollinations-"+res.status);
-    return text.trim();
-  }catch(e){ errors.push("pollinations:"+e.message); }
+  ];
+  for(const run of providers){
+    try{ return await run(); }
+    catch(e){ errors.push(e.message); }
+  }
+  await new Promise(r => setTimeout(r, 1500));
+  try{ return await providers[0](); }catch(e){ errors.push(e.message); }
   const err = new Error("ai-unavailable"); err.detail = errors.join(" / "); throw err;
 }
 function aiContextShort(){
@@ -2573,7 +2784,8 @@ function renderAiMessages(typing){
     copyText(aiLastFullPrompt || aiPrompt("route"), "提問已複製，貼給 ChatGPT 就能用")));
 }
 async function sendAi(fullText, displayText, isRetry){
-  if(aiBusy || !String(fullText || "").trim()) return;
+  if(aiBusy){ toast("AI 正在回答上一題，稍等一下"); return; }
+  if(!String(fullText || "").trim()) return;
   aiBusy = true; aiLastFullPrompt = fullText;
   $("#aiSendBtn").disabled = true;
   if(!isRetry) aiHistory.push({role:"user", content: displayText || fullText, full: fullText});
@@ -2581,7 +2793,7 @@ async function sendAi(fullText, displayText, isRetry){
   try{
     const messages = [{role:"system", content: AI_SYSTEM + "\n" + aiContextShort()},
       ...aiHistory.filter(m => !m.error).slice(-8).map(m => ({role:m.role, content: m.full || m.content}))];
-    const reply = await aiAsk(messages, 25000);
+    const reply = await aiAsk(messages, 16000);
     aiHistory.push({role:"assistant", content: reply});
   }catch(e){
     aiHistory.push({role:"assistant", error:true,
@@ -2717,9 +2929,11 @@ function bindSpotIntro(formSel, existing){
       cur = {intro:"", highlights:[], image:"", tips:"", introSource:""}; lastFetched = ""; renderPreview(false);
     });
   }
+  let queuedTitle = "";
   async function doFetch(force){
     const title = (titleInput?.value || "").trim();
-    if(title.length < 2 || fetching) return;
+    if(title.length < 2) return;
+    if(fetching){ queuedTitle = title; return; }
     if(!force && (title === lastFetched || (title === (existing.title || "") && cur.intro))) return;
     fetching = true; lastFetched = title;
     if(btn) btn.disabled = true;
@@ -2736,6 +2950,10 @@ function bindSpotIntro(formSel, existing){
     await fetchPromise;
     fetching = false;
     if(btn) btn.disabled = false;
+    const nowTitle = (titleInput?.value || "").trim();
+    if(queuedTitle && queuedTitle !== lastFetched && nowTitle === queuedTitle){ queuedTitle = ""; doFetch(true); }
+    else if(nowTitle && nowTitle !== lastFetched && cur.intro){ /* 標題已改，舊介紹不適用 */
+      cur = {intro:"", highlights:[], image:"", tips:"", introSource:""}; renderPreview(false); }
   }
   if(btn) btn.addEventListener("click", () => doFetch(true));
   if(titleInput) titleInput.addEventListener("input", () => {
@@ -2752,7 +2970,9 @@ async function fetchIntroFor(collection, id, btn){
   if(!target || btn.disabled) return;
   btn.disabled = true; const old = btn.textContent; btn.textContent = "抓取中…";
   try{
-    Object.assign(target, await fetchSpotIntro(target.title));
+    const intro = await fetchSpotIntro(target.title);
+    if(!state[collection].some(x => x.id === id)){ toast("這個項目已被刪除，介紹未儲存"); return; }
+    Object.assign(target, intro);
     logActivity(`幫「${target.title}」抓了景點介紹`);
     saveState(); renderAll(); toast("介紹已加入 📖");
   }catch(e){
@@ -2762,7 +2982,7 @@ async function fetchIntroFor(collection, id, btn){
 }
 
 /* ---------- AI 智能排一天 ---------- */
-let pendingPlan = null;
+let pendingPlan = null, planGen = 0;
 function openAiPlanner(){
   openModal(`<form id="planForm"><h2>✨ AI 智能排一天</h2>
     <p class="muted">依想去清單投票、天氣與現有行程，AI 排出一天的順序。先預覽，你確認才會加入。</p>
@@ -2781,6 +3001,7 @@ function openAiPlanner(){
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(ev.target));
     const day = Number(d.day), preview = $("#planPreview"), genBtn = $("#planGenBtn");
+    const gen = ++planGen;
     genBtn.disabled = true; genBtn.textContent = "AI 排程中…";
     preview.innerHTML = `<div class="spot-loading" style="margin-top:16px"><span class="typing"><i></i><i></i><i></i></span> AI 正在看投票與天氣排順序…</div>`;
     const wishes = [...state.wishlist].sort((a,b) => (b.votes?.length||0)-(a.votes?.length||0))
@@ -2791,7 +3012,7 @@ function openAiPlanner(){
       + `考慮交通順路、三餐與天氣。只回 JSON 陣列，不要其他文字：`
       + `[{"time":"09:30","title":"地點名","category":"spot|food|transport|shopping|other","note":"一句提醒"}]`;
     try{
-      const reply = await aiAsk([{role:"system", content: AI_SYSTEM}, {role:"user", content: prompt}], 25000);
+      const reply = await aiAsk([{role:"system", content: AI_SYSTEM}, {role:"user", content: prompt}], 16000);
       const m = reply.match(/\[[\s\S]*\]/);
       const arr = m ? JSON.parse(m[0]) : null;
       const cats = ["spot","food","transport","shopping","hotel","ticket","other"];
@@ -2803,7 +3024,9 @@ function openAiPlanner(){
           note: String(x.note || "").slice(0, 120)}))
         .sort((a,b) => a.time.localeCompare(b.time));
       if(!items.length) throw new Error("plan-empty");
+      if(gen !== planGen || !preview.isConnected) return;
       pendingPlan = {day, items};
+      const thisPlan = pendingPlan;
       preview.innerHTML = `<label>預覽（取消勾選就不加入）</label>` + items.map((x,i) =>
         `<div class="plan-item"><input type="checkbox" data-plan-idx="${i}" checked>
          <div><b>${esc(x.time)} ${categoryIcons[x.category] || "✨"} ${esc(x.title)}</b>
@@ -2811,21 +3034,22 @@ function openAiPlanner(){
         + `<div class="modal-actions"><button type="button" class="save" id="planConfirmBtn">✅ 確認加入 DAY ${day}</button></div>`;
       $("#planConfirmBtn").addEventListener("click", () => {
         const picked = [...preview.querySelectorAll("[data-plan-idx]:checked")]
-          .map(c => pendingPlan.items[Number(c.dataset.planIdx)]);
+          .map(c => thisPlan.items[Number(c.dataset.planIdx)]);
         if(!picked.length){ toast("至少勾選一站"); return; }
-        let order = Math.max(-1, ...state.items.filter(i => i.day === pendingPlan.day).map(i => i.order ?? -1)) + 1;
+        let order = Math.max(-1, ...state.items.filter(i => i.day === thisPlan.day).map(i => i.order ?? -1)) + 1;
         picked.forEach(x => {
           const wish = state.wishlist.find(w => w.title === x.title);
-          state.items.push({id: uid(), day: pendingPlan.day, order: order++, ...x,
+          state.items.push({id: uid(), day: thisPlan.day, order: order++, ...x,
             intro: wish?.intro || "", highlights: wish?.highlights || [],
             image: wish?.image || "", tips: wish?.tips || "", introSource: wish?.introSource || ""});
         });
-        currentDay = pendingPlan.day;
-        logActivity(`用 AI 智能排程加入了 DAY ${pendingPlan.day} 的 ${picked.length} 站`);
+        currentDay = thisPlan.day;
+        logActivity(`用 AI 智能排程加入了 DAY ${thisPlan.day} 的 ${picked.length} 站`);
         pendingPlan = null;
         saveState(); renderAll(); closeModal(); toast(`已加入 ${picked.length} 站到 DAY ${currentDay} ✨`);
       });
     }catch(e){
+      if(gen !== planGen || !preview.isConnected) return;
       preview.innerHTML = `<div class="spot-loading" style="margin-top:16px">AI 忙線，排不出來 😅
         <div style="margin-top:10px"><button type="button" class="ghost-btn" id="planCopyBtn">📋 複製提問改貼 ChatGPT</button></div></div>`;
       const cb = $("#planCopyBtn");
@@ -2862,10 +3086,10 @@ function adjustIc(memberId, delta){
 function setIcPrompt(memberId){
   const v = prompt(`${memberName(memberId)} 的交通卡目前餘額（¥）？`, String(state.icCards?.[memberId] || 0));
   if(v === null) return;
-  const n = Number(String(v).replace(/[^\d]/g, ""));
-  if(!Number.isFinite(n)){ toast("請輸入數字"); return; }
+  const n = Number(String(v).replace(/[,¥\s]/g, ""));
+  if(!Number.isFinite(n) || n < 0){ toast("請輸入正確的餘額數字"); return; }
   state.icCards = state.icCards || {};
-  state.icCards[memberId] = Math.max(0, n);
+  state.icCards[memberId] = Math.round(n);
   saveState(); renderIc(); toast("餘額已更新");
 }
 
@@ -2976,6 +3200,7 @@ $("#taxFreeRate").addEventListener("change", updateTaxFree);
   document.addEventListener("keydown", ev => {
     const t = ev.target;
     if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    if($("#modalWrap").classList.contains("open") || $("#aiWrap").classList.contains("open")) return;
     if(ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if(ev.key >= "1" && ev.key <= "5") switchTab(tabKeys[Number(ev.key) - 1]);
     else if(ev.key === "n" || ev.key === "N"){ const f = $("#fab"); if(f && !f.classList.contains("hidden")) f.click(); }
@@ -2984,15 +3209,19 @@ $("#taxFreeRate").addEventListener("change", updateTaxFree);
   });
 
   // Pull-to-refresh (touch, at top, pull down > 90px)
-  let ptrY = null, ptrArmed = false;
+  let ptrY = null, ptrX = null, ptrArmed = false;
   document.addEventListener("touchstart", ev => {
-    ptrY = (window.scrollY <= 0 && ev.touches.length === 1) ? ev.touches[0].clientY : null;
+    const t = ev.target;
+    const blocked = t && t.closest && t.closest(".bottom-nav,button,.modal-wrap,.ai-wrap,input,textarea,select,a");
+    ptrY = (!blocked && window.scrollY <= 0 && ev.touches.length === 1) ? ev.touches[0].clientY : null;
+    ptrX = ptrY === null ? null : ev.touches[0].clientX;
     ptrArmed = false;
   }, {passive:true});
   document.addEventListener("touchmove", ev => {
     if(ptrY === null) return;
     const dy = ev.touches[0].clientY - ptrY;
-    if(dy > 90 && !ptrArmed){ ptrArmed = true; buzz(12); toast("放開重新整理"); }
+    const dx = Math.abs(ev.touches[0].clientX - ptrX);
+    if(dy > 90 && dx < 40 && !ptrArmed){ ptrArmed = true; buzz(12); toast("放開重新整理"); }
   }, {passive:true});
   document.addEventListener("touchend", () => {
     if(ptrArmed) location.reload();
@@ -3001,7 +3230,9 @@ $("#taxFreeRate").addEventListener("change", updateTaxFree);
 })();
 
 renderAll();
-if(!myName) setTimeout(() => openIdentity(true), 600);
+if(!myName) setTimeout(() => {
+  if(!$("#modalWrap").classList.contains("open") && !$("#aiWrap").classList.contains("open")) openIdentity(true);
+}, 600);
 else touchPresence();
 loadWeather();
 loadExchangeRate();
